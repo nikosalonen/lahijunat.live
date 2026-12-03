@@ -47,7 +47,7 @@
 		"@biomejs/biome": "^2.6.8",
 		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/preact": "^3.2.6",
-		"@types/node": "^24.19.2",
+		"@types/node": "^26.6.11",
 		"@types/web-push": "^3.6.4",
 		"daisyui": "^5.8.2",
 		"husky": "^9.1.7",
