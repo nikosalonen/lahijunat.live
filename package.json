@@ -37,7 +37,7 @@
 		"@netlify/functions": "^6.1.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"astro": "^7.4.13",
-		"preact": "^11.2.0",
+		"preact": "^11.3.0",
 		"qrcode-generator": "^2.0.4",
 		"tailwindcss": "^4.3.5",
 		"web-push": "^4.0.0"
@@ -49,7 +49,7 @@
 		"@testing-library/preact": "^3.2.6",
 		"@types/node": "^24.19.2",
 		"@types/web-push": "^3.6.4",
-		"daisyui": "^5.8.2",
+		"daisyui": "^5.8.3",
 		"husky": "^9.1.7",
 		"jsdom": "^31.0.1",
 		"lint-staged": "^17.6.2",
