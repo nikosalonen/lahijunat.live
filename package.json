@@ -2,7 +2,7 @@
 	"name": "lahijunat-live",
 	"type": "module",
 	"version": "1.21.0",
-	"packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
+	"packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
 	"engines": {
 		"node": ">=24"
 	},
@@ -31,31 +31,31 @@
 		]
 	},
 	"dependencies": {
-		"@astrojs/preact": "^6.1.6",
-		"@astrojs/sitemap": "^3.7.6",
-		"@netlify/blobs": "^11.1.10",
-		"@netlify/functions": "^6.1.1",
+		"@astrojs/preact": "^6.1.7",
+		"@astrojs/sitemap": "^3.7.8",
+		"@netlify/blobs": "^11.1.13",
+		"@netlify/functions": "^7.0.0",
 		"@tailwindcss/vite": "^4.3.5",
-		"astro": "^7.4.13",
-		"preact": "^11.2.0",
+		"astro": "^7.5.1",
+		"preact": "^11.3.0",
 		"qrcode-generator": "^2.0.4",
 		"tailwindcss": "^4.3.5",
 		"web-push": "^4.0.0"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
-		"@biomejs/biome": "^2.6.8",
+		"@biomejs/biome": "^2.6.11",
 		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/preact": "^3.2.6",
-		"@types/node": "^24.19.2",
+		"@types/node": "^24.19.5",
 		"@types/web-push": "^3.6.4",
-		"daisyui": "^5.8.2",
+		"daisyui": "^5.8.3",
 		"husky": "^9.1.7",
-		"jsdom": "^31.0.1",
-		"lint-staged": "^17.6.2",
-		"tsx": "^4.23.15",
+		"jsdom": "^31.3.0",
+		"lint-staged": "^17.7.0",
+		"tsx": "^4.23.16",
 		"typescript": "^6.0.3",
-		"vitest": "^5.1.1",
+		"vitest": "^5.1.2",
 		"workbox-cli": "^7.4.1"
 	}
 }

@@ -13,8 +13,7 @@ interface Props {
 const PREF_STORAGE_KEY = "passengerInfoPref";
 
 type PassengerInfoPref =
-	| { mode: "never" }
-	| { mode: "daily"; snoozedUntil: number };
+	{ mode: "never" } | { mode: "daily"; snoozedUntil: number };
 
 function readPref(): PassengerInfoPref | null {
 	if (typeof window === "undefined") return null;

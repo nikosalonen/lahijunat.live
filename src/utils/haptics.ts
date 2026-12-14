@@ -6,12 +6,7 @@
  */
 
 export type HapticType =
-	| "light"
-	| "medium"
-	| "heavy"
-	| "selection"
-	| "impact"
-	| "notification";
+	"light" | "medium" | "heavy" | "selection" | "impact" | "notification";
 
 /**
  * Type guard to check if navigator has vibrate support
