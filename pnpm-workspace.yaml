@@ -1,6 +1,9 @@
 overrides:
   tmp: '>=0.2.6'
   yaml@<2.8.3: '>=2.8.3'
+  # workbox 7.4.1 pins glob 11, which pulls in vulnerable minimatch 10 and
+  # cross-spawn. workbox only calls glob() and globSync(), which glob 15 keeps.
+  glob@11: ^15.0.3
   # rolldown's wasm32 binding pins the 2.0 beta, and pnpm then paired that
   # runtime with core 1.x under @astrojs/check, which crashes `astro check`.
   '@emnapi/core': ^1.11.3
