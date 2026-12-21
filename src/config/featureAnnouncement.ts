@@ -37,18 +37,13 @@ export const featureAnnouncementConfig = {
 	showDelay: 500,
 
 	/**
-	 * Features to announce. Each feature has:
-	 * - icon: emoji or "svg:iconName" for built-in SVG icons (currently: "lightning")
-	 * - translationKey: key from translations.ts for the feature description
+	 * Features to announce, as keys from translations.ts. Name concrete
+	 * changes a rider would notice; leave out general "fixes and polish".
 	 */
 	features: [
-		{ icon: "🗺️", translationKey: "newFeaturesRouteInfo" },
-		{ icon: "🕒", translationKey: "newFeaturesFinnishTime" },
-		{ icon: "svg:lightning", translationKey: "newFeaturesPolish" },
-	] as Array<{
-		icon: string;
-		translationKey: string;
-	}>,
+		{ translationKey: "newFeaturesRouteInfo" },
+		{ translationKey: "newFeaturesFinnishTime" },
+	] as FeatureConfig[],
 };
 
-export type FeatureConfig = { icon: string; translationKey: string };
+export type FeatureConfig = { translationKey: string };

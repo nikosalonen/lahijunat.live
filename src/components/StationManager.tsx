@@ -664,22 +664,23 @@ export default function StationManager({
 					>
 						<div className="text-left flex-grow min-w-0 overflow-hidden">
 							{selectedOrigin && selectedDestination ? (
-								<div className="flex items-center gap-3 min-w-0">
+								// Two names share one row on a 360 px phone, so they stay at
+								// 16 px beside a small arrow; larger, long pairs such as
+								// Malminkartano → Helsinki get cut off. Without a name, the
+								// code takes its place.
+								<div className="flex items-center gap-2 min-w-0">
 									<div className="flex-grow min-w-0">
-										<div className="font-bold text-2xl leading-tight truncate font-mono">
-											{selectedOrigin}
+										<div className="font-bold text-base leading-tight truncate">
+											{originName || selectedOrigin}
 										</div>
-										<div className="text-sm opacity-70 leading-tight truncate">
-											{selectedOriginStation
-												? getLocalizedStationName(
-														selectedOriginStation.name,
-														selectedOriginStation.shortCode,
-													)
-												: ""}
-										</div>
+										{originName && (
+											<div className="text-sm opacity-70 leading-tight truncate">
+												{selectedOrigin}
+											</div>
+										)}
 									</div>
 									<svg
-										className="w-10 h-10 flex-shrink-0 opacity-60"
+										className="w-6 h-6 flex-shrink-0 opacity-60"
 										fill="none"
 										stroke="currentColor"
 										viewBox="0 0 24 24"
@@ -693,17 +694,14 @@ export default function StationManager({
 										/>
 									</svg>
 									<div className="flex-grow text-right min-w-0">
-										<div className="font-bold text-2xl leading-tight truncate font-mono">
-											{selectedDestination}
+										<div className="font-bold text-base leading-tight truncate">
+											{destinationName || selectedDestination}
 										</div>
-										<div className="text-sm opacity-70 leading-tight truncate">
-											{selectedDestinationStation
-												? getLocalizedStationName(
-														selectedDestinationStation.name,
-														selectedDestinationStation.shortCode,
-													)
-												: ""}
-										</div>
+										{destinationName && (
+											<div className="text-sm opacity-70 leading-tight truncate">
+												{selectedDestination}
+											</div>
+										)}
 									</div>
 								</div>
 							) : (

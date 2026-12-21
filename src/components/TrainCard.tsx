@@ -98,13 +98,18 @@ const getCardStyle = (
 	isDepartingSoon: boolean,
 	isHighlighted: boolean,
 ) => {
-	// Note: shadow/border are on the overflow wrapper, card just handles background
-	const baseStyles =
-		"card rounded-xl relative bg-gradient-to-br from-white to-gray-50 dark:bg-none dark:bg-gray-800";
+	// Note: shadow/border are on the overflow wrapper, card just handles background.
+	// Each state sets its own background, so two bg-* classes never compete.
+	// The soft-blink animations in global.css rest on these same colours; if
+	// they differ, the card jumps when an animation starts or ends.
+	const baseStyles = "card rounded-xl relative";
+	const plainBackground = "bg-white dark:bg-gray-800";
+	// Same colours as the rest frame of the soft-blink-highlight animation
+	const highlightBackground = "bg-[#faf7ff] dark:bg-[#2d1a33]";
 
 	// Priority 1: Cancelled trains
 	if (isCancelled)
-		return `${baseStyles} bg-gradient-to-br from-red-50 to-red-100 dark:from-red-950 dark:to-red-900 border-red-300 dark:border-red-800`;
+		return `${baseStyles} bg-red-50 dark:bg-red-950 border-red-300 dark:border-red-800`;
 
 	// Priority 2: Departed trains
 	// Do not set opacity via class; fade is driven by inline style and transitionend
@@ -117,13 +122,13 @@ const getCardStyle = (
 		minutesToDeparture !== null &&
 		minutesToDeparture >= 0
 	) {
-		return `${baseStyles} animate-soft-blink-highlight dark:animate-soft-blink-highlight-dark`;
+		return `${baseStyles} ${highlightBackground} animate-soft-blink-highlight dark:animate-soft-blink-highlight-dark`;
 	}
 
 	// Priority 4: Highlighted (not departing soon) - Static purple highlight
 	// Note: Border styling moved to wrapper div to avoid clipping issues
 	if (isHighlighted)
-		return `${baseStyles} bg-primary/5 dark:bg-primary/10 dark:border-primary/30`;
+		return `${baseStyles} ${highlightBackground} dark:border-primary/30`;
 
 	// Priority 5: Departing soon (not highlighted) - Regular blinking
 	if (
@@ -131,17 +136,17 @@ const getCardStyle = (
 		minutesToDeparture !== null &&
 		minutesToDeparture >= 0
 	) {
-		return `${baseStyles} animate-soft-blink dark:animate-soft-blink-dark`;
+		return `${baseStyles} ${plainBackground} animate-soft-blink dark:animate-soft-blink-dark`;
 	}
 
 	// Default case
-	return `${baseStyles}`;
+	return `${baseStyles} ${plainBackground}`;
 };
 
 // Get wrapper styles for highlighted state (applied to outer div to avoid overflow clipping)
 const getWrapperHighlightStyle = (isHighlighted: boolean) => {
 	if (!isHighlighted) return "";
-	return "ring-4 ring-[#8c4799] dark:ring-[#b388ff] shadow-[0_0_12px_rgba(140,71,153,0.3)] dark:shadow-[0_0_12px_rgba(179,136,255,0.3)]";
+	return "ring-4 ring-[#8c4799] dark:ring-[#b388ff]";
 };
 
 export default function TrainCard({
@@ -1004,7 +1009,7 @@ export default function TrainCard({
 											type="button"
 											class={`flex-shrink-0 h-12 w-12 sm:h-16 sm:w-16 flex items-center justify-center text-lg sm:text-xl font-bold rounded-2xl shadow-brand-medium transition-transform duration-300 relative group touch-manipulation select-none focus:outline-none border-none ring-0 ${
 												train.cancelled
-													? "bg-gradient-to-br from-red-500 to-red-600 text-white"
+													? "bg-red-600 text-white"
 													: "bg-[#8c4799] text-white"
 											}`}
 										>

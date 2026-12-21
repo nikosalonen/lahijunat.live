@@ -1,43 +1,12 @@
 /** @format */
 
 import { useEffect, useState } from "preact/hooks";
-import {
-	type FeatureConfig,
-	featureAnnouncementConfig,
-} from "../config/featureAnnouncement";
+import { featureAnnouncementConfig } from "../config/featureAnnouncement";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import { hapticLight } from "../utils/haptics";
 import { t } from "../utils/translations";
 
 const STORAGE_KEY_PREFIX = "featureAnnouncement_";
-
-function FeatureIcon({ icon }: { icon: string }) {
-	// Handle SVG icons
-	if (icon === "svg:lightning") {
-		return (
-			<svg
-				className="w-4 h-4 flex-shrink-0"
-				viewBox="0 0 24 24"
-				fill="currentColor"
-				aria-hidden="true"
-			>
-				<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-			</svg>
-		);
-	}
-
-	// Default: emoji or text
-	return <span aria-hidden="true">{icon}</span>;
-}
-
-function FeatureItem({ feature }: { feature: FeatureConfig }) {
-	return (
-		<li className="flex items-center gap-2">
-			<FeatureIcon icon={feature.icon} />
-			<span>{t(feature.translationKey)}</span>
-		</li>
-	);
-}
 
 export default function FeatureAnnouncement() {
 	const [isVisible, setIsVisible] = useState(false);
@@ -82,19 +51,10 @@ export default function FeatureAnnouncement() {
 			style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
 		>
 			{/* On a phone the card covers the train list, so it is kept short there:
-			    the list uses the full card width, and the close button is the
-			    only way to dismiss it. From sm up the list and the dismiss
-			    button sit in the title's column, past the icon. */}
-			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center sm:items-start gap-x-2 sm:gap-x-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl shadow-xl p-3 sm:p-4 border border-purple-400/30">
-				<span className="text-lg sm:text-2xl leading-6" aria-hidden="true">
-					✨
-				</span>
-				<h3 className="min-w-0 font-bold text-base flex items-center gap-2">
-					{t("newFeaturesTitle")}
-					<span className="text-xs font-normal bg-white/20 px-1.5 py-0.5 rounded">
-						v{version}
-					</span>
-				</h3>
+			    the close button is the only way to dismiss it. From sm up the
+			    "Got it" button is shown under the list as well. */}
+			<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center sm:items-start gap-x-2 sm:gap-x-3 bg-primary text-primary-content rounded-xl shadow-xl p-3 sm:p-4">
+				<h3 className="min-w-0 font-bold text-base">{t("newFeaturesTitle")}</h3>
 				<button
 					type="button"
 					onClick={handleDismiss}
@@ -116,15 +76,15 @@ export default function FeatureAnnouncement() {
 						/>
 					</svg>
 				</button>
-				<ul className="col-span-3 sm:col-span-1 sm:col-start-2 mt-1.5 sm:mt-1 text-sm text-purple-100 space-y-1">
+				<ul className="col-span-2 sm:col-span-1 mt-1.5 sm:mt-1 pl-5 list-disc text-sm text-white/90 space-y-1">
 					{features.map((feature) => (
-						<FeatureItem key={feature.translationKey} feature={feature} />
+						<li key={feature.translationKey}>{t(feature.translationKey)}</li>
 					))}
 				</ul>
 				<button
 					type="button"
 					onClick={handleDismiss}
-					className="hidden sm:inline-flex sm:col-start-2 justify-self-start mt-3 btn btn-sm bg-white/20 hover:bg-white/30 border-white/30 hover:border-white/50 text-white font-medium transition-all"
+					className="hidden sm:inline-flex sm:col-start-1 justify-self-start mt-3 btn btn-sm bg-white/20 hover:bg-white/30 border-white/30 hover:border-white/50 text-white font-medium transition-all"
 				>
 					{t("newFeaturesDismiss")}
 				</button>

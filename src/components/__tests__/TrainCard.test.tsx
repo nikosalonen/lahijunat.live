@@ -244,7 +244,7 @@ describe("TrainCard", () => {
 		const cardElement = container.querySelector(
 			"[data-train-number]",
 		) as HTMLElement;
-		expect(cardElement).toHaveClass("from-red-50");
+		expect(cardElement).toHaveClass("bg-red-50");
 	});
 
 	it("handles favorite button click to highlight train", () => {

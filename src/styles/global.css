@@ -157,96 +157,79 @@
 	}
 }
 
+/* "Departing soon" pulse. Flat colours: the change in tint carries the
+   signal, so the frames need no gradients. Rest frames match the card's
+   static background (TrainCard getCardStyle). */
 @keyframes soft-blink {
-	0% {
-		background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+	0%,
+	100% {
+		background-color: #ffffff;
 		box-shadow:
 			0 1px 3px rgba(0, 0, 0, 0.08),
 			0 4px 16px rgba(0, 0, 0, 0.1);
 	}
 	50% {
-		background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+		background-color: #dbeafe;
 		box-shadow:
 			0 2px 6px rgba(59, 130, 246, 0.15),
 			0 8px 24px rgba(0, 0, 0, 0.12);
 	}
-	100% {
-		background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-		box-shadow:
-			0 1px 3px rgba(0, 0, 0, 0.08),
-			0 4px 16px rgba(0, 0, 0, 0.1);
-	}
 }
 
 @keyframes soft-blink-dark {
-	0% {
-		background: linear-gradient(135deg, #1f2937 0%, #1a202c 100%);
+	0%,
+	100% {
+		background-color: #1f2937;
 		border-color: rgba(255, 255, 255, 0.1);
 		box-shadow:
 			0 0 0 1px rgba(255, 255, 255, 0.06),
 			0 4px 16px rgba(0, 0, 0, 0.4);
 	}
 	50% {
-		background: linear-gradient(135deg, #1e3a5a 0%, #1e3a8a 100%);
+		background-color: #1e3a5a;
 		border-color: rgba(96, 165, 250, 0.3);
 		box-shadow:
 			0 0 0 1px rgba(96, 165, 250, 0.2),
 			0 8px 24px rgba(0, 0, 0, 0.5);
 	}
-	100% {
-		background: linear-gradient(135deg, #1f2937 0%, #1a202c 100%);
-		border-color: rgba(255, 255, 255, 0.1);
-		box-shadow:
-			0 0 0 1px rgba(255, 255, 255, 0.06),
-			0 4px 16px rgba(0, 0, 0, 0.4);
-	}
 }
 
+/* Highlighted (favourite) trains pulse towards the brand purple #8c4799.
+   The 50% frames are #8c4799 mixed into the rest colour, about 20% in
+   light mode and 40% in dark mode, so the pulse shows on both. */
 @keyframes soft-blink-highlight {
-	0% {
-		background: linear-gradient(135deg, #faf7ff 0%, #f5f0ff 100%);
+	0%,
+	100% {
+		background-color: #faf7ff;
 		border-color: #8c4799;
 		box-shadow:
 			0 0 0 1px #8c4799,
 			0 4px 16px rgba(140, 71, 153, 0.1);
 	}
 	50% {
-		background: linear-gradient(135deg, #e9d5ff 0%, #ddd6fe 100%);
+		background-color: #e8daeb;
 		border-color: #8c4799;
 		box-shadow:
 			0 0 0 1px #8c4799,
 			0 8px 24px rgba(140, 71, 153, 0.2);
 	}
-	100% {
-		background: linear-gradient(135deg, #faf7ff 0%, #f5f0ff 100%);
-		border-color: #8c4799;
-		box-shadow:
-			0 0 0 1px #8c4799,
-			0 4px 16px rgba(140, 71, 153, 0.1);
-	}
 }
 
 @keyframes soft-blink-highlight-dark {
-	0% {
-		background: linear-gradient(135deg, #2d1a33 0%, #251528 100%);
+	0%,
+	100% {
+		background-color: #2d1a33;
 		border-color: #b388ff;
 		box-shadow:
 			0 0 0 1px #b388ff,
 			0 4px 16px rgba(179, 136, 255, 0.15);
 	}
 	50% {
-		background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
-		border-color: #c4b5fd;
-		box-shadow:
-			0 0 0 1px #c4b5fd,
-			0 8px 24px rgba(179, 136, 255, 0.3);
-	}
-	100% {
-		background: linear-gradient(135deg, #2d1a33 0%, #251528 100%);
+		background-color: #532c5c;
 		border-color: #b388ff;
 		box-shadow:
 			0 0 0 1px #b388ff,
-			0 4px 16px rgba(179, 136, 255, 0.15);
+			0 8px 24px rgba(179, 136, 255, 0.3);
 	}
 }
 
@@ -314,8 +297,6 @@
 /* Rely on DaisyUI's btn/btn-primary styling */
 
 /* Prefer DaisyUI card utilities; remove card-modern */
-
-/* Use Tailwind utilities for gradient text: bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent */
 
 @keyframes slide-up {
 	from {

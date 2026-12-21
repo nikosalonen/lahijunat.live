@@ -55,8 +55,6 @@ function LinearProgress({
 				class={`absolute inset-y-0 ${direction === "rtl" ? "right-0" : "left-0"} bg-primary ${prefersReducedMotion ? "" : "transition-[width] duration-1000 ease-linear"}`}
 				style={style}
 			/>
-			{/* subtle top highlight */}
-			<div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 to-transparent" />
 		</div>
 	);
 }

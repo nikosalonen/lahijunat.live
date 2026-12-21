@@ -163,6 +163,47 @@ describe("StationManager", () => {
 		});
 	});
 
+	describe("mobile route summary", () => {
+		// The collapsed station picker on phones: station name on top, code below
+		const summaryLines = (container: ParentNode) => {
+			const summary = container.querySelector(
+				'button[aria-controls="station-selector"]',
+			);
+			const texts = (selector: string) =>
+				Array.from(summary?.querySelectorAll(selector) ?? []).map(
+					(element) => element.textContent,
+				);
+			return { names: texts(".font-bold"), codes: texts(".text-sm") };
+		};
+
+		it("shows each station's name with its code below", async () => {
+			localStorageMock.setItem("selectedOrigin", "HKI");
+			localStorageMock.setItem("selectedDestination", "TPE");
+
+			const { container } = render(<StationManager stations={mockStations} />);
+
+			await waitFor(() =>
+				expect(summaryLines(container).names).toEqual(["Helsinki", "Tampere"]),
+			);
+			expect(summaryLines(container).codes).toEqual(["HKI", "TPE"]);
+		});
+
+		it("shows the code once when a station has no name", async () => {
+			localStorageMock.setItem("selectedOrigin", "HKI");
+			localStorageMock.setItem("selectedDestination", "TPE");
+			const stations = mockStations.map((station) =>
+				station.shortCode === "TPE" ? { ...station, name: "" } : station,
+			);
+
+			const { container } = render(<StationManager stations={stations} />);
+
+			await waitFor(() =>
+				expect(summaryLines(container).names).toEqual(["Helsinki", "TPE"]),
+			);
+			expect(summaryLines(container).codes).toEqual(["HKI"]);
+		});
+	});
+
 	it("shows loading state when fetching destinations", async () => {
 		const { getByText, findByText, container } = render(
 			<StationManagerTestWrapper stations={mockStations} />,

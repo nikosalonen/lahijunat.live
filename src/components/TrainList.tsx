@@ -807,49 +807,13 @@ export default function TrainList({
 	return (
 		<div>
 			<div class="max-w-4xl mx-auto space-y-6 px-2 sm:px-4">
-				{/* Desktop header with h2 and progress */}
-				<div class="hidden sm:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-					<h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 order-2 sm:order-1">
-						<span class="sm:hidden inline-flex items-center gap-2">
-							<span>{stationCode}</span>
-							<svg
-								class="inline-block w-4 h-4"
-								fill="currentColor"
-								viewBox="0 0 448 512"
-								aria-hidden="true"
-							>
-								<path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
-							</svg>
-							<span>{destinationCode}</span>
-						</span>
-						<span class="hidden sm:inline-flex sm:items-center sm:gap-2">
-							<span>
-								{fromStation
-									? getLocalizedStationName(
-											fromStation.name,
-											fromStation.shortCode,
-										) || fromStation.shortCode
-									: stationCode}
-							</span>
-							<svg
-								class="inline-block w-4 h-4"
-								fill="currentColor"
-								viewBox="0 0 448 512"
-								aria-hidden="true"
-							>
-								<path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
-							</svg>
-							<span>
-								{toStation
-									? getLocalizedStationName(
-											toStation.name,
-											toStation.shortCode,
-										) || toStation.shortCode
-									: destinationCode}
-							</span>
-						</span>
-					</h2>
-					<div class="flex items-center gap-4 self-end sm:self-auto order-1 sm:order-2">
+				{/* The route is already in the page's h1, so it is not shown again.
+				    This hidden heading still lets screen-reader users jump past the
+				    station picker straight to the departures. */}
+				<h2 class="sr-only">{t("departingTrains")}</h2>
+				{/* Desktop filter toggle and refresh progress */}
+				{(hasSlowTrains || !hasNoTrains) && (
+					<div class="hidden sm:flex items-center justify-end gap-4">
 						{hasSlowTrains && (
 							<label class="flex items-center gap-2 cursor-pointer select-none">
 								<input
@@ -867,7 +831,7 @@ export default function TrainList({
 							<ProgressCircle progress={refreshProgress} size="w-8 h-8" />
 						)}
 					</div>
-				</div>
+				)}
 
 				{/* Mobile horizontal progress bar and filter toggle. Both are
 				    thin, so an invisible `after` layer makes each tap area 44 px
