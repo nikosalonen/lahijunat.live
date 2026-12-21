@@ -44,7 +44,7 @@ export default function Footer({ stations = [] }: Props) {
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						🦋 niko.torttu.fi
+						niko.torttu.fi
 					</a>
 				</p>
 				<p class="text-sm">v{version}</p>

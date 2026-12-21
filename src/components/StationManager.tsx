@@ -666,17 +666,19 @@ export default function StationManager({
 							{selectedOrigin && selectedDestination ? (
 								<div className="flex items-center gap-3 min-w-0">
 									<div className="flex-grow min-w-0">
-										<div className="font-bold text-2xl leading-tight truncate font-mono">
-											{selectedOrigin}
-										</div>
-										<div className="text-sm opacity-70 leading-tight truncate">
+										<div className="font-bold text-lg min-[390px]:text-xl leading-tight truncate">
 											{selectedOriginStation
 												? getLocalizedStationName(
 														selectedOriginStation.name,
 														selectedOriginStation.shortCode,
 													)
-												: ""}
+												: selectedOrigin}
 										</div>
+										{selectedOriginStation && (
+											<div className="text-sm opacity-70 leading-tight truncate">
+												{selectedOrigin}
+											</div>
+										)}
 									</div>
 									<svg
 										className="w-10 h-10 flex-shrink-0 opacity-60"
@@ -693,17 +695,19 @@ export default function StationManager({
 										/>
 									</svg>
 									<div className="flex-grow text-right min-w-0">
-										<div className="font-bold text-2xl leading-tight truncate font-mono">
-											{selectedDestination}
-										</div>
-										<div className="text-sm opacity-70 leading-tight truncate">
+										<div className="font-bold text-lg min-[390px]:text-xl leading-tight truncate">
 											{selectedDestinationStation
 												? getLocalizedStationName(
 														selectedDestinationStation.name,
 														selectedDestinationStation.shortCode,
 													)
-												: ""}
+												: selectedDestination}
 										</div>
+										{selectedDestinationStation && (
+											<div className="text-sm opacity-70 leading-tight truncate">
+												{selectedDestination}
+											</div>
+										)}
 									</div>
 								</div>
 							) : (
