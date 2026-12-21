@@ -194,8 +194,9 @@
 	}
 }
 
-/* Highlighted (favourite) trains pulse in the brand purple #8c4799:
-   the 50% frames are #8c4799 mixed into the rest colour. */
+/* Highlighted (favourite) trains pulse towards the brand purple #8c4799.
+   The 50% frames are #8c4799 mixed into the rest colour, about 20% in
+   light mode and 40% in dark mode, so the pulse shows on both. */
 @keyframes soft-blink-highlight {
 	0%,
 	100% {

@@ -807,8 +807,11 @@ export default function TrainList({
 	return (
 		<div>
 			<div class="max-w-4xl mx-auto space-y-6 px-2 sm:px-4">
-				{/* Desktop filter toggle and refresh progress. The route is already
-				    in the page's h1, so it is not repeated here. */}
+				{/* The route is already in the page's h1, so it is not shown again.
+				    This hidden heading still lets screen-reader users jump past the
+				    station picker straight to the departures. */}
+				<h2 class="sr-only">{t("departingTrains")}</h2>
+				{/* Desktop filter toggle and refresh progress */}
 				{(hasSlowTrains || !hasNoTrains) && (
 					<div class="hidden sm:flex items-center justify-end gap-4">
 						{hasSlowTrains && (

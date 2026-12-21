@@ -100,6 +100,8 @@ const getCardStyle = (
 ) => {
 	// Note: shadow/border are on the overflow wrapper, card just handles background.
 	// Each state sets its own background, so two bg-* classes never compete.
+	// The soft-blink animations in global.css rest on these same colours; if
+	// they differ, the card jumps when an animation starts or ends.
 	const baseStyles = "card rounded-xl relative";
 	const plainBackground = "bg-white dark:bg-gray-800";
 	// Same colours as the rest frame of the soft-blink-highlight animation
