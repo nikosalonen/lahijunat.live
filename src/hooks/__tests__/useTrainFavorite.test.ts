@@ -141,8 +141,19 @@ describe("useTrainFavorite", () => {
 
 	it("drops an expired favorite", () => {
 		vi.mocked(getFavoritesSync).mockReturnValue({ "123": savedFavorite });
+		const { result, rerender } = renderHook(
+			({ now }) =>
+				useTrainFavorite({
+					train,
+					stationCode: "HKI",
+					destinationCode: "TPE",
+					now,
+				}),
+			{ initialProps: { now: new Date("2024-03-20T09:55:00.000Z") } },
+		);
+		expect(result.current.isFavorite).toBe(true);
 
-		const { result } = renderFavorite(new Date("2024-03-20T10:11:00.000Z"));
+		rerender({ now: new Date("2024-03-20T10:11:00.000Z") });
 
 		expect(result.current.isFavorite).toBe(false);
 		expect(removeFavorite).toHaveBeenCalledWith("123");
