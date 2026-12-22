@@ -142,6 +142,7 @@ export default function RouteBoard({
 	const { general, perTrain } = usePassengerMessages({
 		stationCodes: [stationCode, destinationCode],
 		trains: shown.map(({ train }) => train),
+		hasTrains: entries.some(({ row }) => !fadedKeys.has(row.key)),
 		stations,
 		now,
 		// Requests share a few slots, so notices wait until the trains are here

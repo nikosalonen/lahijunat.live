@@ -370,6 +370,51 @@ describe("useLiveTrains", () => {
 		expect(load).toHaveBeenCalledTimes(1);
 	});
 
+	describe("a manual refresh while another load is running", () => {
+		/** Starts a refresh while the first load is open, then settles that load. */
+		const refreshDuring = async (
+			settle: (request: ReturnType<typeof openRequest>) => void,
+		) => {
+			const first = openRequest();
+			const load = vi.fn<Load>(async () => answer("2"));
+			load.mockImplementationOnce(first.load);
+			const { result, refresh } = await setup(load);
+			await refresh();
+			await refresh();
+			expect(load).toHaveBeenCalledTimes(1);
+
+			await act(async () => settle(first));
+			await advance(0);
+			return { load, result };
+		};
+
+		it.each<[string, Parameters<typeof refreshDuring>[0]]>([
+			["fails", ({ reject }) => reject(new Error("Failed to fetch"))],
+			[
+				"falls back to a saved copy",
+				({ resolve }) => resolve(answer("1", { isFallback: true })),
+			],
+			[
+				"reuses a saved copy",
+				({ resolve }) => resolve(answer("1", { age: 60_000 })),
+			],
+		])("runs once after that load %s", async (_name, settle) => {
+			const { load, result } = await refreshDuring(settle);
+
+			expect(load).toHaveBeenCalledTimes(2);
+			expect(load).toHaveBeenLastCalledWith({ isManual: true });
+			expect(numbers(result.current.trains)).toEqual(["2"]);
+		});
+
+		it("is not needed when that load brings new data", async () => {
+			const { load } = await refreshDuring(({ resolve }) =>
+				resolve(answer("1")),
+			);
+
+			expect(load).toHaveBeenCalledTimes(1);
+		});
+	});
+
 	it("the first load, polling and the return of the page are not manual", async () => {
 		const load = vi.fn<Load>(async () => answer());
 		await setup(load);
