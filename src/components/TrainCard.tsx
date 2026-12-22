@@ -165,13 +165,6 @@ export default function TrainCard({
 			toName,
 		});
 	const swipe = useSwipeAction(handleFavorite);
-	const trackChangeInfo = useTrackChange({
-		train,
-		stationCode,
-		destinationCode,
-		isFavorite: isHighlighted,
-	});
-	const isTrackChanged = trackChangeInfo.changed;
 	const { justArrived } = useAnnouncementArrival({
 		train,
 		stationCode,
@@ -275,14 +268,23 @@ export default function TrainCard({
 		getDurationSpeedType,
 	]);
 
+	const { previousTrack } = useTrackChange({
+		journeyKey: `${train.trainNumber}-${stationCode}-${departureRow?.scheduledTime}`,
+		track: departureRow?.commercialTrack,
+		line: train.commuterLineID ?? "",
+		isFavorite: isHighlighted,
+	});
+	// Only the departure track is watched
+	const isTrackChanged = previousTrack !== null;
+
 	const { hasDeparted, isFading, onTransitionEnd } = useDepartureFade({
 		departed: Boolean(train.isDeparted),
 		onDepart,
 		onReappear,
 	});
 
-	const getTrackBadgeClass = (side: "departure" | "arrival") =>
-		trackChangeInfo.changedSide === side && isTrackChanged
+	const getTrackBadgeClass = (changed: boolean) =>
+		changed
 			? "animate-track-flash badge-error badge-outline group-hover:bg-error/20 dark:group-hover:bg-error/30 group-hover:scale-105"
 			: "bg-gray-100 text-gray-700 border border-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 group-hover:bg-gray-200 dark:group-hover:bg-gray-600 group-hover:scale-105";
 
@@ -498,8 +500,8 @@ export default function TrainCard({
 													onKeyDown={handleTrackKeyDown}
 													aria-label={
 														!isTrackFlipped
-															? `${t("track")} ${departureRow.commercialTrack}${trackChangeInfo.changedSide === "departure" && isTrackChanged ? ` (${t("changed")})` : ""}. ${arrivalRow ? t("clickToSeeArrivalTrack") : ""}`
-															: `${arrivalRow ? `${t("arrivalTrack")} ${arrivalRow.commercialTrack}` : `${t("track")} ${departureRow.commercialTrack}`}${trackChangeInfo.changedSide === "arrival" && isTrackChanged ? ` (${t("changed")})` : ""}. ${t("clickToSeeDepartureTrack")}`
+															? `${t("track")} ${departureRow.commercialTrack}${isTrackChanged ? ` (${t("changed")})` : ""}. ${arrivalRow ? t("clickToSeeArrivalTrack") : ""}`
+															: `${arrivalRow ? `${t("arrivalTrack")} ${arrivalRow.commercialTrack}` : `${t("track")} ${departureRow.commercialTrack}`}. ${t("clickToSeeDepartureTrack")}`
 													}
 													aria-pressed={isTrackFlipped}
 													// The badge is 28 px tall; `after` grows the tap
@@ -525,7 +527,7 @@ export default function TrainCard({
 															{/* Front face - Departure Track */}
 															<div
 																class={`badge ${CARD_BADGE_SIZE} transition-[color,background-color,border-color,transform,opacity] duration-200 ${getTrackBadgeClass(
-																	"departure",
+																	isTrackChanged,
 																)} whitespace-nowrap`}
 																style={{
 																	backfaceVisibility: "hidden",
@@ -558,7 +560,7 @@ export default function TrainCard({
 															{/* Back face - Arrival Track */}
 															<div
 																class={`badge ${CARD_BADGE_SIZE} transition-[color,background-color,border-color,transform,opacity] duration-200 ${getTrackBadgeClass(
-																	"arrival",
+																	false,
 																)} whitespace-nowrap`}
 																style={{
 																	backfaceVisibility: "hidden",
@@ -591,19 +593,15 @@ export default function TrainCard({
 														</div>
 													</div>
 												</button>
-												{/* Track change indicator - smart positioning */}
-												{isTrackChanged &&
-													((!isTrackFlipped &&
-														trackChangeInfo.changedSide === "departure") ||
-														(isTrackFlipped &&
-															trackChangeInfo.changedSide === "arrival")) && (
-														<span
-															class="indicator-item indicator-top indicator-end badge badge-error badge-xs h-3 w-3 p-0 text-xs border-0 -translate-y-0.5 translate-x-0.5"
-															aria-hidden="true"
-														>
-															!
-														</span>
-													)}
+												{/* Track change mark, on the departure side only */}
+												{isTrackChanged && !isTrackFlipped && (
+													<span
+														class="indicator-item indicator-top indicator-end badge badge-error badge-xs h-3 w-3 p-0 text-xs border-0 -translate-y-0.5 translate-x-0.5"
+														aria-hidden="true"
+													>
+														!
+													</span>
+												)}
 											</div>
 										</>
 									)}

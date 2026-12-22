@@ -1,201 +1,127 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { showToast } from "@/utils/toast";
-import { getRelevantTrackInfo } from "../utils/api";
 import { t } from "../utils/translations";
-import type { JourneyArgs } from "./useTrainFavorite";
+
+const STORAGE_KEY = "trackMemory";
+const MAX_AGE_MS = 60 * 60 * 1000;
+const MAX_ENTRIES = 1000;
+// Well under MAX_AGE_MS, so a train that is still on the screen is never dropped
+const RENEW_AFTER_MS = 10 * 60 * 1000;
+// How long a newly found change waits for the favorite status to load
+const TOAST_WAIT_MS = 2000;
+
+interface TrackEntry {
+	track: string;
+	/** When the journey was last seen. */
+	timestamp: number;
+	originalTrack?: string;
+}
+
+/** The stored journeys that were seen recently enough to be trusted. */
+function readTrackMemory(now: number): Record<string, TrackEntry> {
+	try {
+		const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+		return Object.fromEntries(
+			Object.entries<TrackEntry>(stored ?? {}).filter(
+				([, entry]) => now - (entry?.timestamp ?? 0) <= MAX_AGE_MS,
+			),
+		);
+	} catch {
+		return {};
+	}
+}
+
+function writeTrackMemory(memory: Record<string, TrackEntry>) {
+	let entries = Object.entries(memory);
+	if (entries.length > MAX_ENTRIES) {
+		entries = entries
+			.sort(([, a], [, b]) => b.timestamp - a.timestamp)
+			.slice(0, MAX_ENTRIES);
+	}
+	try {
+		localStorage.setItem(
+			STORAGE_KEY,
+			JSON.stringify(Object.fromEntries(entries)),
+		);
+	} catch {
+		// Storage is full or blocked: the hook's own state still holds the change
+	}
+}
 
 /**
- * Whether the train's track differs from the one first seen on this device,
- * and on which end of the journey. Shows a toast when that happens to a
- * favorite train.
+ * The track the journey was first seen on, when it differs from the current
+ * one. Shows a toast when a favorite train's track changes.
  */
 export function useTrackChange({
-	train,
-	stationCode,
-	destinationCode,
+	journeyKey,
+	track,
+	line,
 	isFavorite,
-}: JourneyArgs & { isFavorite: boolean }) {
-	const [trackMemory, setTrackMemory] = useState<
-		Record<string, { track: string; timestamp: number }>
-	>({});
+}: {
+	journeyKey: string;
+	track: string | undefined;
+	line: string;
+	isFavorite: boolean;
+}): { previousTrack: string | null } {
+	const seenRef = useRef<{
+		journeyKey: string;
+		track: string;
+		originalTrack: string;
+		savedAt: number;
+	} | null>(null);
+	const [original, setOriginal] = useState<{
+		journeyKey: string;
+		track: string;
+	} | null>(null);
+	const [newChange, setNewChange] = useState<{
+		journeyKey: string;
+		track: string;
+	} | null>(null);
 
-	// Prime trackMemory from localStorage on mount to avoid stale baseline
+	// Runs after every render, not on [journeyKey, track]: a train that stays on
+	// its track still has to renew its stored entry.
 	useEffect(() => {
-		const MAX_AGE_MS = 1 * 60 * 60 * 1000; // 1 hour
-		const MAX_ENTRIES = 1000;
+		if (!track) return;
 		const now = Date.now();
+		const seen =
+			seenRef.current?.journeyKey === journeyKey ? seenRef.current : null;
+		if (seen?.track === track && now - seen.savedAt <= RENEW_AFTER_MS) return;
 
-		try {
-			const stored = JSON.parse(localStorage.getItem("trackMemory") || "{}");
-			if (!stored || typeof stored !== "object") {
-				return;
-			}
+		const memory = readTrackMemory(now);
+		const stored = memory[journeyKey];
+		const lastTrack = seen?.track ?? stored?.track;
+		const originalTrack =
+			seen?.originalTrack ?? stored?.originalTrack ?? stored?.track ?? track;
 
-			// Cleanup old entries
-			const cleaned: Record<string, { track: string; timestamp: number }> = {};
-			for (const [journeyKey, entry] of Object.entries(stored)) {
-				const entryData = entry as { track: string; timestamp: number };
-				if (entryData && typeof entryData === "object" && entryData.timestamp) {
-					if (now - entryData.timestamp <= MAX_AGE_MS) {
-						cleaned[journeyKey] = entryData;
-					}
-				}
-			}
+		memory[journeyKey] = { track, originalTrack, timestamp: now };
+		writeTrackMemory(memory);
+		seenRef.current = { journeyKey, track, originalTrack, savedAt: now };
 
-			// If too many entries, remove oldest
-			const entries = Object.entries(cleaned);
-			if (entries.length >= MAX_ENTRIES) {
-				entries
-					.sort(([, a], [, b]) => a.timestamp - b.timestamp)
-					.slice(0, entries.length - MAX_ENTRIES + 1)
-					.forEach(([journeyKey]) => {
-						delete cleaned[journeyKey];
-					});
-			}
+		if (!seen) setOriginal({ journeyKey, track: originalTrack });
+		if (lastTrack && lastTrack !== track) setNewChange({ journeyKey, track });
+	});
 
-			// Update localStorage with cleaned data and prime state
-			if (Object.keys(cleaned).length > 0) {
-				localStorage.setItem("trackMemory", JSON.stringify(cleaned));
-				setTrackMemory(cleaned);
-			}
-		} catch {
-			// Ignore parse errors, state remains empty
-		}
-	}, []); // Run once on mount
-
-	// Store and check original track for all trains (not just highlighted)
+	// Forget the change after a while, so that hearting the train later does not
+	// announce old news
 	useEffect(() => {
-		const trackInfo = getRelevantTrackInfo(train, stationCode, destinationCode);
-		if (!trackInfo) return;
+		if (!newChange) return;
+		const timeout = setTimeout(() => setNewChange(null), TOAST_WAIT_MS);
+		return () => clearTimeout(timeout);
+	}, [newChange]);
 
-		const currentTrack = trackInfo.track;
-		const now = Date.now();
-		const MAX_AGE_MS = 1 * 60 * 60 * 1000; // 1 hour
-		const MAX_ENTRIES = 1000;
-
-		// Always read the latest from localStorage (safe parse)
-		let latestTrackMemory: Record<string, { track: string; timestamp: number }>;
-		try {
-			latestTrackMemory = JSON.parse(
-				localStorage.getItem("trackMemory") || "{}",
-			);
-		} catch {
-			latestTrackMemory = {} as Record<
-				string,
-				{ track: string; timestamp: number }
-			>;
-		}
-
-		// Cleanup old entries
-		for (const journeyKey of Object.keys(latestTrackMemory)) {
-			const entry = latestTrackMemory[journeyKey];
-			if (now - entry.timestamp > MAX_AGE_MS) {
-				delete latestTrackMemory[journeyKey];
-			}
-		}
-
-		// If too many entries, remove oldest
-		const entries = Object.entries(latestTrackMemory);
-		if (entries.length >= MAX_ENTRIES) {
-			entries
-				.sort(
-					([, a], [, b]) =>
-						(a as { timestamp: number }).timestamp -
-						(b as { timestamp: number }).timestamp,
-				)
-				.slice(0, entries.length - MAX_ENTRIES + 1)
-				.forEach(([journeyKey]) => {
-					delete latestTrackMemory[journeyKey];
-				});
-		}
-
-		// Update or add this journey
-		if (
-			!latestTrackMemory[trackInfo.journeyKey] ||
-			latestTrackMemory[trackInfo.journeyKey].track !== currentTrack
-		) {
-			latestTrackMemory[trackInfo.journeyKey] = {
-				track: currentTrack,
-				timestamp: now,
-			};
-			localStorage.setItem("trackMemory", JSON.stringify(latestTrackMemory));
-			setTrackMemory(latestTrackMemory); // keep state in sync
-		}
-	}, [train.trainNumber, train.timeTableRows, stationCode, destinationCode]);
-
-	// Memoized track change check - determines which track changed (departure or arrival)
-	const trackChangeInfo = useMemo(() => {
-		const trackInfo = getRelevantTrackInfo(train, stationCode, destinationCode);
-		if (!trackInfo) return { changed: false, changedSide: null };
-
-		const currentTrack = trackInfo.track;
-		const storedTrack = trackMemory[trackInfo.journeyKey]?.track;
-		const trackChanged =
-			storedTrack && currentTrack && storedTrack !== currentTrack;
-
-		if (!trackChanged) return { changed: false, changedSide: null };
-
-		// Determine which side changed (departure or arrival)
-		const departureRow = train.timeTableRows.find(
-			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
-		);
-		const arrivalRow = train.timeTableRows.find(
-			(row) =>
-				row.stationShortCode === destinationCode && row.type === "ARRIVAL",
-		);
-
-		if (!departureRow) return { changed: false, changedSide: null };
-
-		// Check if departure track changed from stored
-		const departureChanged = departureRow.commercialTrack !== storedTrack;
-
-		// Check if arrival track changed from stored (only if arrival exists and differs from departure)
-		const arrivalChanged =
-			arrivalRow &&
-			arrivalRow.commercialTrack !== storedTrack &&
-			arrivalRow.commercialTrack !== departureRow.commercialTrack;
-
-		// Determine which side to show the indicator on
-		let changedSide: "departure" | "arrival" | null = null;
-		if (departureChanged) {
-			changedSide = "departure";
-		} else if (arrivalChanged) {
-			changedSide = "arrival";
-		}
-
-		return { changed: trackChanged, changedSide };
-	}, [
-		train.trainNumber,
-		train.timeTableRows,
-		stationCode,
-		destinationCode,
-		trackMemory,
-	]);
-
-	const isTrackChanged = trackChangeInfo.changed;
-
-	// Notify via toast when a highlighted train's track changes
-	const prevTrackChangedRef = useRef(false);
+	const toastedRef = useRef<typeof newChange>(null);
 	useEffect(() => {
-		if (isFavorite && isTrackChanged && !prevTrackChangedRef.current) {
-			const trackInfo = getRelevantTrackInfo(
-				train,
-				stationCode,
-				destinationCode,
-			);
-			if (trackInfo) {
-				showToast(
-					`${t("trackChangedNotification")}: ${train.commuterLineID} → ${t("track")} ${trackInfo.track}`,
-					"warning",
-					6000,
-				);
-			}
-		}
-		prevTrackChangedRef.current = !!isTrackChanged;
-	}, [isTrackChanged, isFavorite, train, stationCode, destinationCode]);
+		if (!isFavorite || newChange?.journeyKey !== journeyKey) return;
+		if (toastedRef.current === newChange) return;
+		toastedRef.current = newChange;
+		showToast(
+			`${t("trackChangedNotification")}: ${line} → ${t("track")} ${newChange.track}`,
+			"warning",
+			6000,
+		);
+	}, [newChange, isFavorite, journeyKey, line]);
 
-	return {
-		changed: Boolean(isTrackChanged),
-		changedSide: trackChangeInfo.changedSide,
-	};
+	const changed =
+		track && original?.journeyKey === journeyKey && original.track !== track;
+	return { previousTrack: changed ? original.track : null };
 }

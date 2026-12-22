@@ -1,7 +1,6 @@
 import { fireEvent, render, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { __resetAnnouncementArrivalsForTests } from "@/utils/announcementArrivals";
-import { getRelevantTrackInfo } from "@/utils/api";
 import type { ActiveMessage } from "@/utils/passengerInfo";
 import {
 	buildAlertTarget,
@@ -39,15 +38,6 @@ vi.mock("../../utils/translations", () => ({
 // Mock useLanguageChange hook
 vi.mock("../../hooks/useLanguageChange", () => ({
 	useLanguageChange: vi.fn(),
-}));
-
-// Mock api functions
-vi.mock("@/utils/api", () => ({
-	getRelevantTrackInfo: vi.fn(() => ({
-		track: "1",
-		timestamp: "2024-03-20T10:00:00.000Z",
-		journeyKey: "123-HKI-TPE",
-	})),
 }));
 
 // Mock toast utility
@@ -570,7 +560,6 @@ describe("TrainCard", () => {
 
 	describe("track change toast", () => {
 		const mockedShowToast = vi.mocked(showToast);
-		const mockedGetRelevantTrackInfo = vi.mocked(getRelevantTrackInfo);
 
 		it("fires toast when highlighted train's track changes", () => {
 			// Set up highlighted state in localStorage
@@ -586,30 +575,20 @@ describe("TrainCard", () => {
 				}),
 			);
 
-			// Initial render with track "1"
-			mockedGetRelevantTrackInfo.mockReturnValue({
-				track: "1",
-				timestamp: "2024-03-20T10:00:00.000Z",
-				journeyKey: "123-HKI-TPE",
-			});
-
 			// Seed trackMemory so there's a baseline to detect changes
 			localStorageMock.setItem(
 				"trackMemory",
 				JSON.stringify({
-					"123-HKI-TPE": { track: "1", timestamp: Date.now() },
+					"123-HKI-2024-03-20T10:00:00.000Z": {
+						track: "1",
+						timestamp: Date.now(),
+					},
 				}),
 			);
 
 			const { rerender } = render(<TrainCard {...defaultProps} />);
 
-			// Now the track changes to "3"
-			mockedGetRelevantTrackInfo.mockReturnValue({
-				track: "3",
-				timestamp: "2024-03-20T10:00:00.000Z",
-				journeyKey: "123-HKI-TPE",
-			});
-
+			// The track changes to "3"
 			const trainWithNewTrack = {
 				...defaultProps.train,
 				timeTableRows: [
@@ -637,27 +616,19 @@ describe("TrainCard", () => {
 		});
 
 		it("does NOT fire toast when train is not highlighted", () => {
-			mockedGetRelevantTrackInfo.mockReturnValue({
-				track: "1",
-				timestamp: "2024-03-20T10:00:00.000Z",
-				journeyKey: "123-HKI-TPE",
-			});
-
 			localStorageMock.setItem(
 				"trackMemory",
 				JSON.stringify({
-					"123-HKI-TPE": { track: "1", timestamp: Date.now() },
+					"123-HKI-2024-03-20T10:00:00.000Z": {
+						track: "1",
+						timestamp: Date.now(),
+					},
 				}),
 			);
 
 			const { rerender } = render(<TrainCard {...defaultProps} />);
 
-			mockedGetRelevantTrackInfo.mockReturnValue({
-				track: "3",
-				timestamp: "2024-03-20T10:00:00.000Z",
-				journeyKey: "123-HKI-TPE",
-			});
-
+			// The track changes to "3"
 			const trainWithNewTrack = {
 				...defaultProps.train,
 				timeTableRows: [
@@ -678,6 +649,34 @@ describe("TrainCard", () => {
 			);
 
 			expect(mockedShowToast).not.toHaveBeenCalled();
+		});
+
+		it("keeps the departure badge marked on later renders", () => {
+			const { container, rerender } = render(<TrainCard {...defaultProps} />);
+			const trainWithNewTrack = {
+				...defaultProps.train,
+				timeTableRows: [
+					{
+						...defaultProps.train.timeTableRows[0],
+						commercialTrack: "3",
+					},
+					defaultProps.train.timeTableRows[1],
+				],
+			};
+
+			for (const minute of ["56", "57", "58"]) {
+				rerender(
+					<TrainCard
+						{...defaultProps}
+						train={trainWithNewTrack}
+						currentTime={new Date(`2024-03-20T09:${minute}:00.000Z`)}
+					/>,
+				);
+			}
+
+			expect(
+				container.querySelector("button[aria-pressed] .badge"),
+			).toHaveClass("badge-error");
 		});
 	});
 
