@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import {
 	buildAlertTarget,
 	onFavoriteAdded,
@@ -41,10 +41,17 @@ export function useTrainFavorite({
 }) {
 	const [isFavorite, setIsFavorite] = useState(false);
 
-	// Initialize storage on mount
+	// Saved favorites load after the first render, and the effect below may not
+	// run again until there is new train data. A tap made meanwhile wins.
+	const hasToggledRef = useRef(false);
 	useEffect(() => {
-		initStorage();
-	}, []);
+		void initStorage().then(() => {
+			if (hasToggledRef.current) return;
+			if (getFavoritesSync()[train.trainNumber]?.highlighted) {
+				setIsFavorite(true);
+			}
+		});
+	}, [train.trainNumber]);
 
 	useEffect(() => {
 		// Load highlighted state from storage (sync read from cache)
@@ -120,6 +127,7 @@ export function useTrainFavorite({
 
 	const toggleFavorite = useCallback(() => {
 		const newFavorite = !isFavorite;
+		hasToggledRef.current = true;
 		hapticImpact();
 		setIsFavorite(newFavorite);
 

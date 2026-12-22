@@ -5,7 +5,12 @@ import {
 	onFavoriteAdded,
 	unsubscribeTrainAlerts,
 } from "@/utils/pushAlerts";
-import { getFavoritesSync, removeFavorite, setFavorite } from "@/utils/storage";
+import {
+	getFavoritesSync,
+	initStorage,
+	removeFavorite,
+	setFavorite,
+} from "@/utils/storage";
 import type { Train } from "../../types";
 import { useTrainFavorite } from "../useTrainFavorite";
 
@@ -83,6 +88,23 @@ describe("useTrainFavorite", () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	it("marks a saved favorite as soon as the storage has loaded", async () => {
+		let finishLoading = () => {};
+		vi.mocked(initStorage).mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishLoading = resolve;
+			}),
+		);
+		vi.mocked(getFavoritesSync).mockReturnValue({});
+		const { result } = renderFavorite();
+		expect(result.current.isFavorite).toBe(false);
+
+		vi.mocked(getFavoritesSync).mockReturnValue({ "123": savedFavorite });
+		await act(async () => finishLoading());
+
+		expect(result.current.isFavorite).toBe(true);
 	});
 
 	it("toggleFavorite saves the favorite and registers the alert target", async () => {
