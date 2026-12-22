@@ -63,6 +63,7 @@ describe("fetchTrains", () => {
 	let fetchTrains: typeof import("./api").fetchTrains;
 	let fetchDestinations: typeof import("./api").fetchTrainsLeavingFromStation;
 	let fetchStations: typeof import("./api").fetchStations;
+	let fetchDepartures: typeof import("./api").fetchStationDepartures;
 	let fetchNotices: typeof import("./api").fetchActivePassengerMessages;
 
 	const load = async (options?: Parameters<typeof fetchTrains>[2]) => {
@@ -99,6 +100,7 @@ describe("fetchTrains", () => {
 		fetchTrains = api.fetchTrains;
 		fetchDestinations = api.fetchTrainsLeavingFromStation;
 		fetchStations = api.fetchStations;
+		fetchDepartures = api.fetchStationDepartures;
 		fetchNotices = api.fetchActivePassengerMessages;
 	});
 
@@ -197,6 +199,10 @@ describe("fetchTrains", () => {
 		await expectHangToBeGivenUp(() => fetchDestinations("HKI"));
 	});
 
+	it("gives up a hanging departures request too", async () => {
+		await expectHangToBeGivenUp(() => fetchDepartures("HKI"));
+	});
+
 	it("gives up a hanging station list request too", async () => {
 		await expectHangToBeGivenUp(
 			() => fetchStations(),
@@ -250,14 +256,15 @@ describe("fetchTrains", () => {
 			fetchTrains("HKI", "KE"),
 			fetchDestinations("HKI"),
 			fetchStations(),
+			fetchDepartures("HKI"),
 			fetchNotices({ stationCodes: ["HKI"], generalOnly: true }),
 			// Fails, so it asks for the status too
-			fetchTrains("PSL", "HKI"),
+			fetchDepartures("PSL"),
 		]);
 		await vi.advanceTimersByTimeAsync(60_000);
 
 		expect((await requests).map(({ status }) => status)).toEqual([
-			...Array(4).fill("fulfilled"),
+			...Array(5).fill("fulfilled"),
 			"rejected",
 		]);
 		expect(callsTo("passenger-information")).toHaveLength(1);
@@ -328,5 +335,141 @@ describe("fetchTrains", () => {
 		next.catch(() => {});
 		await vi.advanceTimersByTimeAsync(60_000);
 		expect(statusCalls()).toHaveLength(2);
+	});
+});
+
+describe("fetchStationDepartures", () => {
+	let fetchStationDepartures: typeof import("./api").fetchStationDepartures;
+
+	const load = async (stationCode = "HKI", limit?: number) => {
+		const request = fetchStationDepartures(stationCode, limit);
+		request.catch(() => {});
+		await vi.advanceTimersByTimeAsync(60_000);
+		return request;
+	};
+
+	const fail = () => Promise.reject(new TypeError("Failed to fetch"));
+
+	const railIsDown: Answer = async () =>
+		Response.json({
+			systems: [
+				{
+					name: "rail/api/v1/live-trains",
+					status: "down",
+					unresolvedIssues: [{ title: "Outage" }],
+				},
+			],
+		});
+
+	beforeEach(async () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
+		vi.spyOn(console, "log").mockImplementation(() => {});
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.stubGlobal("fetch", fetchMock);
+		fetchMock.mockReset();
+		serve(async () => Response.json(trains));
+		// The caches are module state
+		vi.resetModules();
+		fetchStationDepartures = (await import("./api")).fetchStationDepartures;
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it("asks for exactly 30 departing trains", async () => {
+		await load();
+
+		expect(liveTrainCalls().map(([url]) => url)).toEqual([
+			"https://rata.digitraffic.fi/api/v1/live-trains/station/HKI?arrived_trains=0&arriving_trains=0&departed_trains=0&departing_trains=30&include_nonstopping=false&train_categories=Commuter",
+		]);
+	});
+
+	it("asks for as many trains as told", async () => {
+		await load("HKI", 60);
+
+		expect(liveTrainCalls()[0][0]).toContain("departing_trains=60&");
+	});
+
+	it("returns the departures with the time of the answer", async () => {
+		const askedAt = Date.now();
+
+		const result = await load();
+
+		expect(result.trains).toMatchObject([
+			{ trainNumber: 1, originDepartureTime: "2026-12-22T10:30:00.000Z" },
+		]);
+		expect(result.isFallback).toBe(false);
+		expect(result.fetchedAt).toBe(askedAt);
+	});
+
+	it("asks the server every time", async () => {
+		await load();
+		await load();
+
+		expect(liveTrainCalls()).toHaveLength(2);
+	});
+
+	it("returns an empty list for a station with no trains", async () => {
+		serve(async () => Response.json({ code: "TRAIN_NOT_FOUND" }));
+
+		await expect(load()).resolves.toMatchObject({ trains: [] });
+	});
+
+	it("falls back to the last good answer", async () => {
+		const first = await load();
+		serve(fail, railIsDown);
+
+		const second = await load("HKI", 60);
+
+		expect(second).toEqual({ ...first, isFallback: true });
+	});
+
+	it("falls back after an error response", async () => {
+		await load();
+		serve(async () => new Response("broken", { status: 500 }));
+
+		await expect(load()).resolves.toMatchObject({ isFallback: true });
+	});
+
+	it("keeps the copy of the request that started last", async () => {
+		serveByUrl(
+			{
+				// The first request answers last
+				"departing_trains=30": () =>
+					new Promise((resolve) => {
+						setTimeout(() => resolve(Response.json(trains)), 5_000);
+					}),
+			},
+			async () => Response.json([{ ...trains[0], trainNumber: 2 }]),
+		);
+		const older = fetchStationDepartures("HKI", 30);
+		const newer = fetchStationDepartures("HKI", 60);
+		await vi.advanceTimersByTimeAsync(10_000);
+		const [first, second] = await Promise.all([older, newer]);
+		expect(first.fetchedAt).toBeGreaterThan(second.fetchedAt);
+		serve(fail);
+
+		const saved = await load();
+
+		expect(saved).toEqual({ ...second, isFallback: true });
+	});
+
+	it("keeps the answers of different stations apart", async () => {
+		await load("HKI");
+		serve(fail);
+
+		await expect(load("PSL")).rejects.toThrow("Failed to fetch");
+	});
+
+	it("says so when Digitraffic is down and there is no copy", async () => {
+		serve(fail, railIsDown);
+
+		await expect(load()).rejects.toMatchObject({
+			serviceStatus: { isDown: true },
+		});
 	});
 });
