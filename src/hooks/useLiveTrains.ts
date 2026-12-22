@@ -49,7 +49,8 @@ function toLoadError(err: unknown): LoadError {
 	} else if (message.includes("api") || message.includes("server")) {
 		type = "api";
 	}
-	return { type, message: err.message };
+	// The browser's network messages are English jargon; show our own text
+	return type === "network" ? { type } : { type, message: err.message };
 }
 
 interface Args {
@@ -124,13 +125,16 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 				setIntervalMs(nextInterval);
 			}
 
-			setData({
+			setData((prev) => ({
 				trains,
 				status: "ready",
 				error: null,
 				fetchedAt,
-				lastRefreshFailed: isFallback,
-			});
+				// A reused copy is no proof that the network works again
+				lastRefreshFailed:
+					isFallback ||
+					(prev.lastRefreshFailed && fetchedAt <= (prev.fetchedAt ?? 0)),
+			}));
 		} catch (err) {
 			if (runningRef.current !== request) return;
 			console.error("Error loading trains:", err);
@@ -140,9 +144,12 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 					? { ...prev, lastRefreshFailed: true }
 					: { ...prev, status: "error", error: toLoadError(err) },
 			);
+		} finally {
+			if (runningRef.current === request) {
+				runningRef.current = null;
+				setIsRefreshing(false);
+			}
 		}
-		runningRef.current = null;
-		setIsRefreshing(false);
 	}, [load]);
 
 	useEffect(() => {

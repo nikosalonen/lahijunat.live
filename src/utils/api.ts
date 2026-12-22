@@ -57,8 +57,8 @@ const CACHE_CONFIG = {
 	MAX_SIZE: 100, // Maximum number of entries in the cache
 } as const;
 
-// The service worker does not cache live trains, so nothing else ends a hang
-const LIVE_TRAINS_TIMEOUT_MS = 10_000;
+// Requests share a few slots, so one that hangs can hold up live trains
+const REQUEST_TIMEOUT_MS = 10_000;
 // A failed load waits for the status check, so it must not hang either
 const STATUS_TIMEOUT_MS = 5_000;
 
@@ -622,6 +622,7 @@ async function fetchStationsFromApi(): Promise<Station[]> {
 				method: "POST",
 				headers: DEFAULT_HEADERS,
 				body: JSON.stringify({ query: STATION_QUERY }),
+				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 			}),
 		);
 
@@ -722,7 +723,7 @@ export async function fetchTrainsLeavingFromStation(
 		const response = await makeRequestWithBackoff(() =>
 			fetch(url, {
 				headers: DEFAULT_HEADERS,
-				signal: AbortSignal.timeout(LIVE_TRAINS_TIMEOUT_MS),
+				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 			}),
 		);
 
@@ -855,7 +856,7 @@ export async function fetchTrains(
 			const response = await makeRequestWithBackoff(() =>
 				fetch(url, {
 					headers: DEFAULT_HEADERS,
-					signal: AbortSignal.timeout(LIVE_TRAINS_TIMEOUT_MS),
+					signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 				}),
 			);
 
@@ -1191,7 +1192,10 @@ async function requestPassengerInfo(
 
 	const data = await makeRateLimitedRequest(url, async () => {
 		const response = await makeRequestWithBackoff(() =>
-			fetch(url, { headers: DEFAULT_HEADERS }),
+			fetch(url, {
+				headers: DEFAULT_HEADERS,
+				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			}),
 		);
 		if (!response.ok) {
 			throw new Error(`Passenger info request failed: ${response.status}`);

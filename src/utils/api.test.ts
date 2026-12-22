@@ -34,6 +34,15 @@ const hang = (init?: RequestInit) =>
 
 type Answer = (init?: RequestInit) => Promise<Response>;
 
+const serveByUrl = (answers: Record<string, Answer>, otherwise: Answer) => {
+	fetchMock.mockImplementation((url, init) => {
+		const match = Object.keys(answers).find((part) =>
+			String(url).includes(part),
+		);
+		return (match ? answers[match] : otherwise)(init);
+	});
+};
+
 const statusIsFine: Answer = async () => Response.json({ systems: [] });
 
 // Answers the live-train requests with `liveTrains`, the status page with `status`
@@ -53,6 +62,8 @@ const statusCalls = () => callsTo("status.digitraffic.fi");
 describe("fetchTrains", () => {
 	let fetchTrains: typeof import("./api").fetchTrains;
 	let fetchDestinations: typeof import("./api").fetchTrainsLeavingFromStation;
+	let fetchStations: typeof import("./api").fetchStations;
+	let fetchNotices: typeof import("./api").fetchActivePassengerMessages;
 
 	const load = async () => {
 		const request = fetchTrains("HKI", "KE");
@@ -87,6 +98,8 @@ describe("fetchTrains", () => {
 		const api = await import("./api");
 		fetchTrains = api.fetchTrains;
 		fetchDestinations = api.fetchTrainsLeavingFromStation;
+		fetchStations = api.fetchStations;
+		fetchNotices = api.fetchActivePassengerMessages;
 	});
 
 	afterEach(() => {
@@ -128,7 +141,10 @@ describe("fetchTrains", () => {
 	});
 
 	// Fails with a TimeoutError after four attempts, each with its own limit
-	const expectHangToBeGivenUp = async (start: () => Promise<unknown>) => {
+	const expectHangToBeGivenUp = async (
+		start: () => Promise<unknown>,
+		calls = liveTrainCalls,
+	) => {
 		serve(hang);
 
 		const request = start();
@@ -136,11 +152,11 @@ describe("fetchTrains", () => {
 			name: "TimeoutError",
 		});
 		await vi.advanceTimersByTimeAsync(9_999);
-		expect(liveTrainCalls()[0][1]?.signal?.aborted).toBe(false);
+		expect(calls()[0][1]?.signal?.aborted).toBe(false);
 
 		await vi.advanceTimersByTimeAsync(60_000);
 		await outcome;
-		const signals = liveTrainCalls().map(([, init]) => init?.signal);
+		const signals = calls().map(([, init]) => init?.signal);
 		expect(new Set(signals).size).toBe(4);
 		expect(signals.every((signal) => signal?.aborted)).toBe(true);
 		expect(AbortSignal.timeout).toHaveBeenCalledWith(10_000);
@@ -152,6 +168,37 @@ describe("fetchTrains", () => {
 
 	it("gives up a hanging destination request too", async () => {
 		await expectHangToBeGivenUp(() => fetchDestinations("HKI"));
+	});
+
+	it("gives up a hanging station list request too", async () => {
+		await expectHangToBeGivenUp(
+			() => fetchStations(),
+			() => callsTo("graphql"),
+		);
+	});
+
+	it("still loads trains when passenger notices hang", async () => {
+		serveByUrl({ "passenger-information": hang }, async () =>
+			Response.json(trains),
+		);
+		const notices = fetchNotices({
+			stationCodes: ["HKI", "KE"],
+			departureDates: ["2026-12-22", "2026-12-23"],
+		});
+		await vi.advanceTimersByTimeAsync(2_000);
+
+		const request = fetchTrains("HKI", "KE");
+		const settled = vi.fn();
+		request.then(settled, settled);
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect(settled).toHaveBeenCalled();
+		await expect(request).resolves.toMatchObject({ isFallback: false });
+		await expect(notices).resolves.toEqual([]);
+		const signals = callsTo("passenger-information").map(
+			([, init]) => init?.signal,
+		);
+		expect(new Set(signals).size).toBe(16);
 	});
 
 	it("returns the fallback copy when the status page hangs", async () => {

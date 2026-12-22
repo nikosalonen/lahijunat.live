@@ -99,7 +99,8 @@ describe("useLiveTrains", () => {
 		const { result, refresh } = await setup(load);
 
 		expect(result.current.status).toBe("error");
-		expect(result.current.error?.type).toBe("network");
+		// No browser text, so the translated message is shown
+		expect(result.current.error).toEqual({ type: "network" });
 
 		load.mockImplementation(async () => answer());
 		await refresh();
@@ -113,7 +114,17 @@ describe("useLiveTrains", () => {
 			.mockRejectedValue(new DOMException("signal timed out", "TimeoutError"));
 		const { result } = await setup(load);
 
-		expect(result.current.error?.type).toBe("network");
+		expect(result.current.error).toEqual({ type: "network" });
+	});
+
+	it("keeps the message of other errors", async () => {
+		const load = vi.fn<Load>().mockRejectedValue(new Error("Rate limit"));
+		const { result } = await setup(load);
+
+		expect(result.current.error).toEqual({
+			type: "rateLimit",
+			message: "Rate limit",
+		});
 	});
 
 	it("not old when the copy is 3 minutes old but the refresh worked", async () => {
@@ -174,6 +185,22 @@ describe("useLiveTrains", () => {
 		expect(result.current.isOld).toBe(false);
 	});
 
+	it("stays failed when the app reuses its own copy", async () => {
+		const copy = answer();
+		const load = vi
+			.fn<Load>()
+			.mockResolvedValueOnce(copy)
+			.mockRejectedValueOnce(new Error("Failed to fetch"))
+			.mockResolvedValue(copy);
+		const { result, refresh } = await setup(load);
+		await refresh();
+		await refresh();
+
+		await advance(121_000);
+
+		expect(result.current.isOld).toBe(true);
+	});
+
 	it("keeps the trains when a later refresh throws", async () => {
 		const load = vi
 			.fn<Load>()
@@ -197,6 +224,66 @@ describe("useLiveTrains", () => {
 
 		expect(request.load).toHaveBeenCalledTimes(1);
 	});
+
+	it("can refresh again when handling a failure throws", async () => {
+		const load = vi.fn<Load>().mockResolvedValue(answer());
+		const { result, refresh } = await setup(load);
+		load.mockRejectedValueOnce(new Error("Failed to fetch"));
+		vi.mocked(console.error).mockImplementationOnce(() => {
+			throw new Error("logging failed");
+		});
+		await act(async () => {
+			await expect(result.current.refresh()).rejects.toThrow("logging failed");
+		});
+		load.mockClear();
+
+		await refresh();
+
+		expect(load).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not start a second request when the page returns during one", async () => {
+		const request = openRequest();
+		await setup(request.load);
+
+		await setVisibility("hidden");
+		await setVisibility("visible");
+		expect(request.load).toHaveBeenCalledTimes(1);
+
+		await act(async () => request.resolve(answer()));
+		request.load.mockClear();
+		await advance(60_000);
+		expect(request.load).toHaveBeenCalled();
+	});
+
+	it.each(["resolve", "reject"] as const)(
+		"ignores a request that settles by %s after unmounting",
+		async (outcome) => {
+			const request = openRequest();
+			const interval = vi.fn(() => 30_000);
+			const hook = renderHook(() =>
+				useLiveTrains({
+					load: request.load,
+					getInterval: interval,
+					refreshSignal: 0,
+				}),
+			);
+			await advance(0);
+			hook.unmount();
+			// Preact runs effect cleanups after the unmount, not during it
+			await advance(100);
+
+			await act(async () => {
+				if (outcome === "resolve") request.resolve(answer());
+				else request.reject(new Error("Failed to fetch"));
+			});
+			await advance(60_000);
+
+			expect(interval).not.toHaveBeenCalled();
+			expect(console.error).not.toHaveBeenCalled();
+			expect(request.load).toHaveBeenCalledTimes(1);
+		},
+	);
 
 	it("stops polling while the page is hidden and loads on return", async () => {
 		const load = vi.fn<Load>(async () => answer());
