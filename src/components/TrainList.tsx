@@ -10,14 +10,13 @@ import {
 	useState,
 } from "preact/hooks";
 import { getFavoritesSync, initStorage } from "@/utils/storage";
-import { showToast } from "@/utils/toast";
 import { useLanguageChange } from "../hooks/useLanguageChange";
+import { useLiveTrains } from "../hooks/useLiveTrains";
 import type { Station, Train } from "../types";
 import {
 	fetchActivePassengerMessages,
 	fetchAllStationNames,
 	fetchTrains,
-	type ServiceStatusInfo,
 } from "../utils/api";
 import { hapticLight } from "../utils/haptics";
 import { helsinkiParts } from "../utils/helsinkiTime";
@@ -28,10 +27,7 @@ import {
 	partitionActiveMessages,
 	trainMessageKey,
 } from "../utils/passengerInfo";
-import {
-	getAdaptiveRefreshInterval,
-	REFRESH_INTERVALS,
-} from "../utils/refreshInterval";
+import { getAdaptiveRefreshInterval } from "../utils/refreshInterval";
 import { getLocalizedStationName } from "../utils/stationNames";
 import { classifyDuration, getDepartureDate } from "../utils/trainUtils";
 import { t } from "../utils/translations";
@@ -51,7 +47,6 @@ interface Props {
 const MemoizedTrainCard = memo(TrainCard);
 const INITIAL_TRAIN_COUNT = 15;
 const DEPARTED_GRACE_MINUTES = -2; // How long to keep showing a train after departure
-const TIME_UPDATE_INTERVAL = 1000; // Update current time every 1 seconds when visible
 
 // Notices change on a scale of hours when nothing runs; poll them gently then
 const NOTICE_POLL_MS = 60_000;
@@ -63,37 +58,27 @@ export default function TrainList({
 	stations,
 }: Props) {
 	const languageVersion = useLanguageChange();
-	const [state, setState] = useState({
-		trains: [] as Train[],
-		loading: true,
-		initialLoad: true,
-		error: null as {
-			type:
-				| "network"
-				| "api"
-				| "notFound"
-				| "rateLimit"
-				| "serviceDown"
-				| "generic";
-			message?: string;
-			serviceStatus?: ServiceStatusInfo;
-		} | null,
+	const load = useCallback(
+		() => fetchTrains(stationCode, destinationCode),
+		[stationCode, destinationCode],
+	);
+	const {
+		trains,
+		now: currentTime,
+		status,
+		error,
+		refreshStartedAt,
+		intervalMs,
+		isPageVisible,
+		refresh,
+	} = useLiveTrains({
+		load,
+		getInterval: getAdaptiveRefreshInterval,
+		refreshSignal: 0,
 	});
-	const [currentTime, setCurrentTime] = useState(new Date());
 	const [displayedTrainCount, setDisplayedTrainCount] =
 		useState(INITIAL_TRAIN_COUNT);
 	const [departedTrains, setDepartedTrains] = useState<Set<string>>(new Set());
-	const [currentRefreshInterval, setCurrentRefreshInterval] = useState<number>(
-		REFRESH_INTERVALS.MEDIUM,
-	);
-	const currentRefreshIntervalRef = useRef<number>(REFRESH_INTERVALS.MEDIUM);
-	const [lastRefreshAt, setLastRefreshAt] = useState(() => Date.now());
-	const [isPageVisible, setIsPageVisible] = useState(() => {
-		if (typeof document === "undefined") {
-			return true;
-		}
-		return document.visibilityState === "visible";
-	});
 	const [hideSlowTrains, setHideSlowTrains] = useState(() => {
 		try {
 			if (typeof localStorage === "undefined") {
@@ -107,39 +92,10 @@ export default function TrainList({
 	// Track favorites version to trigger re-sort when favorites change
 	const [favoritesVersion, setFavoritesVersion] = useState(0);
 
-	// Reentrancy guard for loadTrains
-	const isRefreshingRef = useRef(false);
-	// Toast cooldown for background failures
-	const lastBgFailureToastRef = useRef(0);
-	// Mirror of state.initialLoad for use outside setState
-	const initialLoadRef = useRef(true);
-	// Guard against post-unmount side effects (e.g. showToast from stale fetches)
-	const isMountedRef = useRef(true);
-
-	// Reset to the loading skeleton when the station pair changes (e.g. swap):
-	// trains from the previous direction filtered against the new stations
-	// render a misleading, near-empty list frame until the new data arrives
-	useEffect(() => {
-		initialLoadRef.current = true;
-		setState((prev) => ({
-			...prev,
-			trains: [],
-			loading: true,
-			initialLoad: true,
-			error: null,
-		}));
-	}, [stationCode, destinationCode]);
-
 	// FLIP animation refs
 	const listContainerRef = useRef<HTMLDivElement>(null);
 	const cardPositionsRef = useRef<Map<string, DOMRect>>(new Map());
 	const isAnimatingRef = useRef(false);
-
-	useEffect(() => {
-		return () => {
-			isMountedRef.current = false;
-		};
-	}, []);
 
 	// Initialize storage on mount and trigger re-sort after cache is populated
 	useEffect(() => {
@@ -238,147 +194,11 @@ export default function TrainList({
 		cardPositionsRef.current = new Map();
 	}, [favoritesVersion]);
 
-	useEffect(() => {
-		if (typeof document === "undefined") {
-			return;
-		}
-		const handleVisibilityChange = () => {
-			setIsPageVisible(document.visibilityState === "visible");
-		};
-		document.addEventListener("visibilitychange", handleVisibilityChange);
-		return () => {
-			document.removeEventListener("visibilitychange", handleVisibilityChange);
-		};
-	}, []);
-
-	const loadTrains = useCallback(async () => {
-		if (isRefreshingRef.current) {
-			console.debug("[TrainList] Skipping overlapping refresh");
-			return;
-		}
-		isRefreshingRef.current = true;
-
-		const startedAt = Date.now();
-		setLastRefreshAt(startedAt);
-
-		// Determine error type based on error message or properties
-		const getErrorInfo = (err: unknown) => {
-			let errorType:
-				| "network"
-				| "api"
-				| "notFound"
-				| "rateLimit"
-				| "serviceDown"
-				| "generic" = "generic";
-			let errorMessage: string | undefined;
-			let serviceStatus: ServiceStatusInfo | undefined;
-
-			if (err instanceof Error) {
-				// Check for service status info (Digitraffic down)
-				const status = (err as Error & { serviceStatus?: ServiceStatusInfo })
-					.serviceStatus;
-				if (status?.isDown) {
-					errorType = "serviceDown";
-					serviceStatus = status;
-					errorMessage =
-						status.issues.length > 0 ? status.issues[0].title : undefined;
-				} else {
-					const message = err.message.toLowerCase();
-					if (message.includes("network") || message.includes("fetch")) {
-						errorType = "network";
-					} else if (
-						message.includes("rate limit") ||
-						message.includes("too many")
-					) {
-						errorType = "rateLimit";
-					} else if (message.includes("not found") || message.includes("404")) {
-						errorType = "notFound";
-					} else if (message.includes("api") || message.includes("server")) {
-						errorType = "api";
-					}
-					errorMessage = err.message;
-				}
-			}
-			return { errorType, errorMessage, serviceStatus };
-		};
-
-		try {
-			setState((prev) => {
-				if (prev.initialLoad) {
-					return { ...prev, loading: true };
-				}
-				return prev;
-			});
-
-			const trainData = await fetchTrains(stationCode, destinationCode);
-
-			if (!isMountedRef.current) return;
-
-			const now = new Date();
-			setCurrentTime(now);
-
-			// Update refresh interval based on train data
-			const newRefreshInterval = getAdaptiveRefreshInterval(trainData, now);
-			if (newRefreshInterval !== currentRefreshIntervalRef.current) {
-				console.log(
-					`[TrainList] Adaptive refresh: ${newRefreshInterval}ms (${
-						newRefreshInterval / 1000
-					}s)`,
-				);
-				setCurrentRefreshInterval(newRefreshInterval);
-				currentRefreshIntervalRef.current = newRefreshInterval;
-			}
-
-			initialLoadRef.current = false;
-			setState((prev) => ({
-				...prev,
-				trains: trainData,
-				error: null,
-				loading: false,
-				initialLoad: false,
-			}));
-		} catch (err) {
-			console.error("Error loading trains:", err);
-
-			const wasInitialLoad = initialLoadRef.current;
-
-			setState((prev) => {
-				if (prev.initialLoad) {
-					initialLoadRef.current = false;
-					const { errorType, errorMessage, serviceStatus } = getErrorInfo(err);
-					return {
-						...prev,
-						error: { type: errorType, message: errorMessage, serviceStatus },
-						loading: false,
-						initialLoad: false,
-					};
-				}
-				return { ...prev, loading: false };
-			});
-
-			// Only show background-failure toast for non-initial-load errors
-			if (!wasInitialLoad && isMountedRef.current) {
-				const now = Date.now();
-				if (now - lastBgFailureToastRef.current >= 60_000) {
-					showToast(t("connectionIssue"), "warning");
-					lastBgFailureToastRef.current = now;
-				}
-			}
-		} finally {
-			isRefreshingRef.current = false;
-		}
-	}, [stationCode, destinationCode]);
-
 	// Reset displayed count and departed trains when stations change
 	useEffect(() => {
 		setDisplayedTrainCount(INITIAL_TRAIN_COUNT);
 		setDepartedTrains(new Set());
 	}, [stationCode, destinationCode]);
-
-	// Keep ref in sync with state
-	useEffect(() => {
-		currentRefreshIntervalRef.current = currentRefreshInterval;
-	}, [currentRefreshInterval]);
 
 	const handleTrainDeparted = useCallback((journeyKey: string) => {
 		setDepartedTrains((prev) => new Set([...prev, journeyKey]));
@@ -406,14 +226,14 @@ export default function TrainList({
 	}, []);
 
 	useEffect(() => {
-		if (!state.trains?.length) {
+		if (!trains.length) {
 			return;
 		}
 
 		setDepartedTrains((prev) => {
 			let updated: Set<string> | undefined;
 
-			for (const train of state.trains) {
+			for (const train of trains) {
 				const journeyKey = `${train.trainNumber}-${stationCode}-${destinationCode}`;
 				if (!train.isDeparted && prev.has(journeyKey)) {
 					if (!updated) {
@@ -425,73 +245,20 @@ export default function TrainList({
 
 			return updated ?? prev;
 		});
-	}, [state.trains, stationCode, destinationCode]);
+	}, [trains, stationCode, destinationCode]);
 
-	useEffect(() => {
-		let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
-		let cancelled = false;
-		const getTimeUntilNextUpdate = () => {
-			const intervalMs =
-				currentRefreshIntervalRef.current || REFRESH_INTERVALS.MEDIUM;
-			const now = Date.now();
-			const msIntoInterval = now % intervalMs;
-			const msUntilNextInterval = intervalMs - msIntoInterval;
-			return msUntilNextInterval >= 0 ? msUntilNextInterval : intervalMs;
-		};
-
-		const scheduleRefresh = (delay: number) => {
-			refreshTimeout = setTimeout(async () => {
-				if (cancelled) {
-					return;
-				}
-				try {
-					await loadTrains();
-				} finally {
-					if (!cancelled) {
-						scheduleRefresh(currentRefreshIntervalRef.current);
-					}
-				}
-			}, delay);
-		};
-
-		if (isPageVisible) {
-			void loadTrains();
-			scheduleRefresh(getTimeUntilNextUpdate());
-		}
-
-		return () => {
-			cancelled = true;
-			if (refreshTimeout) {
-				clearTimeout(refreshTimeout);
-			}
-		};
-	}, [loadTrains, isPageVisible]);
-
-	useEffect(() => {
-		if (!isPageVisible) {
-			return;
-		}
-		setCurrentTime(new Date());
-		const interval = setInterval(() => {
-			setCurrentTime(new Date());
-		}, TIME_UPDATE_INTERVAL);
-		return () => {
-			clearInterval(interval);
-		};
-	}, [isPageVisible]);
-
-	if (state.loading && state.initialLoad) {
+	if (status === "loading") {
 		return <TrainListSkeleton />;
 	}
 
-	if (state.error) {
+	if (error) {
 		return (
 			<div class="max-w-4xl mx-auto">
 				<ErrorState
-					type={state.error.type}
-					message={state.error.message}
-					serviceStatus={state.error.serviceStatus}
-					onRetry={loadTrains}
+					type={error.type}
+					message={error.message}
+					serviceStatus={error.serviceStatus}
+					onRetry={refresh}
 					className="min-h-[300px] flex items-center justify-center"
 				/>
 			</div>
@@ -506,7 +273,7 @@ export default function TrainList({
 	// which would otherwise land on the median and turn the label off for the
 	// whole route.
 	const allTrainDurations = useMemo(() => {
-		return (state.trains || [])
+		return trains
 			.map((train) => {
 				const departureRow = train.timeTableRows.find(
 					(row) =>
@@ -532,7 +299,7 @@ export default function TrainList({
 			})
 			.filter((duration): duration is number => Number.isFinite(duration))
 			.sort((a, b) => a - b);
-	}, [state.trains, stationCode, destinationCode]);
+	}, [trains, stationCode, destinationCode]);
 
 	const getDurationSpeedType = useCallback(
 		(durationMinutes: number) =>
@@ -572,12 +339,12 @@ export default function TrainList({
 	// Check if there are any slow trains to show the filter option
 	const hasSlowTrains = useMemo(() => {
 		if (allTrainDurations.length < 2) return false;
-		return (state.trains || []).some((train) => isTrainSlow(train));
-	}, [state.trains, isTrainSlow, allTrainDurations.length]);
+		return trains.some((train) => isTrainSlow(train));
+	}, [trains, isTrainSlow, allTrainDurations.length]);
 
 	// Filter trains first, then slice for display
 	// Note: slow trains are kept in list but animated out, not filtered
-	const filteredTrains = (state.trains || []).filter((train) => {
+	const filteredTrains = trains.filter((train) => {
 		// Ensure train has valid departure row for selected station
 		const hasDepartureRow = train.timeTableRows.some(
 			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
@@ -697,8 +464,7 @@ export default function TrainList({
 
 	const uniqueDatesKey = uniqueDepartureDates.join(",");
 
-	// Tests mock fetchTrains without a return value, so trains can be undefined
-	const hasNoTrains = !state.trains?.length;
+	const hasNoTrains = !trains.length;
 
 	useEffect(() => {
 		if (!stationCode || !destinationCode) return;
@@ -798,11 +564,11 @@ export default function TrainList({
 	]);
 
 	const refreshProgress = useMemo(() => {
-		const interval = Math.max(currentRefreshInterval, 1);
-		const elapsed = currentTime.getTime() - lastRefreshAt;
+		const interval = Math.max(intervalMs, 1);
+		const elapsed = currentTime.getTime() - refreshStartedAt;
 		const remaining = 100 - (elapsed / interval) * 100;
 		return Math.max(0, Math.min(100, remaining));
-	}, [currentTime, lastRefreshAt, currentRefreshInterval]);
+	}, [currentTime, refreshStartedAt, intervalMs]);
 
 	return (
 		<div>
@@ -840,7 +606,7 @@ export default function TrainList({
 					<div class="sm:hidden w-full mb-4 flex items-center gap-3">
 						<button
 							type="button"
-							onClick={() => void loadTrains()}
+							onClick={() => void refresh()}
 							class="relative after:absolute after:inset-x-0 after:-inset-y-[19px] flex-grow cursor-pointer bg-transparent border-0 p-0 text-left touch-manipulation"
 							aria-label={t("tapToRefresh")}
 						>

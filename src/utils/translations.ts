@@ -160,7 +160,6 @@ export const translations = {
 		// Toast
 		trackChangedNotification: "Raide muuttunut",
 		newAnnouncementNotification: "Uusi tiedote",
-		connectionIssue: "Yhteysongelma, näytetään viimeisimmät tiedot",
 		close: "Sulje",
 		// Passenger information messages
 		passengerInfoBannerTitle: "Tiedotteet",
@@ -351,7 +350,6 @@ export const translations = {
 		// Toast
 		trackChangedNotification: "Track changed",
 		newAnnouncementNotification: "New announcement",
-		connectionIssue: "Connection issue, showing last known data",
 		close: "Close",
 		// Passenger information messages
 		passengerInfoBannerTitle: "Announcements",
@@ -543,7 +541,6 @@ export const translations = {
 		// Toast
 		trackChangedNotification: "Spår ändrat",
 		newAnnouncementNotification: "Nytt meddelande",
-		connectionIssue: "Anslutningsproblem, visar de senaste uppgifterna",
 		close: "Stäng",
 		// Passenger information messages
 		passengerInfoBannerTitle: "Meddelanden",

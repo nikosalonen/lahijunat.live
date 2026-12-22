@@ -43,9 +43,11 @@ module.exports = {
 		},
 		{
 			// API responses from Digitraffic: prefer fresh data, fall back to cache
+			// Not live trains: a cached answer would pass for a fresh one
 			urlPattern: ({ url }) =>
 				url.origin === "https://rata.digitraffic.fi" &&
-				url.pathname.startsWith("/api/"),
+				url.pathname.startsWith("/api/") &&
+				!url.pathname.startsWith("/api/v1/live-trains"),
 			handler: "NetworkFirst",
 			options: {
 				cacheName: "api-digitraffic",

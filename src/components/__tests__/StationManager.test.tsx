@@ -47,7 +47,11 @@ vi.mock("../hooks/useLanguageChange", () => ({
 // Mock fetchTrainsLeavingFromStation
 vi.mock("../../utils/api", () => ({
 	fetchTrainsLeavingFromStation: vi.fn(),
-	fetchTrains: vi.fn(),
+	fetchTrains: vi.fn(async () => ({
+		trains: [],
+		fetchedAt: Date.now(),
+		isFallback: false,
+	})),
 }));
 
 vi.mock("../../utils/routeInfo", () => ({

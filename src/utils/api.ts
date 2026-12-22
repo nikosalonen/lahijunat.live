@@ -57,6 +57,9 @@ const CACHE_CONFIG = {
 	MAX_SIZE: 100, // Maximum number of entries in the cache
 } as const;
 
+// The service worker does not cache live trains, so nothing else ends a hang
+const LIVE_TRAINS_TIMEOUT_MS = 10_000;
+
 // Rate limiting configuration
 const RATE_LIMIT_CONFIG = {
 	MAX_CONCURRENT_REQUESTS: 3,
@@ -379,7 +382,7 @@ function cleanupCache<T>(cache: Map<string, CacheEntry<T>>): void {
 function getCachedTrains(
 	stationCode: string,
 	destinationCode: string,
-): Train[] | null {
+): TrainsResult | null {
 	const cacheKey = `${stationCode}-${destinationCode}`;
 	const cached = trainCache.get(cacheKey);
 	if (!cached) return null;
@@ -417,7 +420,11 @@ function getCachedTrains(
 	);
 	cached.data = refreshedData;
 
-	return refreshedData;
+	return {
+		trains: refreshedData,
+		fetchedAt: cached.timestamp,
+		isFallback: false,
+	};
 }
 
 // Get cached trains even if expired (for fallback when API fails)
@@ -427,7 +434,7 @@ function getCachedTrains(
 function getCachedTrainsEvenIfExpired(
 	stationCode: string,
 	destinationCode: string,
-): Train[] | null {
+): TrainsResult | null {
 	const cacheKey = `${stationCode}-${destinationCode}`;
 	const cached = trainCache.get(cacheKey);
 	if (!cached) return null;
@@ -438,7 +445,11 @@ function getCachedTrainsEvenIfExpired(
 		deriveDepartureStatus(train, stationCode, serverNowMs),
 	);
 	cached.data = refreshedData;
-	return refreshedData;
+	return {
+		trains: refreshedData,
+		fetchedAt: cached.timestamp,
+		isFallback: true,
+	};
 }
 
 // Optimized GraphQL query with better filtering
@@ -801,13 +812,21 @@ export async function fetchTrainsLeavingFromStation(
 	});
 }
 
+export interface TrainsResult {
+	trains: Train[];
+	/** When the network last gave this answer */
+	fetchedAt: number;
+	/** An expired copy, returned because the request failed */
+	isFallback: boolean;
+}
+
 /**
  * Fetch commuter trains for an origin and destination pair, combining API data with local caching.
  */
 export async function fetchTrains(
 	stationCode = "HKI",
 	destinationCode = "TKL",
-): Promise<Train[]> {
+): Promise<TrainsResult> {
 	// Check cache first
 	const cached = getCachedTrains(stationCode, destinationCode);
 	if (cached) {
@@ -830,6 +849,7 @@ export async function fetchTrains(
 			const response = await makeRequestWithBackoff(() =>
 				fetch(url, {
 					headers: DEFAULT_HEADERS,
+					signal: AbortSignal.timeout(LIVE_TRAINS_TIMEOUT_MS),
 				}),
 			);
 
@@ -881,7 +901,11 @@ export async function fetchTrains(
 			});
 			cleanupCache(trainCache);
 
-			return processedData;
+			return {
+				trains: processedData,
+				fetchedAt: clientNowMs,
+				isFallback: false,
+			};
 		},
 	).catch(async (error) => {
 		console.error("Error fetching trains:", error);
