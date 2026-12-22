@@ -1,13 +1,9 @@
 /** @format */
 
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "preact/hooks";
+import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { useAnnouncementArrival } from "@/hooks/useAnnouncementArrival";
+import { useDepartureFade } from "@/hooks/useDepartureFade";
+import { useSwipeAction } from "@/hooks/useSwipeAction";
 import { useTrackChange } from "@/hooks/useTrackChange";
 import { useTrainFavorite } from "@/hooks/useTrainFavorite";
 import type { Train } from "../types";
@@ -52,10 +48,6 @@ interface Props {
 // Track, cancelled and countdown badges share one size so they line up
 const CARD_BADGE_SIZE =
 	"h-7 px-2.5 text-sm sm:h-8 sm:px-3 sm:text-base font-semibold";
-
-// Swipe gesture constants
-const SWIPE_THRESHOLD = 60; // px required to trigger action
-const SWIPE_RESISTANCE = 0.4; // Resistance factor for visual feedback
 
 const formatMinutesToDeparture = (departure: Date, currentTime: Date) => {
 	const diffMs = departure.getTime() - currentTime.getTime();
@@ -141,11 +133,8 @@ export default function TrainCard({
 	toName,
 }: Props) {
 	const [, setLanguageChange] = useState(0);
-	const [hasDeparted, setHasDeparted] = useState(false);
-	const [opacity, setOpacity] = useState(1);
 	const [isTrackFlipped, setIsTrackFlipped] = useState(false);
 	const [showDebugPanel, setShowDebugPanel] = useState(() => getDebugMode());
-	const fadeRafRef = useRef<number | null>(null);
 
 	// Phase-sync the blink animation across cards: every time the animation
 	// (re)starts (mount, highlight/dark-mode class swap, display:none round-trip),
@@ -159,23 +148,7 @@ export default function TrainCard({
 		);
 	}, []);
 
-	// Swipe gesture state
-	const [swipeOffset, setSwipeOffset] = useState(0);
-	const [isTransitioning, setIsTransitioning] = useState(false);
 	const hasMessages = (messages?.length ?? 0) > 0;
-	const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-	const isSwipingRef = useRef(false);
-	const hasTriggeredRef = useRef(false);
-	const swipeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	// Clear swipe timeout on unmount
-	useEffect(() => {
-		return () => {
-			if (swipeTimeoutRef.current) {
-				clearTimeout(swipeTimeoutRef.current);
-			}
-		};
-	}, []);
 
 	// Subscribe to global debug mode changes
 	useEffect(() => {
@@ -191,6 +164,7 @@ export default function TrainCard({
 			fromName,
 			toName,
 		});
+	const swipe = useSwipeAction(handleFavorite);
 	const trackChangeInfo = useTrackChange({
 		train,
 		stationCode,
@@ -301,77 +275,11 @@ export default function TrainCard({
 		getDurationSpeedType,
 	]);
 
-	// Track depart/undepart transitions
-	useEffect(() => {
-		const departed = Boolean(train.isDeparted);
-		if (departed && !hasDeparted) {
-			setHasDeparted(true);
-		} else if (!departed && hasDeparted) {
-			setHasDeparted(false);
-			onReappear?.();
-		}
-	}, [train.isDeparted, hasDeparted, onReappear]);
-
-	// Drive fade animation based on hasDeparted state
-	// First show grayed-out state, then fade out after a delay
-	const fadeDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const departFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	// Keep the latest onDepart reachable from timers without re-running the
-	// effect (the parent passes a new inline closure on every render)
-	const onDepartRef = useRef(onDepart);
-	onDepartRef.current = onDepart;
-
-	useEffect(() => {
-		if (!hasDeparted) {
-			if (fadeRafRef.current !== null) {
-				cancelAnimationFrame(fadeRafRef.current);
-				fadeRafRef.current = null;
-			}
-			if (fadeDelayRef.current !== null) {
-				clearTimeout(fadeDelayRef.current);
-				fadeDelayRef.current = null;
-			}
-			if (departFallbackRef.current !== null) {
-				clearTimeout(departFallbackRef.current);
-				departFallbackRef.current = null;
-			}
-			setOpacity(1);
-			return;
-		}
-
-		// Keep opacity at 1 initially to show grayed-out state
-		setOpacity(1);
-
-		// After delay, start the fade-out animation
-		fadeDelayRef.current = setTimeout(() => {
-			const rafId = requestAnimationFrame(() => {
-				setOpacity(0);
-			});
-			fadeRafRef.current = rafId;
-			// Fallback: if the opacity transition never completes (e.g. the row
-			// is display:none so transitionend never fires), still notify the
-			// parent after the transition duration (700ms) plus a margin.
-			departFallbackRef.current = setTimeout(() => {
-				departFallbackRef.current = null;
-				onDepartRef.current?.();
-			}, 1200);
-		}, 2000); // 2 second delay to show grayed-out state
-
-		return () => {
-			if (fadeDelayRef.current !== null) {
-				clearTimeout(fadeDelayRef.current);
-				fadeDelayRef.current = null;
-			}
-			if (fadeRafRef.current !== null) {
-				cancelAnimationFrame(fadeRafRef.current);
-				fadeRafRef.current = null;
-			}
-			if (departFallbackRef.current !== null) {
-				clearTimeout(departFallbackRef.current);
-				departFallbackRef.current = null;
-			}
-		};
-	}, [hasDeparted]);
+	const { hasDeparted, isFading, onTransitionEnd } = useDepartureFade({
+		departed: Boolean(train.isDeparted),
+		onDepart,
+		onReappear,
+	});
 
 	const getTrackBadgeClass = (side: "departure" | "arrival") =>
 		trackChangeInfo.changedSide === side && isTrackChanged
@@ -402,100 +310,6 @@ export default function TrainCard({
 			window.removeEventListener("languagechange", handleLanguageChange);
 	}, []);
 
-	// Swipe gesture handlers (touch-only)
-	const handleTouchStart = useCallback((e: TouchEvent) => {
-		if (e.touches.length !== 1) return;
-		const touch = e.touches[0];
-		touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-		isSwipingRef.current = false;
-		hasTriggeredRef.current = false;
-		setIsTransitioning(false);
-	}, []);
-
-	const handleTouchMove = useCallback((e: TouchEvent) => {
-		if (!touchStartRef.current || e.touches.length !== 1) return;
-
-		const touch = e.touches[0];
-		const deltaX = touch.clientX - touchStartRef.current.x;
-		const deltaY = touch.clientY - touchStartRef.current.y;
-
-		// If vertical movement is dominant at the start, don't start a swipe
-		if (!isSwipingRef.current) {
-			if (Math.abs(deltaY) > 10 && Math.abs(deltaY) > Math.abs(deltaX)) {
-				// Vertical scroll - don't interfere
-				touchStartRef.current = null;
-				return;
-			}
-			if (Math.abs(deltaX) > 10) {
-				isSwipingRef.current = true;
-			}
-		}
-
-		if (isSwipingRef.current) {
-			// Prevent vertical scroll while swiping horizontally
-			e.preventDefault();
-			setSwipeOffset(deltaX);
-		}
-	}, []);
-
-	const handleTouchEnd = useCallback(() => {
-		if (!touchStartRef.current) return;
-
-		const triggered =
-			Math.abs(swipeOffset) >= SWIPE_THRESHOLD && !hasTriggeredRef.current;
-
-		if (triggered) {
-			hasTriggeredRef.current = true;
-			// Trigger haptic feedback
-			if (navigator.vibrate) {
-				navigator.vibrate(10);
-			}
-			hapticImpact();
-			// Toggle favorite
-			handleFavorite();
-		}
-
-		// Animate back to center
-		setIsTransitioning(true);
-		setSwipeOffset(0);
-
-		// Clear any existing timeout before setting a new one
-		if (swipeTimeoutRef.current) {
-			clearTimeout(swipeTimeoutRef.current);
-		}
-
-		// Reset state after transition
-		swipeTimeoutRef.current = setTimeout(() => {
-			setIsTransitioning(false);
-			swipeTimeoutRef.current = null;
-		}, 300);
-
-		touchStartRef.current = null;
-		isSwipingRef.current = false;
-	}, [swipeOffset, handleFavorite]);
-
-	// Handle touch cancel (OS interruption) - reset state without triggering action
-	const handleTouchCancel = useCallback(() => {
-		// Animate back to center
-		setIsTransitioning(true);
-		setSwipeOffset(0);
-
-		// Clear any existing timeout before setting a new one
-		if (swipeTimeoutRef.current) {
-			clearTimeout(swipeTimeoutRef.current);
-		}
-
-		// Reset state after transition
-		swipeTimeoutRef.current = setTimeout(() => {
-			setIsTransitioning(false);
-			swipeTimeoutRef.current = null;
-		}, 300);
-
-		touchStartRef.current = null;
-		isSwipingRef.current = false;
-		hasTriggeredRef.current = false;
-	}, []);
-
 	if (!departureRow) return null;
 
 	const hasDerivedActualDeparture = Boolean(
@@ -508,7 +322,7 @@ export default function TrainCard({
 				hasDeparted,
 				isDepartingSoon: departingSoon,
 				minutesToDeparture,
-				opacity,
+				opacity: isFading ? 0 : 1,
 				departureActual: departureRow.actualTime ?? null,
 				derivedDepartedAt: train.departedAt ?? null,
 				departureEstimate: departureRow.liveEstimateTime ?? null,
@@ -526,31 +340,17 @@ export default function TrainCard({
 		return String(value);
 	};
 
-	// Calculate visual offset with resistance
-	const visualOffset = swipeOffset * SWIPE_RESISTANCE;
-	const isSwipeActive = Math.abs(swipeOffset) > 0;
-
 	return (
 		<>
 			<div
 				class={`rounded-xl transition-all duration-700 ease-in-out ${wrapperHighlightStyle} ${hasDeparted ? "grayscale opacity-50" : ""}`}
 				style={{
 					// Only use inline opacity when actively fading (overrides the opacity-50 class)
-					opacity: hasDeparted && opacity < 1 ? opacity : undefined,
+					opacity: isFading ? 0 : undefined,
 					// Slide out to the right while fading, like a train leaving the board
-					transform:
-						hasDeparted && opacity < 1 ? "translateX(2rem)" : undefined,
+					transform: isFading ? "translateX(2rem)" : undefined,
 				}}
-				onTransitionEnd={(e) => {
-					if (e.target !== e.currentTarget) return;
-					if (e.propertyName === "opacity" && hasDeparted && opacity === 0) {
-						if (departFallbackRef.current !== null) {
-							clearTimeout(departFallbackRef.current);
-							departFallbackRef.current = null;
-						}
-						onDepart?.();
-					}
-				}}
+				onTransitionEnd={onTransitionEnd}
 			>
 				{/* Inner wrapper for overflow clipping (swipe reveals) - shadow/border applied here */}
 				<div class="train-card-lift relative overflow-hidden rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.06)] border border-gray-200 dark:border-gray-600 dark:shadow-[0_4px_16px_rgba(0,0,0,0.4)]">
@@ -560,7 +360,7 @@ export default function TrainCard({
 							isHighlighted
 								? "bg-gray-400 dark:bg-gray-600"
 								: "bg-pink-500 dark:bg-pink-600"
-						} ${swipeOffset > 20 ? "opacity-100" : "opacity-0"}`}
+						} ${swipe.direction === "right" ? "opacity-100" : "opacity-0"}`}
 						aria-hidden="true"
 					>
 						<svg
@@ -586,7 +386,7 @@ export default function TrainCard({
 							isHighlighted
 								? "bg-gray-400 dark:bg-gray-600"
 								: "bg-pink-500 dark:bg-pink-600"
-						} ${swipeOffset < -20 ? "opacity-100" : "opacity-0"}`}
+						} ${swipe.direction === "left" ? "opacity-100" : "opacity-0"}`}
 						aria-hidden="true"
 					>
 						<svg
@@ -609,24 +409,21 @@ export default function TrainCard({
 					{/* Card content with transform */}
 					<div
 						class={`${cardStyle} w-full max-w-full text-left relative select-none ${
-							isTransitioning
+							swipe.isSettling
 								? "transition-transform duration-300 ease-out"
 								: ""
 						}`}
 						style={{
 							transform:
-								isSwipeActive || isTransitioning
-									? `translateX(${visualOffset}px)`
+								swipe.offset !== 0 || swipe.isSettling
+									? `translateX(${swipe.offset}px)`
 									: undefined,
 							animationDelay: departingSoon ? blinkDelay : undefined,
 							WebkitTouchCallout: "none",
 							WebkitTapHighlightColor: "transparent",
 						}}
 						onAnimationStart={handleCardAnimationStart}
-						onTouchStart={handleTouchStart}
-						onTouchMove={handleTouchMove}
-						onTouchEnd={handleTouchEnd}
-						onTouchCancel={handleTouchCancel}
+						{...swipe.handlers}
 						data-train-number={train.trainNumber}
 						data-train-cancelled={train.cancelled}
 						data-train-line={train.commuterLineID}
