@@ -41,17 +41,22 @@ export function useTrainFavorite({
 }) {
 	const [isFavorite, setIsFavorite] = useState(false);
 
-	// Saved favorites load after the first render, and the effect below may not
-	// run again until there is new train data. A tap made meanwhile wins.
-	const hasToggledRef = useRef(false);
+	// Saved favorites load after the first render. The effect below then runs
+	// again, because until now it may have read an empty cache.
+	const [isStorageLoaded, setIsStorageLoaded] = useState(false);
 	useEffect(() => {
+		let isMounted = true;
 		void initStorage().then(() => {
-			if (hasToggledRef.current) return;
-			if (getFavoritesSync()[train.trainNumber]?.highlighted) {
-				setIsFavorite(true);
-			}
+			if (isMounted) setIsStorageLoaded(true);
 		});
-	}, [train.trainNumber]);
+		return () => {
+			isMounted = false;
+		};
+	}, []);
+
+	// The train that was tapped before the storage had loaded. Its save is still
+	// waiting, so finding nothing saved for it proves nothing.
+	const tappedWhileLoadingRef = useRef<string | null>(null);
 
 	useEffect(() => {
 		// Load highlighted state from storage (sync read from cache)
@@ -120,14 +125,20 @@ export function useTrainFavorite({
 					});
 				}
 			}
-		} else {
+		} else if (tappedWhileLoadingRef.current !== train.trainNumber) {
 			setIsFavorite(false);
 		}
-	}, [train.trainNumber, now, train.timeTableRows, stationCode]);
+	}, [
+		train.trainNumber,
+		now,
+		train.timeTableRows,
+		stationCode,
+		isStorageLoaded,
+	]);
 
 	const toggleFavorite = useCallback(() => {
 		const newFavorite = !isFavorite;
-		hasToggledRef.current = true;
+		if (!isStorageLoaded) tappedWhileLoadingRef.current = train.trainNumber;
 		hapticImpact();
 		setIsFavorite(newFavorite);
 
@@ -190,7 +201,15 @@ export function useTrainFavorite({
 					setIsFavorite(true);
 				});
 		}
-	}, [isFavorite, train, stationCode, destinationCode, fromName, toName]);
+	}, [
+		isFavorite,
+		isStorageLoaded,
+		train,
+		stationCode,
+		destinationCode,
+		fromName,
+		toName,
+	]);
 
 	return { isFavorite, toggleFavorite };
 }

@@ -5,21 +5,32 @@ import {
 	onFavoriteAdded,
 	unsubscribeTrainAlerts,
 } from "@/utils/pushAlerts";
-import {
-	getFavoritesSync,
-	initStorage,
-	removeFavorite,
-	setFavorite,
-} from "@/utils/storage";
+import { removeFavorite, setFavorite } from "@/utils/storage";
 import type { Train } from "../../types";
 import { useTrainFavorite } from "../useTrainFavorite";
 
+// Like the real storage: reads are empty until it has loaded, and changes wait
+// for that too
+const storage = vi.hoisted(() => ({
+	favorites: {} as Record<string, object>,
+	loaded: Promise.resolve(),
+}));
+
 vi.mock("@/utils/storage", () => ({
-	initStorage: vi.fn(() => Promise.resolve()),
-	getFavoritesSync: vi.fn(() => ({})),
-	setFavorite: vi.fn(() => Promise.resolve()),
-	removeFavorite: vi.fn(() => Promise.resolve()),
-	updateFavorite: vi.fn(() => Promise.resolve()),
+	initStorage: vi.fn(() => storage.loaded),
+	getFavoritesSync: vi.fn(() => storage.favorites),
+	setFavorite: vi.fn(async (trainNumber: string, data: object) => {
+		await storage.loaded;
+		storage.favorites[trainNumber] = data;
+	}),
+	removeFavorite: vi.fn(async (trainNumber: string) => {
+		await storage.loaded;
+		delete storage.favorites[trainNumber];
+	}),
+	updateFavorite: vi.fn(async (trainNumber: string, changes: object) => {
+		await storage.loaded;
+		Object.assign(storage.favorites[trainNumber] ?? {}, changes);
+	}),
 }));
 
 const mockAlertTarget = vi.hoisted(() => ({
@@ -64,15 +75,34 @@ const savedFavorite = {
 	alertTarget: mockAlertTarget,
 };
 
-const renderFavorite = (now = new Date("2024-03-20T09:55:00.000Z")) =>
-	renderHook(() =>
-		useTrainFavorite({
-			train,
-			stationCode: "HKI",
-			destinationCode: "TPE",
-			now,
-		}),
+const beforeDeparture = new Date("2024-03-20T09:55:00.000Z");
+const afterExpiry = new Date("2024-03-20T10:11:00.000Z");
+
+const renderFavorite = (initialProps: { now?: Date; train?: Train } = {}) =>
+	renderHook(
+		(props: { now?: Date; train?: Train }) =>
+			useTrainFavorite({
+				train,
+				stationCode: "HKI",
+				destinationCode: "TPE",
+				now: beforeDeparture,
+				...props,
+			}),
+		{ initialProps },
 	);
+
+/** Makes the storage load slowly. Call the result to finish loading. */
+const loadSlowly = (saved: Record<string, object> = {}) => {
+	let finish = () => {};
+	storage.loaded = new Promise((resolve) => {
+		finish = resolve;
+	});
+	return () =>
+		act(async () => {
+			Object.assign(storage.favorites, saved);
+			finish();
+		});
+};
 
 const toggle = async (toggleFavorite: () => void) => {
 	await act(async () => {
@@ -83,28 +113,122 @@ const toggle = async (toggleFavorite: () => void) => {
 describe("useTrainFavorite", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(getFavoritesSync).mockReturnValue({});
+		storage.favorites = {};
+		storage.loaded = Promise.resolve();
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
 
-	it("marks a saved favorite as soon as the storage has loaded", async () => {
-		let finishLoading = () => {};
-		vi.mocked(initStorage).mockReturnValueOnce(
-			new Promise((resolve) => {
-				finishLoading = resolve;
-			}),
-		);
-		vi.mocked(getFavoritesSync).mockReturnValue({});
-		const { result } = renderFavorite();
+	describe("while the storage loads", () => {
+		it("marks a saved favorite as soon as loading ends", async () => {
+			const finishLoading = loadSlowly({ "123": { ...savedFavorite } });
+			const { result } = renderFavorite();
+			expect(result.current.isFavorite).toBe(false);
+
+			await finishLoading();
+
+			expect(result.current.isFavorite).toBe(true);
+		});
+
+		it("does not bring an expired favorite back", async () => {
+			const finishLoading = loadSlowly({ "123": { ...savedFavorite } });
+			const { result } = renderFavorite({ now: afterExpiry });
+
+			await finishLoading();
+
+			expect(result.current.isFavorite).toBe(false);
+			expect(storage.favorites).toEqual({});
+		});
+
+		it("a tap made while the storage loads wins", async () => {
+			const finishLoading = loadSlowly();
+			const { result } = renderFavorite();
+
+			act(() => result.current.toggleFavorite());
+			expect(result.current.isFavorite).toBe(true);
+			await finishLoading();
+			expect(result.current.isFavorite).toBe(true);
+
+			// Also when the last tap removes what was saved before
+			const finishAgain = loadSlowly({ "456": { ...savedFavorite } });
+			const other = renderFavorite({ train: { ...train, trainNumber: "456" } });
+			act(() => other.result.current.toggleFavorite());
+			act(() => other.result.current.toggleFavorite());
+			await finishAgain();
+			expect(other.result.current.isFavorite).toBe(false);
+			expect(storage.favorites).not.toHaveProperty("456");
+		});
+
+		it("keeps showing a tapped favorite when new train data comes before loading ends", async () => {
+			const finishLoading = loadSlowly();
+			const { result, rerender } = renderFavorite();
+			act(() => result.current.toggleFavorite());
+
+			rerender({ now: new Date("2024-03-20T09:56:00.000Z") });
+			expect(result.current.isFavorite).toBe(true);
+			await finishLoading();
+
+			expect(storage.favorites).toHaveProperty("123");
+			expect(result.current.isFavorite).toBe(true);
+		});
+
+		it("looks up the current train when the train changed meanwhile", async () => {
+			const finishLoading = loadSlowly({ "123": { ...savedFavorite } });
+			const { result, rerender } = renderFavorite();
+
+			rerender({ train: { ...train, trainNumber: "456" } });
+			await finishLoading();
+
+			expect(result.current.isFavorite).toBe(false);
+		});
+
+		it("a tap on one train does not mark the next one", async () => {
+			const finishLoading = loadSlowly();
+			const { result, rerender } = renderFavorite();
+			act(() => result.current.toggleFavorite());
+
+			rerender({ train: { ...train, trainNumber: "456" } });
+			expect(result.current.isFavorite).toBe(false);
+			await finishLoading();
+
+			expect(result.current.isFavorite).toBe(false);
+			expect(Object.keys(storage.favorites)).toEqual(["123"]);
+		});
+
+		it("a favorite tapped while loading still expires", async () => {
+			const finishLoading = loadSlowly();
+			const { result, rerender } = renderFavorite();
+			act(() => result.current.toggleFavorite());
+			await finishLoading();
+
+			rerender({ now: afterExpiry });
+			await act(async () => {});
+
+			expect(result.current.isFavorite).toBe(false);
+			expect(storage.favorites).toEqual({});
+		});
+
+		it("does nothing when the row is gone before loading ends", async () => {
+			const finishLoading = loadSlowly({ "123": { ...savedFavorite } });
+			const { unmount } = renderFavorite({ now: afterExpiry });
+
+			unmount();
+			await finishLoading();
+
+			expect(removeFavorite).not.toHaveBeenCalled();
+		});
+	});
+
+	it("drops an expired favorite that was already loaded, and it stays gone", async () => {
+		storage.favorites = { "123": { ...savedFavorite } };
+		const { result } = renderFavorite({ now: afterExpiry });
+
+		await act(async () => {});
+
 		expect(result.current.isFavorite).toBe(false);
-
-		vi.mocked(getFavoritesSync).mockReturnValue({ "123": savedFavorite });
-		await act(async () => finishLoading());
-
-		expect(result.current.isFavorite).toBe(true);
+		expect(storage.favorites).toEqual({});
 	});
 
 	it("toggleFavorite saves the favorite and registers the alert target", async () => {
@@ -138,7 +262,7 @@ describe("useTrainFavorite", () => {
 	});
 
 	it("toggling off unsubscribes with the saved target", async () => {
-		vi.mocked(getFavoritesSync).mockReturnValue({ "123": savedFavorite });
+		storage.favorites = { "123": { ...savedFavorite } };
 		const { result } = renderFavorite();
 		expect(result.current.isFavorite).toBe(true);
 
@@ -162,20 +286,11 @@ describe("useTrainFavorite", () => {
 	});
 
 	it("drops an expired favorite", () => {
-		vi.mocked(getFavoritesSync).mockReturnValue({ "123": savedFavorite });
-		const { result, rerender } = renderHook(
-			({ now }) =>
-				useTrainFavorite({
-					train,
-					stationCode: "HKI",
-					destinationCode: "TPE",
-					now,
-				}),
-			{ initialProps: { now: new Date("2024-03-20T09:55:00.000Z") } },
-		);
+		storage.favorites = { "123": { ...savedFavorite } };
+		const { result, rerender } = renderFavorite();
 		expect(result.current.isFavorite).toBe(true);
 
-		rerender({ now: new Date("2024-03-20T10:11:00.000Z") });
+		rerender({ now: afterExpiry });
 
 		expect(result.current.isFavorite).toBe(false);
 		expect(removeFavorite).toHaveBeenCalledWith("123");
