@@ -28,7 +28,7 @@ vi.mock("@/hooks/useLanguageChange", () => ({
 vi.mock("@/utils/pushAlerts", () => ({
 	ALERT_OPT_IN_EVENT: "alert-opt-in",
 	enableAlerts: vi.fn(),
-	resyncAlerts: vi.fn(() => Promise.resolve()),
+	resyncAlerts: vi.fn(() => Promise.resolve(true)),
 	snoozeOptIn: vi.fn(),
 	subscribeTrainAlerts: vi.fn(() => Promise.resolve("ok")),
 }));
@@ -127,6 +127,31 @@ describe("PushAlerts", () => {
 			expect(subscribeTrainAlerts).toHaveBeenCalledTimes(1);
 		});
 		expect(resyncAlerts).not.toHaveBeenCalled();
+	});
+
+	it("Yes says when the train's alert can't be added", async () => {
+		vi.mocked(enableAlerts).mockResolvedValue("granted");
+		vi.mocked(subscribeTrainAlerts).mockResolvedValueOnce("error");
+		const { getByRole } = render(<PushAlerts />);
+		fireOptIn();
+		act(() => {
+			getByRole("button", { name: "alertsPromptYes" }).click();
+		});
+		await waitFor(() => {
+			expect(showToast).toHaveBeenCalledWith("alertsFailed", "warning");
+		});
+	});
+
+	it("Yes says when the phone can't turn alerts on", async () => {
+		vi.mocked(enableAlerts).mockResolvedValue("error");
+		const { getByRole } = render(<PushAlerts />);
+		fireOptIn();
+		act(() => {
+			getByRole("button", { name: "alertsPromptYes" }).click();
+		});
+		await waitFor(() => {
+			expect(showToast).toHaveBeenCalledWith("alertsFailed", "warning");
+		});
 	});
 
 	it("Yes closes without subscribing when permission is denied", async () => {

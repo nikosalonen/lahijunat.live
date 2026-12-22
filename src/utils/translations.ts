@@ -183,6 +183,8 @@ export const translations = {
 		alertsHomeScreenHint:
 			"Lisää Lähijunat Koti-valikkoon, niin saat ilmoituksia junista.",
 		alertsFull: "Ilmoituksia ei juuri nyt voi lisätä. Suosikki tallennettiin.",
+		alertsFailed:
+			"Ilmoitusten lisääminen ei onnistunut. Suosikit on tallennettu.",
 		alertsPromptTitle: "Ilmoitukset junan muutoksista?",
 		alertsPromptBody:
 			"Saat ilmoituksen, jos suosikkijunastasi tulee tiedote tai juna perutaan.",
@@ -373,6 +375,7 @@ export const translations = {
 		newFeaturesPassengerInfo: "Live station announcements",
 		alertsHomeScreenHint: "Add Lähijunat to your Home Screen to get alerts.",
 		alertsFull: "Alerts are full right now. Your favorite was saved.",
+		alertsFailed: "Couldn't add alerts. Your favorites are saved.",
 		alertsPromptTitle: "Get alerts if this train changes?",
 		alertsPromptBody:
 			"You'll get a notification if a favorite train gets an announcement or is cancelled.",
@@ -564,6 +567,8 @@ export const translations = {
 		alertsHomeScreenHint:
 			"Lägg till Lähijunat på hemskärmen för att få aviseringar.",
 		alertsFull: "Aviseringar kan inte läggas till just nu. Favoriten sparades.",
+		alertsFailed:
+			"Det gick inte att lägga till aviseringar. Favoriterna är sparade.",
 		alertsPromptTitle: "Få aviseringar om tåget ändras?",
 		alertsPromptBody:
 			"Du får en avisering om ett favorittåg får ett meddelande eller ställs in.",
