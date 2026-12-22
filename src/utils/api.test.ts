@@ -285,6 +285,17 @@ describe("fetchTrains", () => {
 		await expect(load()).rejects.toMatchObject({ status: 429 });
 	});
 
+	it("looks 2 hours back for late trains, and still a day ahead", async () => {
+		await load();
+
+		const [url] = liveTrainCalls()[0];
+		const params = new URL(String(url)).searchParams;
+		expect(params.get("startDate")).toBe("2026-12-22T08:00:00.000Z");
+		expect(params.get("endDate")).toBe("2026-12-23T10:00:00.000Z");
+		// The extra hour takes places from the evening's trains otherwise
+		expect(params.get("limit")).toBe("125");
+	});
+
 	it("still loads trains when passenger notices hang", async () => {
 		serveByUrl({ "passenger-information": hang }, async () =>
 			Response.json(trains),

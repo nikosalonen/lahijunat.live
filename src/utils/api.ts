@@ -833,8 +833,10 @@ export async function fetchTrains(
 		`trains-${stationCode}-${destinationCode}`,
 		async () => {
 			const params = new URLSearchParams({
-				limit: "100",
-				startDate: new Date(Date.now() - 60 * 60 * 1000).toISOString(), // 1 hour ago to capture delayed trains
+				// Enough for the busiest routes to show the next day's first trains
+				limit: "125",
+				// 2 hours ago, to catch trains that are late
+				startDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
 				endDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
 			});
 
