@@ -74,16 +74,27 @@ const lowerFirst = (text: string) =>
 	text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Everything the row shows as one sentence, for screen readers. */
-export function boardRowLabel(row: BoardRowModel, stationName: string): string {
+export function boardRowLabel(
+	row: BoardRowModel,
+	stationName: string,
+	{
+		previousTrack = null,
+		hasMessages = false,
+	}: { previousTrack?: string | null; hasMessages?: boolean } = {},
+): string {
 	const details = [
 		`${t("departure")} ${formatTime(row.scheduledTime)}`,
 		disruptionText(row),
 		!row.cancelled && row.track && `${t("track")} ${row.track}`,
+		!row.cancelled &&
+			previousTrack !== null &&
+			tf("boardTrackChanged", { from: previousTrack, to: row.track }),
 		row.minutesLeft !== null &&
 			`${t("boardLeavesIn")} ${row.minutesLeft} ${t("minutesShort")}`,
 		!row.cancelled &&
 			row.arrivalTime &&
 			tf("boardArrives", { time: formatTime(row.arrivalTime) }),
+		hasMessages && t("passengerInfoTrainAnnouncements"),
 	].filter((detail): detail is string => Boolean(detail));
 	return [
 		tf("lineHeading", { line: row.line }),
@@ -415,6 +426,7 @@ export const BoardRow = memo(function BoardRow({
 	});
 	const swipe = useSwipeAction(toggleFavorite);
 
+	const hasMessages = messages.length > 0;
 	const detailsId = `board-row-${row.key}`;
 	const trainName = `${row.line} ${formatTime(row.scheduledTime)}`;
 	const disruption = disruptionText(row);
@@ -470,13 +482,16 @@ export const BoardRow = memo(function BoardRow({
 							finalStopName={finalStopName}
 							previousTrack={previousTrack}
 							isFavorite={isFavorite}
-							hasMessages={messages.length > 0}
+							hasMessages={hasMessages}
 							justArrived={justArrived}
 						/>
 						<button
 							type="button"
 							class={`absolute inset-0 focus-visible:-outline-offset-2 ${FOCUS_RING}`}
-							aria-label={boardRowLabel(row, stationName)}
+							aria-label={boardRowLabel(row, stationName, {
+								previousTrack,
+								hasMessages,
+							})}
 							aria-expanded={isOpen}
 							aria-controls={detailsId}
 							onClick={() => onToggle(row.key)}
@@ -489,7 +504,6 @@ export const BoardRow = memo(function BoardRow({
 								type="button"
 								class={`pointer-events-auto col-start-2 size-11 justify-self-center rounded-lg ${FOCUS_RING}`}
 								aria-label={t(isFavorite ? "unfavorite" : "favorite")}
-								aria-pressed={isFavorite}
 								onClick={toggleFavorite}
 							/>
 						</div>
@@ -512,7 +526,7 @@ export const BoardRow = memo(function BoardRow({
 			<div role="status" aria-live="polite" aria-atomic="false" class="sr-only">
 				<p>{disruption && `${trainName}: ${disruption}`}</p>
 				<p>
-					{messages.length > 0 &&
+					{hasMessages &&
 						`${t("passengerInfoTrainAnnouncements")}, ${trainName}: ${messages[0].text}`}
 				</p>
 			</div>

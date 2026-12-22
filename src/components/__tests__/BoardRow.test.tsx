@@ -301,6 +301,29 @@ describe("boardRowLabel", () => {
 		);
 	});
 
+	it("adds a track change and announcements when they apply", () => {
+		expect(
+			boardRowLabel(row, "Kerava", { previousTrack: "1", hasMessages: true }),
+		).toBe(
+			"K-juna, Kerava, lähtöaika 11.10, raide 4, raide vaihtunut: 1 → 4, lähtee 11 min, perillä 11.35, junan tiedotteet",
+		);
+	});
+
+	it("adds nothing without a track change or announcements", () => {
+		expect(
+			boardRowLabel(row, "Kerava", { previousTrack: null, hasMessages: false }),
+		).toBe(boardRowLabel(row, "Kerava"));
+	});
+
+	it("leaves the track change out for a cancelled train", () => {
+		expect(
+			boardRowLabel({ ...row, ...cancelled }, "Kerava", {
+				previousTrack: "1",
+				hasMessages: true,
+			}),
+		).toBe("K-juna, Kerava, lähtöaika 11.10, peruttu, junan tiedotteet");
+	});
+
 	it("leaves out unknown parts", () => {
 		expect(
 			boardRowLabel(
@@ -349,6 +372,18 @@ describe("BoardRow", () => {
 		expect(getByText("Raide vaihtunut: 1 → 4")).toBeInTheDocument();
 	});
 
+	it("a closed row tells screen readers about a track change and announcements", () => {
+		const { rowButton, update } = renderRow({ row: { ...row, track: "1" } });
+		expect(rowButton()).not.toHaveAccessibleName(/vaihtunut|tiedotteet/);
+
+		update({ row, train: { ...train }, messages: [announcement] });
+
+		expect(rowButton()).toHaveAttribute("aria-expanded", "false");
+		expect(rowButton()).toHaveAccessibleName(
+			/raide vaihtunut: 1 → 4, .*, junan tiedotteet$/,
+		);
+	});
+
 	it("does not mention a track change on a cancelled train", () => {
 		const { queryByText, update } = renderRow({
 			row: { ...row, track: "1" },
@@ -394,7 +429,6 @@ describe("BoardRow", () => {
 	it("tapping the badge toggles the favorite and does not open the row", () => {
 		const { badgeButton, props } = renderRow();
 		expect(badgeButton()).toHaveAccessibleName("Lisää suosikiksi");
-		expect(badgeButton()).toHaveAttribute("aria-pressed", "false");
 
 		fireEvent.click(badgeButton());
 
@@ -404,7 +438,8 @@ describe("BoardRow", () => {
 		);
 		expect(props.onToggle).not.toHaveBeenCalled();
 		expect(badgeButton()).toHaveAccessibleName("Poista suosikeista");
-		expect(badgeButton()).toHaveAttribute("aria-pressed", "true");
+		// The name changes, so a pressed state on top would contradict it
+		expect(badgeButton()).not.toHaveAttribute("aria-pressed");
 	});
 
 	it("the opened row has a favorite button", () => {
