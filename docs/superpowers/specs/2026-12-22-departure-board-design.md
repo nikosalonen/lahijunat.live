@@ -155,8 +155,11 @@ shows each departure as its own row: the first to "Lentoasema", the second to "H
 
 A live clock over old trains is misleading, and phones lose signal on trains. When
 the last refresh failed and the shown data is more than 2 minutes old, a warning line
-replaces the refresh bar: "Ei yhteyttä. Tiedot klo 10.41." Age alone is not enough: the
-app reuses its own copy for up to 2 minutes when no train is about to leave.
+replaces the refresh bar: "Päivitys ei onnistu. Tiedot klo 10.41." It names no cause,
+because Digitraffic can fail while the phone's own connection works. Age alone is not
+enough: the app reuses its own copy for up to 2 minutes when no train is about to leave.
+
+A refresh that the reader asked for also shows a short message when it fails.
 
 The browser cannot tell the app how old a response is: Digitraffic does not let web
 pages read the `Date` header (checked 2026-12-22). So live-train requests stop using

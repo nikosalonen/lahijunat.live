@@ -502,7 +502,7 @@ describe("departed trains", () => {
 });
 
 describe("old data", () => {
-	it('shows "Ei yhteyttä. Tiedot klo 10.41." and no refresh bar when data is old', async () => {
+	it('shows "Päivitys ei onnistu. Tiedot klo 10.41." and no refresh bar when data is old', async () => {
 		const { getByText, getByTestId, queryByTestId, trainNumbers } =
 			await renderBoard();
 		expect(getByTestId("refresh-bar")).toBeInTheDocument();
@@ -510,7 +510,9 @@ describe("old data", () => {
 		failToLoad();
 		await advance(2 * MINUTE + 1000);
 
-		expect(getByText("Ei yhteyttä. Tiedot klo 10.41.")).toBeInTheDocument();
+		expect(
+			getByText("Päivitys ei onnistu. Tiedot klo 10.41."),
+		).toBeInTheDocument();
 		expect(queryByTestId("refresh-bar")).not.toBeInTheDocument();
 		expect(trainNumbers()).toEqual(["1"]);
 
@@ -526,7 +528,9 @@ describe("old data", () => {
 		await advance(13 * MINUTE);
 
 		expect(trainNumbers()).toEqual([]);
-		expect(getByText("Ei yhteyttä. Tiedot klo 10.41.")).toBeInTheDocument();
+		expect(
+			getByText("Päivitys ei onnistu. Tiedot klo 10.41."),
+		).toBeInTheDocument();
 		// Nobody knows what runs now
 		expect(queryByText(/ei kulje junia/)).not.toBeInTheDocument();
 	});
@@ -540,7 +544,7 @@ describe("old data", () => {
 		failToLoad();
 		await advance(2 * MINUTE + 1000);
 
-		expect(region).toContainElement(getByText(/Ei yhteyttä/));
+		expect(region).toContainElement(getByText(/Päivitys ei onnistu/));
 	});
 
 	it("the refresh bar runs for one interval and starts over with each refresh", async () => {

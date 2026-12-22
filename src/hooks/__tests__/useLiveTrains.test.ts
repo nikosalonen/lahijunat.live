@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Train } from "../../types";
 import type { TrainsResult } from "../../utils/api";
+import { TOAST_EVENT, type ToastEvent } from "../../utils/toast";
 import { useLiveTrains } from "../useLiveTrains";
 
 type Load = Parameters<typeof useLiveTrains>[0]["load"];
@@ -346,6 +347,60 @@ describe("useLiveTrains", () => {
 		await rerender(load, 1);
 
 		expect(load).toHaveBeenCalledTimes(1);
+	});
+
+	describe("when a refresh fails", () => {
+		const onToast = vi.fn();
+		const handleToast = (event: Event) =>
+			onToast((event as CustomEvent<ToastEvent>).detail);
+
+		beforeEach(() => {
+			onToast.mockClear();
+			window.addEventListener(TOAST_EVENT, handleToast);
+		});
+		afterEach(() => {
+			window.removeEventListener(TOAST_EVENT, handleToast);
+		});
+
+		const failed = {
+			message: "Päivitys ei onnistunut. Yritä hetken päästä uudelleen.",
+			type: "warning",
+		};
+
+		it("tells the reader who asked for it", async () => {
+			const load = vi.fn<Load>().mockResolvedValueOnce(answer());
+			load.mockRejectedValue(new Error("500"));
+			const { refresh } = await setup(load);
+			expect(onToast).not.toHaveBeenCalled();
+
+			await refresh();
+
+			expect(onToast).toHaveBeenCalledTimes(1);
+			expect(onToast).toHaveBeenCalledWith(expect.objectContaining(failed));
+		});
+
+		it("tells the reader also when only the saved copy came", async () => {
+			const load = vi.fn<Load>().mockResolvedValueOnce(answer());
+			load.mockImplementation(async () =>
+				answer("1", { age: 60_000, isFallback: true }),
+			);
+			const { refresh } = await setup(load);
+
+			await refresh();
+
+			expect(onToast).toHaveBeenCalledWith(expect.objectContaining(failed));
+		});
+
+		it("stays quiet when nobody asked", async () => {
+			const load = vi.fn<Load>().mockResolvedValueOnce(answer());
+			load.mockRejectedValue(new Error("500"));
+			await setup(load);
+
+			await advance(65_000);
+
+			expect(load.mock.calls.length).toBeGreaterThan(1);
+			expect(onToast).not.toHaveBeenCalled();
+		});
 	});
 
 	describe("a manual refresh while another load is running", () => {

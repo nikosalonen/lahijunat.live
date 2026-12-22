@@ -102,7 +102,8 @@ export const translations = {
 		boardTravelTime: "matka-aika {duration}",
 		boardFast: "nopea",
 		boardSlow: "hidas",
-		boardOldData: "Ei yhteyttä. Tiedot klo {time}.",
+		boardOldData: "Päivitys ei onnistu. Tiedot klo {time}.",
+		refreshFailed: "Päivitys ei onnistunut. Yritä hetken päästä uudelleen.",
 		boardSlowHidden: "Hitaita junia piilotettu: {count}",
 		// Error states
 		errorTitle: "Jotain meni pieleen",
@@ -291,7 +292,8 @@ export const translations = {
 		boardTravelTime: "travel time {duration}",
 		boardFast: "fast",
 		boardSlow: "slow",
-		boardOldData: "No connection. Data from {time}.",
+		boardOldData: "Can't refresh. Data from {time}.",
+		refreshFailed: "Couldn't refresh. Try again in a moment.",
 		boardSlowHidden: "Slow trains hidden: {count}",
 		// Error states
 		errorTitle: "Something went wrong",
@@ -482,7 +484,8 @@ export const translations = {
 		boardTravelTime: "restid {duration}",
 		boardFast: "snabb",
 		boardSlow: "långsam",
-		boardOldData: "Ingen anslutning. Uppgifter från {time}.",
+		boardOldData: "Kan inte uppdatera. Uppgifter från {time}.",
+		refreshFailed: "Det gick inte att uppdatera. Försök igen om en stund.",
 		boardSlowHidden: "Långsamma tåg dolda: {count}",
 		// Error states
 		errorTitle: "Något gick fel",
