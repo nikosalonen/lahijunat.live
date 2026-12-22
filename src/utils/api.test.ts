@@ -26,20 +26,33 @@ const trains = [
 
 const fetchMock = vi.fn<typeof fetch>();
 
-// Answers the live-train requests with `liveTrains`; the status page is fine
-const serve = (liveTrains: (init?: RequestInit) => Promise<Response>) => {
+// Never answers; only the request's own time limit ends it
+const hang = (init?: RequestInit) =>
+	new Promise<Response>((_, reject) => {
+		init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+	});
+
+type Answer = (init?: RequestInit) => Promise<Response>;
+
+const statusIsFine: Answer = async () => Response.json({ systems: [] });
+
+// Answers the live-train requests with `liveTrains`, the status page with `status`
+const serve = (liveTrains: Answer, status = statusIsFine) => {
 	fetchMock.mockImplementation((url, init) =>
 		String(url).startsWith("https://status.digitraffic.fi")
-			? Promise.resolve(Response.json({ systems: [] }))
+			? status(init)
 			: liveTrains(init),
 	);
 };
 
-const liveTrainCalls = () =>
-	fetchMock.mock.calls.filter(([url]) => String(url).includes("live-trains"));
+const callsTo = (part: string) =>
+	fetchMock.mock.calls.filter(([url]) => String(url).includes(part));
+const liveTrainCalls = () => callsTo("live-trains");
+const statusCalls = () => callsTo("status.digitraffic.fi");
 
 describe("fetchTrains", () => {
 	let fetchTrains: typeof import("./api").fetchTrains;
+	let fetchDestinations: typeof import("./api").fetchTrainsLeavingFromStation;
 
 	const load = async () => {
 		const request = fetchTrains("HKI", "KE");
@@ -71,7 +84,9 @@ describe("fetchTrains", () => {
 		serve(async () => Response.json(trains));
 		// The caches are module state
 		vi.resetModules();
-		({ fetchTrains } = await import("./api"));
+		const api = await import("./api");
+		fetchTrains = api.fetchTrains;
+		fetchDestinations = api.fetchTrainsLeavingFromStation;
 	});
 
 	afterEach(() => {
@@ -112,17 +127,11 @@ describe("fetchTrains", () => {
 		expect(second.trains.map((train) => train.trainNumber)).toEqual([1]);
 	});
 
-	it("gives up an attempt that hangs for 10 seconds", async () => {
-		serve(
-			(init) =>
-				new Promise((_, reject) => {
-					init?.signal?.addEventListener("abort", () =>
-						reject(init.signal?.reason),
-					);
-				}),
-		);
+	// Fails with a TimeoutError after four attempts, each with its own limit
+	const expectHangToBeGivenUp = async (start: () => Promise<unknown>) => {
+		serve(hang);
 
-		const request = fetchTrains("HKI", "KE");
+		const request = start();
 		const outcome = expect(request).rejects.toMatchObject({
 			name: "TimeoutError",
 		});
@@ -135,5 +144,46 @@ describe("fetchTrains", () => {
 		expect(new Set(signals).size).toBe(4);
 		expect(signals.every((signal) => signal?.aborted)).toBe(true);
 		expect(AbortSignal.timeout).toHaveBeenCalledWith(10_000);
+	};
+
+	it("gives up an attempt that hangs for 10 seconds", async () => {
+		await expectHangToBeGivenUp(() => fetchTrains("HKI", "KE"));
+	});
+
+	it("gives up a hanging destination request too", async () => {
+		await expectHangToBeGivenUp(() => fetchDestinations("HKI"));
+	});
+
+	it("returns the fallback copy when the status page hangs", async () => {
+		await load();
+		await vi.advanceTimersByTimeAsync(5 * 60_000);
+		serve(() => Promise.reject(new TypeError("Failed to fetch")), hang);
+
+		const request = fetchTrains("HKI", "KE");
+		const settled = vi.fn();
+		request.then(settled, settled);
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect(settled).toHaveBeenCalled();
+		await expect(request).resolves.toMatchObject({ isFallback: true });
+		expect(AbortSignal.timeout).toHaveBeenCalledWith(5_000);
+	});
+
+	it("gives the original error when the status page hangs and there is no copy", async () => {
+		serve(() => Promise.reject(new TypeError("Failed to fetch")), hang);
+
+		const request = fetchTrains("HKI", "KE");
+		const settled = vi.fn();
+		request.then(settled, settled);
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect(settled).toHaveBeenCalled();
+		await expect(request).rejects.toThrow("Failed to fetch");
+
+		// A status check that timed out is not remembered
+		const next = fetchTrains("HKI", "KE");
+		next.catch(() => {});
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(statusCalls()).toHaveLength(2);
 	});
 });

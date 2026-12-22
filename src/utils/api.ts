@@ -59,6 +59,8 @@ const CACHE_CONFIG = {
 
 // The service worker does not cache live trains, so nothing else ends a hang
 const LIVE_TRAINS_TIMEOUT_MS = 10_000;
+// A failed load waits for the status check, so it must not hang either
+const STATUS_TIMEOUT_MS = 5_000;
 
 // Rate limiting configuration
 const RATE_LIMIT_CONFIG = {
@@ -239,6 +241,7 @@ async function fetchDigitrafficStatus(): Promise<ServiceStatusInfo> {
 	try {
 		const response = await fetch(ENDPOINTS.STATUS, {
 			headers: { Accept: "application/json" },
+			signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
 		});
 
 		if (!response.ok) {
@@ -717,7 +720,10 @@ export async function fetchTrainsLeavingFromStation(
 		console.log(`[API] Request URL: ${url}`);
 
 		const response = await makeRequestWithBackoff(() =>
-			fetch(url, { headers: DEFAULT_HEADERS }),
+			fetch(url, {
+				headers: DEFAULT_HEADERS,
+				signal: AbortSignal.timeout(LIVE_TRAINS_TIMEOUT_MS),
+			}),
 		);
 
 		console.log(
