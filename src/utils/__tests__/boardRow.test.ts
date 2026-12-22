@@ -200,6 +200,38 @@ describe("buildBoardRow", () => {
 		});
 	});
 
+	it("a train that skips the reader's stop is cancelled for this route", () => {
+		const shortened = train({ scheduledTime: at(120) }, { cancelled: true });
+		shortened.timeTableRows.splice(1, 0, row("KE", "ARRIVAL"));
+
+		expect(build(shortened)).toMatchObject({
+			cancelled: true,
+			minutesLeft: null,
+		});
+		expect(buildBoardRow(shortened, "HKI", null, now)).toMatchObject({
+			cancelled: false,
+			minutesLeft: 2,
+		});
+	});
+
+	it("keeps the scheduled arrival when the arrival is cancelled", () => {
+		const model = build(
+			train(
+				{},
+				{
+					cancelled: true,
+					liveEstimateTime: at(1920),
+					differenceInMinutes: 2,
+				},
+			),
+		);
+		expect(model.arrivalTime).toBe(at(1800));
+	});
+
+	it("is not departed 1 second past the departure", () => {
+		expect(build(train({ scheduledTime: at(-1) })).departed).toBe(false);
+	});
+
 	it("marks a train departed from the clock alone", () => {
 		const model = build(
 			train({ scheduledTime: at(-2) }, {}, { isDeparted: false }),

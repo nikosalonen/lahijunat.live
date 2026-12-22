@@ -23,6 +23,7 @@ export interface BoardRowModel {
 	finalStop: string;
 	track: string;
 	arrivalTrack: string | null;
+	/** The train or its departure is cancelled, or it skips the destination */
 	cancelled: boolean;
 	departed: boolean;
 	/** 0..30, otherwise null */
@@ -92,7 +93,9 @@ export function buildBoardRow(
 		(row) => row.stationShortCode === destinationCode && row.type === "ARRIVAL",
 	);
 
-	const cancelled = train.cancelled || departure.cancelled;
+	// A train that skips the reader's destination is no use to them either
+	const cancelled =
+		train.cancelled || departure.cancelled || arrival?.cancelled === true;
 	const departureDate = getDepartureDate(departure);
 	const msToDeparture = departureDate.getTime() - now.getTime();
 	const departed =
@@ -111,8 +114,7 @@ export function buildBoardRow(
 	let durationMinutes: number | null = null;
 	let speed: DurationSpeedType = "normal";
 	if (arrival) {
-		const liveArrival =
-			cancelled || arrival.cancelled ? null : lateEstimate(arrival);
+		const liveArrival = cancelled ? null : lateEstimate(arrival);
 		arrivalTime = liveArrival ?? arrival.scheduledTime;
 		durationMinutes = minutesBetween(
 			departureDate,
