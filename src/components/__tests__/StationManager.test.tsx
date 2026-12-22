@@ -138,6 +138,7 @@ describe("StationManager", () => {
 	});
 
 	beforeEach(() => {
+		window.scrollTo = vi.fn();
 		localStorageMock.clear();
 		vi.clearAllMocks();
 		// One train to Tampere from every station
@@ -377,7 +378,6 @@ describe("StationManager", () => {
 		const setUrl = (url: string) => window.history.replaceState({}, "", url);
 
 		beforeEach(() => {
-			window.scrollTo = vi.fn();
 			setUrl("/hki/");
 		});
 
@@ -423,6 +423,24 @@ describe("StationManager", () => {
 			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
 			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
 			expect(await departure()).toBeInTheDocument();
+		});
+
+		it("picking a destination in the picker shows its board from the top", async () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+			fireEvent.click(pickerButton());
+			fireEvent.click(listInput("Mihin"));
+			expect(window.scrollTo).not.toHaveBeenCalled();
+
+			fireEvent.click(await screen.findByText("Tampere (TPE)"));
+
+			await waitFor(() => expect(window.location.pathname).toBe("/hki/tpe/"));
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+				top: 0,
+				behavior: "instant",
+			});
 		});
 
 		it("a new departure station keeps the destination, and no list opens", async () => {

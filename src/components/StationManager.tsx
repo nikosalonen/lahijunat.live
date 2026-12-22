@@ -329,6 +329,12 @@ export default function StationManager({
 
 	const selectDestination = useCallback(
 		(code: string) => {
+			// The board of the new route starts from the top. iOS has scrolled the
+			// page to make room for its keyboard, or the reader has scrolled down to
+			// a train. The browser saves the scroll position when the address
+			// changes. Going to the top before that makes Back return to the top as
+			// well, not to a place in a list that has not loaded yet.
+			window.scrollTo({ top: 0, behavior: "instant" });
 			setSelectedDestination(code);
 			setStoredValue("selectedDestination", code);
 			// Close the dropdown after selection
@@ -339,10 +345,6 @@ export default function StationManager({
 
 	const handleTrainSelect = useCallback(
 		(finalStop: string) => {
-			// The browser saves the scroll position when the address changes. Going
-			// to the top before that makes Back return to the top as well, not to a
-			// place in a list that has not loaded yet.
-			window.scrollTo({ top: 0, behavior: "instant" });
 			selectDestination(finalStop);
 			setMove({ isTrainChosen: true });
 		},
