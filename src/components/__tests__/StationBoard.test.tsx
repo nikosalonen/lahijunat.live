@@ -151,7 +151,6 @@ const renderBoard = async (
 		<StationBoard
 			stationCode="HKI"
 			stations={stations}
-			refreshSignal={0}
 			onSelectDestination={onSelectDestination}
 			{...props}
 			{...changes}
@@ -352,10 +351,13 @@ describe("refreshing", () => {
 		expect(new Set(waits)).toEqual(new Set([30_000]));
 	});
 
-	it("a new refresh signal asks at once", async () => {
-		const { update } = await renderBoard();
+	it("tapping the column labels asks at once", async () => {
+		await renderBoard();
 
-		await update({ refreshSignal: 1 });
+		fireEvent.click(
+			screen.getByRole("button", { name: "Päivitä napauttamalla" }),
+		);
+		await settle();
 
 		expect(fetchStationDepartures).toHaveBeenCalledTimes(2);
 	});

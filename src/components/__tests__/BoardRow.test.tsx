@@ -204,9 +204,26 @@ describe("BoardRowCells", () => {
 	});
 
 	it("leaves the second line out without an arrival, as on a station board", () => {
-		const { queryByText } = renderCells({ arrivalTime: null });
+		const { queryByText } = renderCells({
+			arrivalTime: null,
+			durationMinutes: null,
+		});
 
 		expect(queryByText(/Perillä/)).not.toBeInTheDocument();
+		expect(queryByText("34 min")).not.toBeInTheDocument();
+	});
+
+	it.each<[BoardRowModel["speed"], string | null]>([
+		["fast", "text-board-good"],
+		["slow", "text-board-bad"],
+		["normal", null],
+	])("the travel time of a %s train has the colour %s", (speed, colour) => {
+		const { getByText } = renderCells({ speed });
+
+		const colours = ["text-board-good", "text-board-bad"].filter((name) =>
+			getByText("34 min").closest(`.${name}`),
+		);
+		expect(colours).toEqual(colour ? [colour] : []);
 	});
 
 	it("late: old time struck through, new time shown", () => {
@@ -251,6 +268,7 @@ describe("BoardRowCells", () => {
 		expect(queryByText("4")).not.toBeInTheDocument();
 		expect(queryByText("min")).not.toBeInTheDocument();
 		expect(queryByText(/Perillä/)).not.toBeInTheDocument();
+		expect(queryByText("34 min")).not.toBeInTheDocument();
 	});
 
 	it("leaving soon: the minutes sit in a bg-primary chip", () => {
@@ -268,6 +286,26 @@ describe("BoardRowCells", () => {
 		);
 
 		expect(getByText("5").closest(".bg-primary")).toHaveTextContent("min");
+	});
+
+	it("leaving soon: the row pulses in step with the rows that already do", () => {
+		vi.useFakeTimers({ now: 10_000 });
+		try {
+			const pulse = (container: Element) =>
+				container.querySelector<HTMLElement>(".animate-leaving-soon");
+			const soon = { minutesLeft: 5, leavingSoon: true };
+			expect(pulse(renderCells().container)).toBeNull();
+
+			const first = pulse(renderCells(soon).container);
+			vi.setSystemTime(11_500);
+			const second = pulse(renderCells(soon).container);
+
+			// The pulse takes 4 s, so 10 s is 2 s into one and 11.5 s is 3.5 s
+			expect(first?.style.animationDelay).toBe("-2000ms");
+			expect(second?.style.animationDelay).toBe("-3500ms");
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("shows the station's Swedish name to Swedish readers", () => {
@@ -288,13 +326,22 @@ describe("BoardRowCells", () => {
 describe("boardRowLabel", () => {
 	it("reads the whole row as one sentence", () => {
 		expect(boardRowLabel(row, "Kerava")).toBe(
-			"K-juna, Kerava, lähtöaika 11.10, raide 4, lähtee 11 min, perillä 11.35",
+			"K-juna, Kerava, lähtöaika 11.10, raide 4, lähtee 11 min, perillä 11.35, matka-aika 34 min",
+		);
+	});
+
+	it.each([
+		["fast", "matka-aika 34 min, nopea"],
+		["slow", "matka-aika 34 min, hidas"],
+	] as const)("says that a train is %s", (speed, expected) => {
+		expect(boardRowLabel({ ...row, speed }, "Kerava")).toMatch(
+			new RegExp(`, ${expected}$`),
 		);
 	});
 
 	it("says both the old and the new time of a late train", () => {
 		expect(boardRowLabel({ ...row, ...late }, "Kerava")).toBe(
-			"K-juna, Kerava, lähtöaika 11.10, myöhässä, 11.16, raide 4, lähtee 11 min, perillä 11.35",
+			"K-juna, Kerava, lähtöaika 11.10, myöhässä, 11.16, raide 4, lähtee 11 min, perillä 11.35, matka-aika 34 min",
 		);
 	});
 
@@ -314,7 +361,7 @@ describe("boardRowLabel", () => {
 		expect(
 			boardRowLabel(row, "Kerava", { previousTrack: "1", hasMessages: true }),
 		).toBe(
-			"K-juna, Kerava, lähtöaika 11.10, raide 4, raide vaihtunut: 1 → 4, lähtee 11 min, perillä 11.35, junan tiedotteet",
+			"K-juna, Kerava, lähtöaika 11.10, raide 4, raide vaihtunut: 1 → 4, lähtee 11 min, perillä 11.35, matka-aika 34 min, junan tiedotteet",
 		);
 	});
 
@@ -336,7 +383,13 @@ describe("boardRowLabel", () => {
 	it("leaves out unknown parts", () => {
 		expect(
 			boardRowLabel(
-				{ ...row, track: "", minutesLeft: null, arrivalTime: null },
+				{
+					...row,
+					track: "",
+					minutesLeft: null,
+					arrivalTime: null,
+					durationMinutes: null,
+				},
 				"Kerava",
 			),
 		).toBe("K-juna, Kerava, lähtöaika 11.10");

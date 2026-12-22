@@ -272,7 +272,7 @@ describe("StationManager", () => {
 			);
 		});
 
-		it("tapping the clock refreshes the board", async () => {
+		it("tapping the column labels refreshes the board", async () => {
 			renderRoute();
 			await waitFor(() => expect(fetchTrains).toHaveBeenCalledTimes(1));
 			expect(fetchTrains).toHaveBeenLastCalledWith("HKI", "TPE", {
@@ -326,7 +326,7 @@ describe("StationManager", () => {
 			expect(inPageOrder).toEqual(parts);
 		});
 
-		it("shows the clock but no swap button on a station board", async () => {
+		it("shows no swap button on a station board, which can be refreshed too", async () => {
 			render(
 				<StationManager stations={mockStations} initialFromStation="HKI" />,
 			);
@@ -342,7 +342,7 @@ describe("StationManager", () => {
 			);
 		});
 
-		it("shows no clock and no swap button without a station", () => {
+		it("shows nothing to refresh and no swap button without a station", () => {
 			render(<StationManager stations={mockStations} />);
 
 			expect(
@@ -589,7 +589,6 @@ describe("StationManager", () => {
 
 		describe("the focus", () => {
 			const heading = () => screen.getByRole("heading", { level: 1 });
-			const clock = () => screen.getByRole("button", { name: /tapToRefresh/ });
 			const showsRoute = () =>
 				waitFor(() =>
 					expect(heading()).toHaveTextContent("h1Trains Helsinki → Tampere"),
@@ -659,14 +658,14 @@ describe("StationManager", () => {
 
 			it("stays on an element that is still there after Back and Forward", async () => {
 				await openRoute();
-				clock().focus();
+				pickerButton().focus();
 
 				await goBack();
-				expect(clock()).toHaveFocus();
+				expect(pickerButton()).toHaveFocus();
 
 				window.history.forward();
 				await showsRoute();
-				expect(clock()).toHaveFocus();
+				expect(pickerButton()).toHaveFocus();
 			});
 
 			it("leaves the picker when Back closes it", async () => {

@@ -34,8 +34,6 @@ import {
 interface Props {
 	stationCode: string;
 	stations: Station[];
-	/** A new value refreshes now. */
-	refreshSignal: number;
 	/** Called with the final stop of the train the reader taps. */
 	onSelectDestination: (code: string) => void;
 }
@@ -148,7 +146,6 @@ const StationRow = memo(
 export default function StationBoard({
 	stationCode,
 	stations,
-	refreshSignal,
 	onSelectDestination,
 }: Props) {
 	useLanguageChange();
@@ -176,7 +173,7 @@ export default function StationBoard({
 			throw error;
 		}
 	}, [stationCode, limit]);
-	const live = useLiveTrains({ load, getInterval, refreshSignal });
+	const live = useLiveTrains({ load, getInterval });
 
 	// Every refresh asks for the whole list again, so the list only grows after
 	// the server has answered. Taps without a connection must not add up.

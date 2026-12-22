@@ -3,6 +3,7 @@ import {
 	cleanup,
 	fireEvent,
 	render,
+	screen,
 	within,
 } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -153,6 +154,14 @@ const setVisibility = (visibility: "visible" | "hidden") =>
 		document.dispatchEvent(new Event("visibilitychange"));
 	});
 
+/** Taps the column labels. */
+const refresh = async () => {
+	fireEvent.click(
+		screen.getByRole("button", { name: "Päivitä napauttamalla" }),
+	);
+	await settle();
+};
+
 const renderBoard = async (
 	props: Partial<Parameters<typeof RouteBoard>[0]> = {},
 ) => {
@@ -161,7 +170,6 @@ const renderBoard = async (
 			stationCode="HKI"
 			destinationCode="KE"
 			stations={stations}
-			refreshSignal={0}
 			hideSlowTrains={false}
 			{...props}
 			{...changes}
@@ -376,11 +384,11 @@ describe("rows", () => {
 			.mockResolvedValue(new Map([["TPE", "Tampere"]]));
 		answerWith(train("1", 10, { later: ["TPE"] }));
 
-		const { row, update } = await renderBoard();
+		const { row } = await renderBoard();
 		expect(row("1")).toHaveTextContent("TPE");
 
 		// The next refresh asks again
-		await update({ refreshSignal: 1 });
+		await refresh();
 		expect(row("1")).toHaveTextContent("Tampere");
 		expect(fetchAllStationNames).toHaveBeenCalledTimes(2);
 	});
@@ -444,7 +452,7 @@ describe("departed trains", () => {
 
 	it("shows a train again when new data says it has not left", async () => {
 		answerWith(train("1", 1), train("2", 20));
-		const { row, trainNumbers, update } = await renderBoard();
+		const { row, trainNumbers } = await renderBoard();
 		await advance(MINUTE + 8000);
 		expect(trainNumbers()).toEqual(["2"]);
 
@@ -454,7 +462,7 @@ describe("departed trains", () => {
 			}),
 			train("2", 20),
 		);
-		await update({ refreshSignal: 1 });
+		await refresh();
 		expect(trainNumbers()).toEqual(["1", "2"]);
 
 		// It fades out again when it does leave, instead of disappearing
@@ -506,7 +514,7 @@ describe("old data", () => {
 	});
 
 	it("the refresh bar runs for one interval and starts over with each refresh", async () => {
-		const { getByTestId, update } = await renderBoard();
+		const { getByTestId } = await renderBoard();
 		const bar = getByTestId("refresh-bar").firstElementChild as HTMLElement;
 		// A train leaves in 10 minutes, so the board asks every 30 seconds
 		expect(bar.style.animationDuration).toBe("30000ms");
@@ -514,7 +522,7 @@ describe("old data", () => {
 		await advance(5000);
 		expect(getByTestId("refresh-bar").firstElementChild).toBe(bar);
 
-		await update({ refreshSignal: 1 });
+		await refresh();
 		expect(getByTestId("refresh-bar").firstElementChild).not.toBe(bar);
 	});
 });

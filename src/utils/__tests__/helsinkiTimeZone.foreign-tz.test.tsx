@@ -1,8 +1,7 @@
 /** @format */
 
 import { render, screen } from "@testing-library/preact";
-import { describe, expect, it, vi } from "vitest";
-import BoardClock from "../../components/BoardClock";
+import { describe, expect, it } from "vitest";
 import { BoardRowCells, boardRowLabel } from "../../components/BoardRow";
 import ErrorState from "../../components/ErrorState";
 import type { BoardRowModel } from "../boardRow";
@@ -59,17 +58,6 @@ describe("in a non-Finnish browser time zone", () => {
 		expect(container).toHaveTextContent("12.09");
 		expect(container).toHaveTextContent("Perillä 12.39");
 		expect(boardRowLabel(row, "Kerava")).toContain("lähtöaika 12.05");
-	});
-
-	it("shows Helsinki time on the board's clock", () => {
-		vi.useFakeTimers({ now: new Date("2026-11-16T10:05:00.000Z") });
-		try {
-			render(<BoardClock onRefresh={() => {}} />);
-
-			expect(screen.getByRole("button")).toHaveTextContent("12.05");
-		} finally {
-			vi.useRealTimers();
-		}
 	});
 
 	it("shows the service issue start time in Helsinki time", () => {

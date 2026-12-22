@@ -12,7 +12,7 @@ const renderHeader = (
 			title="Helsinki → Kerava"
 			isPickerOpen={false}
 			onTogglePicker={() => {}}
-			onRefresh={() => {}}
+			hasBoard
 			onSwap={() => {}}
 			isSwapping={false}
 			swapRotation={0}
@@ -29,8 +29,6 @@ const pickerButton = () =>
 	screen.getByRole("button", { name: /^Valitse asemat/ });
 const swapButton = () =>
 	screen.queryByRole("button", { name: "Vaihda suunta" });
-const clock = () =>
-	screen.queryByRole("button", { name: /Päivitä napauttamalla/ });
 
 describe("BoardHeader", () => {
 	it('h1 text is "Lähijunat Helsinki → Kerava"', () => {
@@ -92,14 +90,16 @@ describe("BoardHeader", () => {
 		renderHeader({ onSwap: undefined });
 
 		expect(swapButton()).not.toBeInTheDocument();
-		expect(clock()).toBeInTheDocument();
 	});
 
-	it("no clock without onRefresh", () => {
-		renderHeader({ onRefresh: undefined });
+	it("shows no clock, because the phone has one", () => {
+		const { container } = renderHeader();
 
-		expect(clock()).not.toBeInTheDocument();
-		expect(swapButton()).toBeInTheDocument();
+		expect(screen.getAllByRole("button")).toEqual([
+			pickerButton(),
+			swapButton(),
+		]);
+		expect(container.textContent).not.toMatch(/\d/);
 	});
 
 	describe("on a page built in Finnish", () => {
@@ -118,7 +118,7 @@ describe("BoardHeader", () => {
 					title={title}
 					isPickerOpen={false}
 					onTogglePicker={() => {}}
-					onRefresh={() => {}}
+					hasBoard
 					onSwap={() => {}}
 					isSwapping={false}
 					swapRotation={0}
@@ -135,18 +135,13 @@ describe("BoardHeader", () => {
 			act(() => hydrate(header("Lokaltåg", "Helsingfors → Kervo"), container));
 
 			expect(heading().textContent).toBe("Lokaltåg Helsingfors → Kervo");
-			const [picker, time, swap] = screen.getAllByRole("button");
+			const [picker, swap] = screen.getAllByRole("button");
 			expect(picker).toHaveAccessibleName(
 				"Välj stationer: Helsingfors → Kervo",
 			);
-			expect(time).toHaveAccessibleName(
-				/^\d{1,2}\.\d{2}, Tryck för att uppdatera$/,
-			);
 			expect(swap).toHaveAccessibleName("Byt riktning");
 			// No Finnish is left in a tooltip or another attribute either
-			expect(container.innerHTML).not.toMatch(
-				/Valitse asemat|Päivitä|Vaihda suunta/,
-			);
+			expect(container.innerHTML).not.toMatch(/Valitse asemat|Vaihda suunta/);
 		});
 	});
 });

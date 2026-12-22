@@ -47,15 +47,13 @@ interface Args {
 	/** A new function loads at once, so keep its identity stable. */
 	load: (options: LoadOptions) => Promise<TrainsResult>;
 	getInterval: (trains: Train[], now: Date) => number;
-	/** A new value refreshes now. */
-	refreshSignal: number;
 }
 
 /**
  * Loads live trains, polls while the page is visible and tells when the trains
  * on screen are old.
  */
-export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
+export function useLiveTrains({ load, getInterval }: Args) {
 	const [data, setData] = useState({
 		trains: [] as Train[],
 		status: "loading" as "loading" | "ready" | "error",
@@ -203,13 +201,6 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 			}
 		};
 	}, [runLoad, isPageVisible]);
-
-	const seenSignalRef = useRef(refreshSignal);
-	useEffect(() => {
-		if (seenSignalRef.current === refreshSignal) return;
-		seenSignalRef.current = refreshSignal;
-		void refresh();
-	}, [refreshSignal, refresh]);
 
 	useEffect(() => {
 		if (!isPageVisible) {

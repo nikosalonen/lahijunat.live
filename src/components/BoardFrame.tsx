@@ -83,15 +83,29 @@ export default function BoardFrame({
 
 			<PassengerInfoBanner messages={notices} />
 
-			{/* Each row tells screen readers what its numbers are */}
-			<div
-				class={`${BOARD_COLUMNS} h-7 text-xs text-board-dim`}
-				aria-hidden="true"
-			>
-				<span>{t("boardDeparts")}</span>
-				<span class="col-start-3">{t("boardDestination")}</span>
-				<span class="text-right">{t("track")}</span>
-				<span class="text-right">{t("boardLeavesIn")}</span>
+			<div class="relative">
+				{/* Each row tells screen readers what its numbers are */}
+				<div
+					class={`${BOARD_COLUMNS} h-7 text-xs text-board-dim`}
+					aria-hidden="true"
+				>
+					<span>{t("boardDeparts")}</span>
+					<span class="col-start-3">{t("boardDestination")}</span>
+					<span class="text-right">{t("track")}</span>
+					<span class="text-right">{t("boardLeavesIn")}</span>
+				</div>
+				{/* `after` grows the tap area upwards, over the refresh bar and the
+				    empty edge of the header */}
+				<button
+					type="button"
+					class="absolute inset-0 cursor-pointer touch-manipulation after:absolute after:inset-x-0 after:-top-2 after:bottom-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
+					onClick={() => {
+						hapticLight();
+						void live.refresh();
+					}}
+				>
+					<span class="sr-only">{t("tapToRefresh")}</span>
+				</button>
 			</div>
 
 			{isLoading ? (
