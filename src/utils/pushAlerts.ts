@@ -29,7 +29,7 @@ export interface AlertTarget {
 	lang: string;
 	/**
 	 * The train, or its stop at `from` or `to`, was cancelled when marked. The
-	 * card already showed that, so the server does not push it again.
+	 * board already showed that, so the server does not push it again.
 	 */
 	cancelled: boolean;
 }

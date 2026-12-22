@@ -380,8 +380,7 @@ describe("StationManager", () => {
 	// DaisyUI's .collapse sets `isolation: isolate`, which makes the station
 	// selector its own stacking context. The dropdown's own z-50 is therefore
 	// trapped inside it, so without an explicit z-index on the collapse itself
-	// the mobile refresh progress bar in TrainList (a later sibling) paints
-	// over the open dropdown.
+	// the board's rows (a later sibling) paint over the open dropdown.
 	it("does not raise the station selector while every dropdown is closed", () => {
 		// Bare StationManager, not the wrapper: the wrapper forces openList to "from".
 		const { container } = render(<StationManager stations={mockStations} />);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useState } from "preact/hooks";
 import { startOfNextHelsinkiDay } from "../utils/helsinkiTime";
 import type { ActiveMessage } from "../utils/passengerInfo";
 import { t } from "../utils/translations";
+import { WarningIcon } from "./BoardRow";
 import PassengerInfoCarousel from "./PassengerInfoCarousel";
 
 interface Props {
@@ -11,6 +12,10 @@ interface Props {
 }
 
 const PREF_STORAGE_KEY = "passengerInfoPref";
+
+const FOCUS_RING =
+	"cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink";
+const CHOICE = `min-h-11 rounded-lg px-3 text-sm ${FOCUS_RING}`;
 
 type PassengerInfoPref =
 	{ mode: "never" } | { mode: "daily"; snoozedUntil: number };
@@ -51,9 +56,9 @@ function isSnoozed(pref: PassengerInfoPref | null, now: number): boolean {
 }
 
 /**
- * Banner above the train list that surfaces general passenger-information
- * announcements. Collapsed by default; expands to reveal the message text
- * (or a carousel when multiple are active).
+ * The general passenger-information announcements above a board's rows. One
+ * line when closed; opens to the message text (or a carousel when multiple are
+ * active).
  *
  * Dismissal flow:
  * - First time the user clicks ×, an inline confirm row asks whether to
@@ -136,47 +141,28 @@ export default function PassengerInfoBanner({ messages }: Props) {
 
 	return (
 		<section
-			class="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-900/60 shadow-sm"
+			class="border-b border-board-line"
 			aria-label={t("passengerInfoBannerTitle")}
 		>
-			<div class="w-full flex items-center gap-2 pr-2">
+			<div class="flex items-center">
 				<button
 					type="button"
-					class="flex-1 flex items-center gap-3 px-4 py-3 text-left min-w-0"
+					class={`flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-2.5 text-left text-sm text-board-warn min-[360px]:pl-3.5 ${FOCUS_RING}`}
 					aria-expanded={expanded}
 					aria-controls={panelId}
 					onClick={() => setExpanded((v) => !v)}
 				>
-					<svg
-						class="w-5 h-5 flex-shrink-0 text-amber-600 dark:text-amber-400"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<circle cx="12" cy="12" r="10" />
-						<line x1="12" y1="8" x2="12" y2="12" />
-						<line x1="12" y1="16" x2="12.01" y2="16" />
-					</svg>
-					<span class="flex-1 min-w-0">
-						<span class="flex items-center font-medium text-gray-800 dark:text-gray-100">
-							{t("passengerInfoBannerTitle")}
-							<span class="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-200 dark:bg-amber-800 text-xs text-amber-900 dark:text-amber-100">
-								{count}
-							</span>
-						</span>
-						{/* A one-line preview so the closed banner still says something */}
-						{!expanded && (
-							<span class="mt-0.5 block truncate text-sm text-gray-600 dark:text-gray-300">
-								{messages[0].text}
-							</span>
-						)}
+					<WarningIcon class="size-4" />
+					<span class="min-w-0 truncate">
+						{expanded ? t("passengerInfoBannerTitle") : messages[0].text}
 					</span>
+					{count > 1 && (
+						<span class="shrink-0 rounded-full bg-board-warn px-1.5 text-xs leading-5 text-board-on-warn">
+							{count}
+						</span>
+					)}
 					<svg
-						class={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`}
+						class={`ml-auto size-4 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -193,15 +179,12 @@ export default function PassengerInfoBanner({ messages }: Props) {
 				</button>
 				<button
 					type="button"
-					class="relative after:absolute after:-inset-1.5 flex-shrink-0 inline-flex items-center justify-center h-8 w-8 rounded-full text-gray-500 dark:text-gray-400 hover:bg-amber-200/70 dark:hover:bg-amber-900/60 transition-colors"
+					class={`flex size-11 shrink-0 items-center justify-center text-board-dim ${FOCUS_RING}`}
 					aria-label={t("passengerInfoDismiss")}
-					onClick={(event) => {
-						event.stopPropagation();
-						onCloseClick();
-					}}
+					onClick={onCloseClick}
 				>
 					<svg
-						class="w-4 h-4"
+						class="size-4"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -217,31 +200,29 @@ export default function PassengerInfoBanner({ messages }: Props) {
 			</div>
 			{promptOpen && (
 				<div
-					class="px-4 py-3 border-t border-amber-200/60 dark:border-amber-900/40 bg-amber-100/40 dark:bg-amber-950/60"
+					class="border-t border-board-line bg-board-open px-2.5 py-3 min-[360px]:px-3.5"
 					role="dialog"
 					aria-label={t("passengerInfoConfirmPrompt")}
 				>
-					<p class="text-sm text-gray-800 dark:text-gray-100 mb-3">
-						{t("passengerInfoConfirmPrompt")}
-					</p>
+					<p class="mb-2 text-sm">{t("passengerInfoConfirmPrompt")}</p>
 					<div class="flex flex-wrap items-center gap-2">
 						<button
 							type="button"
-							class="btn btn-sm bg-amber-200 hover:bg-amber-300 dark:bg-amber-800 dark:hover:bg-amber-700 border-0 text-amber-900 dark:text-amber-100"
+							class={`${CHOICE} bg-board-warn text-board-on-warn`}
 							onClick={chooseDaily}
 						>
 							{t("passengerInfoConfirmDaily")}
 						</button>
 						<button
 							type="button"
-							class="btn btn-sm btn-ghost text-gray-700 dark:text-gray-200"
+							class={`${CHOICE} border border-board-line`}
 							onClick={chooseNever}
 						>
 							{t("passengerInfoConfirmNever")}
 						</button>
 						<button
 							type="button"
-							class="btn btn-sm btn-ghost text-gray-500 dark:text-gray-400 ml-auto"
+							class={`${CHOICE} ml-auto text-board-dim`}
 							onClick={() => setPromptOpen(false)}
 						>
 							{t("passengerInfoConfirmCancel")}
@@ -250,10 +231,7 @@ export default function PassengerInfoBanner({ messages }: Props) {
 				</div>
 			)}
 			{expanded && !promptOpen && (
-				<div
-					id={panelId}
-					class="px-4 pb-4 pt-1 border-t border-amber-200/60 dark:border-amber-900/40"
-				>
+				<div id={panelId} class="px-2.5 pt-1 pb-3 min-[360px]:px-3.5">
 					<PassengerInfoCarousel messages={messages} showStations />
 				</div>
 			)}

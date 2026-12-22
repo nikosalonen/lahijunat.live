@@ -13,7 +13,7 @@ const reportedIds = new Set<string>();
 /**
  * Return the announcements that went live after the page opened and have not
  * been reported yet, and mark them as reported. Announcements that were
- * already live on opening are never returned: the card shows them anyway, so
+ * already live on opening are never returned: the board shows them anyway, so
  * only ones that appear while the user is watching need extra attention.
  * Each announcement is reported once per page load, so re-renders and
  * remounts do not repeat a toast or pulse.

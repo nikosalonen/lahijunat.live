@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { TimeTableRow, Train } from "../../types";
-import { buildBoardRow, getFinalStop, isSameRow } from "../boardRow";
+import {
+	buildBoardRow,
+	getFinalStop,
+	getRouteDurations,
+	isSameRow,
+} from "../boardRow";
 
 const now = new Date("2026-12-22T09:00:00Z");
 
@@ -98,6 +103,30 @@ describe("getFinalStop", () => {
 
 	it("is null when there is no later stop", () => {
 		expect(getFinalStop(rows("HKI"))).toBeNull();
+	});
+});
+
+describe("getRouteDurations", () => {
+	it("gives the timetable minutes of each trip, whatever the delay", () => {
+		const late = train({}, { liveEstimateTime: at(3000) });
+		const longer = train({}, { scheduledTime: at(2400) });
+		expect(getRouteDurations([late, longer], "HKI", "TKL")).toEqual([20, 30]);
+	});
+
+	it("leaves out trains that do not make the trip", () => {
+		expect(getRouteDurations([train()], "HKI", "TPE")).toEqual([]);
+		expect(getRouteDurations([train()], "TPE", "TKL")).toEqual([]);
+	});
+
+	it("counts from the reader's stop when the train ends where it began", () => {
+		const loop = train();
+		loop.timeTableRows = [
+			row("TKL", "DEPARTURE", { scheduledTime: at(0) }),
+			row("HKI", "ARRIVAL", { scheduledTime: at(600) }),
+			row("HKI", "DEPARTURE", { scheduledTime: at(660) }),
+			row("TKL", "ARRIVAL", { scheduledTime: at(1260) }),
+		];
+		expect(getRouteDurations([loop], "HKI", "TKL")).toEqual([10]);
 	});
 });
 

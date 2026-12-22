@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import EmptyState from "@/components/EmptyState";
+import { useHideSlowTrains } from "../hooks/useHideSlowTrains";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { RouteInfoData, Station } from "../types";
 import { fetchTrainsLeavingFromStation } from "../utils/api";
@@ -20,9 +21,9 @@ import {
 } from "../utils/stationRoute";
 import { t } from "../utils/translations";
 import ErrorState from "./ErrorState";
+import RouteBoard from "./RouteBoard";
 import RouteInfo from "./RouteInfo";
 import StationList from "./StationList";
-import TrainList from "./TrainList";
 
 interface Props {
 	stations: Station[];
@@ -113,6 +114,7 @@ export default function StationManager({
 	const isFirstRunRef = useRef(true);
 
 	useLanguageChange();
+	const { hideSlowTrains } = useHideSlowTrains();
 
 	// Smart accordion toggle logic
 	useEffect(() => {
@@ -775,8 +777,8 @@ export default function StationManager({
 					"sm:collapse-open",
 					// DaisyUI's .collapse sets `isolation: isolate`, so the dropdown's
 					// own z-50 cannot escape this element. Lift the whole collapse
-					// while a list is open, otherwise the mobile refresh progress bar
-					// in TrainList (a later sibling) paints over the dropdown.
+					// while a list is open, otherwise the board's rows (a later
+					// sibling) paint over the dropdown.
 					openList !== null && "z-50",
 					!isStationSelectorExpanded &&
 						"bg-base-100 border border-base-300 rounded-lg shadow-sm sm:border-0 sm:bg-transparent",
@@ -1022,10 +1024,12 @@ export default function StationManager({
 
 			{selectedOrigin && selectedDestination ? (
 				<div className="mt-6">
-					<TrainList
+					<RouteBoard
 						stationCode={selectedOrigin}
 						destinationCode={selectedDestination}
 						stations={stations}
+						refreshSignal={0}
+						hideSlowTrains={hideSlowTrains}
 						key={`${selectedOrigin}-${selectedDestination}`}
 					/>
 				</div>

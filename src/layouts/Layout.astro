@@ -21,7 +21,6 @@ interface Props {
 
 import { Image } from "astro:assets";
 import "../styles/global.css";
-import DebugToggle from "../components/DebugToggle";
 import FeatureAnnouncement from "../components/FeatureAnnouncement";
 import Footer from "../components/Footer";
 import AlertsToggle from "../components/AlertsToggle";
@@ -300,7 +299,6 @@ const metaDescription = description || defaultDescription;
               </div>
             </a>
             <div class="flex items-center gap-2 sm:gap-4">
-              {import.meta.env.DEV && <DebugToggle client:load />}
               <div class="relative z-10">
                 <LanguageSwitcher client:load />
               </div>

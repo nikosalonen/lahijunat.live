@@ -70,6 +70,42 @@ export function getFinalStop(rows: TimeTableRow[]): string | null {
 	return lastArrival?.stationShortCode ?? null;
 }
 
+/** The train's stops from `stationCode` on, and its arrival at the destination. */
+function findTrip(
+	train: Train,
+	stationCode: string,
+	destinationCode: string | null,
+) {
+	const departureIndex = train.timeTableRows.findIndex(
+		(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
+	);
+	if (departureIndex === -1) return null;
+
+	// Earlier rows are stops the train has already made when it gets here
+	const rows = train.timeTableRows.slice(departureIndex);
+	const arrival = rows.find(
+		(row) => row.stationShortCode === destinationCode && row.type === "ARRIVAL",
+	);
+	return { rows, departure: rows[0], arrival };
+}
+
+/**
+ * The timetable minutes of every trip on the route, for telling which trains
+ * are slow. Live times are left out: a delay does not make a route longer.
+ */
+export function getRouteDurations(
+	trains: Train[],
+	stationCode: string,
+	destinationCode: string,
+): number[] {
+	return trains.flatMap((train) => {
+		const trip = findTrip(train, stationCode, destinationCode);
+		return trip?.arrival
+			? minutesBetween(trip.departure.scheduledTime, trip.arrival.scheduledTime)
+			: [];
+	});
+}
+
 /**
  * One board row for a train leaving `stationCode`, or null if it does not.
  * `destinationCode` is null on a station board.
@@ -81,17 +117,9 @@ export function buildBoardRow(
 	now: Date,
 	routeDurations?: number[],
 ): BoardRowModel | null {
-	const departureIndex = train.timeTableRows.findIndex(
-		(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
-	);
-	if (departureIndex === -1) return null;
-
-	// Earlier rows are stops the train has already made when it gets here
-	const rows = train.timeTableRows.slice(departureIndex);
-	const departure = rows[0];
-	const arrival = rows.find(
-		(row) => row.stationShortCode === destinationCode && row.type === "ARRIVAL",
-	);
+	const trip = findTrip(train, stationCode, destinationCode);
+	if (!trip) return null;
+	const { rows, departure, arrival } = trip;
 
 	// A train that skips the reader's destination is no use to them either
 	const cancelled =

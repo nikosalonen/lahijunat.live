@@ -129,7 +129,7 @@ const HeartIcon = ({
 	</svg>
 );
 
-const WarningIcon = ({
+export const WarningIcon = ({
 	class: className,
 	testId,
 }: {

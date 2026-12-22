@@ -6,7 +6,7 @@ import type { ActiveMessage } from "../utils/passengerInfo";
 import { formatTime } from "../utils/trainUtils";
 import { t } from "../utils/translations";
 
-// How long a newly arrived announcement's strip pulses (two 0.8 s rings)
+// How long a newly arrived announcement's icon pulses (two 0.8 s rings)
 const ANNOUNCEMENT_PULSE_MS = 2000;
 const TOAST_TEXT_MAX_LENGTH = 100;
 
@@ -17,7 +17,7 @@ const shortenForToast = (text: string) =>
 
 /**
  * Draws attention to announcements that go live while the app is open:
- * `justArrived` stays true while their strip should pulse.
+ * `justArrived` stays true while the icon should pulse.
  */
 export function useAnnouncementArrival({
 	train,
@@ -31,7 +31,7 @@ export function useAnnouncementArrival({
 	isFavorite: boolean;
 }) {
 	// An announcement that goes live while the app is open, often only minutes
-	// before departure, is easy to miss. Pulse its strip, and on a favorite
+	// before departure, is easy to miss. Pulse the icon, and on a favorite
 	// train also show a toast.
 	const [arrivedMessages, setArrivedMessages] = useState<ActiveMessage[]>([]);
 	useEffect(() => {

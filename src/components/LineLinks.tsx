@@ -36,7 +36,7 @@ export default function LineLinks({ stations, lines }: Props) {
 							href={`/linja/${line.toLowerCase()}/`}
 							class="flex items-center gap-4 p-4 rounded-2xl border border-base-300 hover:border-primary/40 hover:bg-base-200 transition-colors"
 						>
-							{/* The same badge the train cards wear, so a line looks alike everywhere */}
+							{/* Purple like LineBadge, so a line looks alike everywhere */}
 							<span class="flex items-center justify-center w-12 h-12 shrink-0 rounded-2xl bg-primary text-primary-content text-xl font-bold shadow-brand-soft">
 								{line}
 							</span>

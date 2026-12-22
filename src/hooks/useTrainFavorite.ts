@@ -54,9 +54,12 @@ export function useTrainFavorite({
 		};
 	}, []);
 
-	// The train that was tapped before the storage had loaded. Its save is still
-	// waiting, so finding nothing saved for it proves nothing.
+	// The train that was tapped before the storage had loaded, until its save is
+	// done. Finding nothing saved for it proves nothing while the save waits.
 	const tappedWhileLoadingRef = useRef<string | null>(null);
+	const forgetTap = () => {
+		tappedWhileLoadingRef.current = null;
+	};
 
 	useEffect(() => {
 		// Load highlighted state from storage (sync read from cache)
@@ -68,7 +71,10 @@ export function useTrainFavorite({
 			if (trainData.removeAfter && new Date(trainData.removeAfter) < now) {
 				// Remove expired highlight
 				removeFavorite(train.trainNumber).catch((err) => {
-					console.warn("[TrainCard] Failed to remove expired favorite:", err);
+					console.warn(
+						"[useTrainFavorite] Failed to remove expired favorite:",
+						err,
+					);
 				});
 				setIsFavorite(false);
 			} else {
@@ -97,7 +103,7 @@ export function useTrainFavorite({
 							removeAfter: desiredRemoveAfter.toISOString(),
 						}).catch((err) => {
 							console.warn(
-								"[TrainCard] Failed to update favorite removeAfter:",
+								"[useTrainFavorite] Failed to update favorite removeAfter:",
 								err,
 							);
 						});
@@ -114,14 +120,20 @@ export function useTrainFavorite({
 						track: departureRow.commercialTrack,
 						trackChanged: true,
 					}).catch((err) => {
-						console.warn("[TrainCard] Failed to update track change:", err);
+						console.warn(
+							"[useTrainFavorite] Failed to update track change:",
+							err,
+						);
 					});
 				} else if (departureRow && !trainData.track) {
 					// First time storing track
 					updateFavorite(train.trainNumber, {
 						track: departureRow.commercialTrack,
 					}).catch((err) => {
-						console.warn("[TrainCard] Failed to update track info:", err);
+						console.warn(
+							"[useTrainFavorite] Failed to update track info:",
+							err,
+						);
 					});
 				}
 			}
@@ -163,7 +175,7 @@ export function useTrainFavorite({
 						to: toName,
 					});
 				} catch (err) {
-					console.warn("[TrainCard] Failed to build alert target:", err);
+					console.warn("[useTrainFavorite] Failed to build alert target:", err);
 				}
 
 				setFavorite(train.trainNumber, {
@@ -180,11 +192,12 @@ export function useTrainFavorite({
 					})
 					.catch((err) => {
 						console.warn(
-							"[TrainCard] Failed to save favorite, reverting:",
+							"[useTrainFavorite] Failed to save favorite, reverting:",
 							err,
 						);
 						setIsFavorite(false);
-					});
+					})
+					.finally(forgetTap);
 			}
 		} else {
 			// Read the saved target before the favorite is removed.
@@ -195,11 +208,12 @@ export function useTrainFavorite({
 				})
 				.catch((err) => {
 					console.warn(
-						"[TrainCard] Failed to remove favorite, reverting:",
+						"[useTrainFavorite] Failed to remove favorite, reverting:",
 						err,
 					);
 					setIsFavorite(true);
-				});
+				})
+				.finally(forgetTap);
 		}
 	}, [
 		isFavorite,

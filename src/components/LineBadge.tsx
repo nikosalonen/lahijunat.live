@@ -12,7 +12,7 @@ interface Props {
 }
 
 /**
- * A line letter linking to the line's page, styled like the train cards' badge.
+ * A line letter linking to the line's page.
  *
  * The badge is 24 px, too small to tap reliably, so an invisible `after`
  * layer grows the tap area by 4 px on each side. Lists of badges need a gap

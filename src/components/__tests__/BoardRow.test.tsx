@@ -506,10 +506,18 @@ describe("BoardRow", () => {
 	});
 
 	it("calls onReappear when a departed train turns out not to have left", () => {
-		const { props, update } = renderRow({ row: { ...row, departed: true } });
+		const { item, props, update } = renderRow({
+			row: { ...row, departed: true },
+		});
+		act(() => {
+			vi.advanceTimersByTime(2100);
+		});
+		expect(item.style.opacity).toBe("0");
 
 		update({ row });
 
+		expect(item).not.toHaveClass("grayscale");
+		expect(item.style.opacity).not.toBe("0");
 		expect(props.onReappear).toHaveBeenCalledExactlyOnceWith(row.key);
 	});
 

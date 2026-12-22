@@ -2,7 +2,9 @@
 
 import { render, screen } from "@testing-library/preact";
 import { describe, expect, it } from "vitest";
+import { BoardRowCells, boardRowLabel } from "../../components/BoardRow";
 import ErrorState from "../../components/ErrorState";
+import type { BoardRowModel } from "../boardRow";
 import { startOfNextHelsinkiDay } from "../helsinkiTime";
 import { formatTime } from "../trainUtils";
 
@@ -22,6 +24,40 @@ describe("in a non-Finnish browser time zone", () => {
 
 	it("formats train times in Helsinki summer time", () => {
 		expect(formatTime("2026-06-16T10:05:00.000Z")).toBe("13.05");
+	});
+
+	it("shows a board row's times in Helsinki time", () => {
+		const row: BoardRowModel = {
+			key: "1-2026-11-16T10:05:00.000Z",
+			line: "K",
+			scheduledTime: "2026-11-16T10:05:00.000Z",
+			newTime: "2026-11-16T10:09:00.000Z",
+			unknownDelay: false,
+			arrivalTime: "2026-11-16T10:39:00.000Z",
+			finalStop: "KE",
+			track: "4",
+			arrivalTrack: "1",
+			cancelled: false,
+			departed: false,
+			minutesLeft: 11,
+			leavingSoon: false,
+			durationMinutes: 30,
+			speed: "normal",
+		};
+		const { container } = render(
+			<BoardRowCells
+				row={row}
+				finalStopName="Kerava"
+				previousTrack={null}
+				isFavorite={false}
+				hasMessages={false}
+			/>,
+		);
+
+		expect(container).toHaveTextContent("12.05");
+		expect(container).toHaveTextContent("12.09");
+		expect(container).toHaveTextContent("Perillä 12.39");
+		expect(boardRowLabel(row, "Kerava")).toContain("lähtöaika 12.05");
 	});
 
 	it("shows the service issue start time in Helsinki time", () => {

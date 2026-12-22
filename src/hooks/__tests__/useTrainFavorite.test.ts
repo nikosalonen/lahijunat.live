@@ -78,9 +78,11 @@ const savedFavorite = {
 const beforeDeparture = new Date("2024-03-20T09:55:00.000Z");
 const afterExpiry = new Date("2024-03-20T10:11:00.000Z");
 
-const renderFavorite = (initialProps: { now?: Date; train?: Train } = {}) =>
+const renderFavorite = (
+	initialProps: Partial<Parameters<typeof useTrainFavorite>[0]> = {},
+) =>
 	renderHook(
-		(props: { now?: Date; train?: Train }) =>
+		(props: Partial<Parameters<typeof useTrainFavorite>[0]>) =>
 			useTrainFavorite({
 				train,
 				stationCode: "HKI",
@@ -210,6 +212,21 @@ describe("useTrainFavorite", () => {
 			expect(storage.favorites).toEqual({});
 		});
 
+		it("a favorite tapped while loading can be removed elsewhere later", async () => {
+			const finishLoading = loadSlowly();
+			const { result, rerender } = renderFavorite();
+			act(() => result.current.toggleFavorite());
+			await finishLoading();
+			await waitFor(() => expect(onFavoriteAdded).toHaveBeenCalled());
+			await act(async () => {});
+			expect(result.current.isFavorite).toBe(true);
+
+			storage.favorites = {};
+			rerender({ now: new Date("2024-03-20T09:56:00.000Z") });
+
+			expect(result.current.isFavorite).toBe(false);
+		});
+
 		it("does nothing when the row is gone before loading ends", async () => {
 			const finishLoading = loadSlowly({ "123": { ...savedFavorite } });
 			const { unmount } = renderFavorite({ now: afterExpiry });
@@ -244,6 +261,30 @@ describe("useTrainFavorite", () => {
 		expect(onFavoriteAdded).toHaveBeenCalledWith(mockAlertTarget, removeAfter);
 	});
 
+	it("passes the route's station names to the alert target", async () => {
+		const { result } = renderFavorite({
+			fromName: "Helsinki",
+			toName: "Tampere",
+		});
+
+		await toggle(result.current.toggleFavorite);
+
+		expect(buildAlertTarget).toHaveBeenCalledWith(train, "HKI", "TPE", {
+			from: "Helsinki",
+			to: "Tampere",
+		});
+	});
+
+	it("saves without registering when there is no alert target", async () => {
+		vi.mocked(buildAlertTarget).mockReturnValueOnce(null);
+		const { result } = renderFavorite();
+
+		await toggle(result.current.toggleFavorite);
+
+		expect(storage.favorites).toHaveProperty("123");
+		expect(onFavoriteAdded).not.toHaveBeenCalled();
+	});
+
 	it("still saves when buildAlertTarget throws", async () => {
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		vi.mocked(buildAlertTarget).mockImplementationOnce(() => {
@@ -271,6 +312,16 @@ describe("useTrainFavorite", () => {
 		expect(removeFavorite).toHaveBeenCalledWith("123");
 		expect(unsubscribeTrainAlerts).toHaveBeenCalledWith(mockAlertTarget);
 		expect(result.current.isFavorite).toBe(false);
+	});
+
+	it("toggling off a favorite without an alert target unsubscribes nothing", async () => {
+		storage.favorites = { "123": { ...savedFavorite, alertTarget: undefined } };
+		const { result } = renderFavorite();
+
+		await toggle(result.current.toggleFavorite);
+
+		expect(storage.favorites).toEqual({});
+		expect(unsubscribeTrainAlerts).not.toHaveBeenCalled();
 	});
 
 	it("reverts isFavorite when saving fails", async () => {
