@@ -7,13 +7,14 @@ import {
 } from "../hooks/usePassengerMessages";
 import { usePinnedFavorites } from "../hooks/usePinnedFavorites";
 import { useStationNames } from "../hooks/useStationNames";
-import type { Station, Train } from "../types";
+import type { Station, TimeTableRow, Train } from "../types";
 import { fetchTrains } from "../utils/api";
 import {
 	type BoardRowModel,
 	buildBoardRow,
 	getRouteDurations,
 } from "../utils/boardRow";
+import { isFavoriteFor } from "../utils/favorites";
 import { hapticLight } from "../utils/haptics";
 import { getAdaptiveRefreshInterval } from "../utils/refreshInterval";
 import {
@@ -36,6 +37,7 @@ interface Props {
 interface Entry {
 	train: Train;
 	row: BoardRowModel;
+	departure: TimeTableRow;
 	/** Live departure time in ms. */
 	departsAt: number;
 }
@@ -115,7 +117,7 @@ export default function RouteBoard({
 				if (!row) return [];
 				const isLongGone =
 					row.departed && now.getTime() - departsAt > FADE_LIMIT_MS;
-				return isLongGone ? [] : [{ train, row, departsAt }];
+				return isLongGone ? [] : [{ train, row, departure, departsAt }];
 			}),
 		[trains, now, stationCode, destinationCode, routeDurations],
 	);
@@ -127,8 +129,8 @@ export default function RouteBoard({
 		}
 	}, [entries, fadedKeys, handleReappear]);
 
-	const isFavorite = ({ train }: Entry) =>
-		favorites[train.trainNumber]?.highlighted === true;
+	const isFavorite = ({ train, departure }: Entry) =>
+		isFavoriteFor(favorites[train.trainNumber], departure);
 	// A hidden row can't tell about track changes and announcements, so a
 	// favorite is always shown
 	const isHidden = (entry: Entry) =>

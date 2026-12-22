@@ -244,6 +244,18 @@ describe("order", () => {
 		expect(trainNumbers()).toEqual(["3", "2", "1", "4"]);
 	});
 
+	it("tomorrow's train with a favorite's number stays in its place", async () => {
+		await saveFavorite("9");
+		answerWith(train("2", 20), train("9", 24 * 60 + 5));
+
+		const { row, trainNumbers } = await renderBoard();
+
+		expect(trainNumbers()).toEqual(["2", "9"]);
+		expect(
+			within(row("9") as HTMLElement).queryByTestId("favorite-heart"),
+		).not.toBeInTheDocument();
+	});
+
 	it("a train moves to the top when it becomes a favorite, and back", async () => {
 		answerWith(train("1", 10), train("2", 20));
 		const { row, trainNumbers } = await renderBoard();
