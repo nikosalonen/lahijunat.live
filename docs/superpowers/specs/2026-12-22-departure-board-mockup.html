@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Departure board mockup (sample data)</title>
+<style>
+@font-face{font-family:"Gotham Rounded";src:url("../../../public/fonts/gothamrounded-medium-webfont.woff2") format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Gotham Rounded",-apple-system,sans-serif;background:#d9d9de;display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+.screen{width:min(390px,100vw);min-height:844px;background:var(--bg);color:var(--fg);font-variant-numeric:tabular-nums}
+.dark{--bg:#0b1220;--fg:#fff;--dim:#a9b4c9;--line:#26314a;--warn:#ffd34d;--on-warn:#0b1220;--bad:#ff8f8f;--fav:#2a1830;--favbar:#b388ff;--open:#141d30}
+.light{--bg:#fff;--fg:#111827;--dim:#5b6474;--line:#dfe3ea;--warn:#8a5a00;--on-warn:#fff;--bad:#b42318;--fav:#f6eef8;--favbar:#8c4799;--open:#f4f5f8}
+.nav,.head{background:#8c4799;color:#fff}
+.nav{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:18px}
+.nav span:last-child{font-size:14px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:4px 14px 12px}
+.head button{all:unset;cursor:pointer;min-height:44px}
+.route{font-size:20px;line-height:1.2}
+.route small,.cols{font-size:12px}
+.route small{display:block}
+.clock{font-size:26px}
+.head .swap{display:grid;place-items:center;font-size:22px;width:44px;height:44px;border-radius:8px;background:#743a80}
+.bar{height:3px;background:var(--line)}.bar i{display:block;height:3px;width:70%;background:#b388ff}
+.note{display:flex;gap:8px;padding:10px 14px;font-size:14px;line-height:1.35;color:var(--warn);border-bottom:1px solid var(--line)}
+.cols,.row{display:grid;grid-template-columns:50px 32px minmax(0,1fr) 34px 50px;gap:0 10px;align-items:center;padding:0 14px}
+.cols{color:var(--dim);height:28px}
+.row{min-height:58px;border-top:1px solid var(--line);font-size:17px;line-height:1.2}
+.station .row{min-height:50px}
+.row.fav{background:var(--fav);box-shadow:inset 4px 0 0 var(--favbar)}
+.ln{background:#8c4799;color:#fff;border-radius:6px;height:32px;display:grid;place-items:center;font-size:16px}
+.sub{display:block;font-size:13px;color:var(--dim);margin-top:2px}
+.to{hyphens:auto;overflow-wrap:anywhere}
+.r{text-align:right}
+.r small{font-size:12px}
+.old{display:block;font-size:13px;color:var(--dim);text-decoration:line-through}
+.warn{color:var(--warn)}
+.chg{background:var(--warn);color:var(--on-warn);border-radius:5px;padding:3px 7px;margin-right:-7px}
+.soon{background:#8c4799;color:#fff;border-radius:6px;padding:5px 6px;margin-right:-6px;white-space:nowrap}
+.off{color:var(--dim);text-decoration:line-through}
+.bad{color:var(--bad);grid-column:4/6;text-align:right}
+.ln.x{background:var(--line);color:var(--dim)}
+.open{background:var(--open);padding:4px 14px 12px 74px;font-size:14px;line-height:1.5}
+.open button{all:unset;cursor:pointer;position:relative;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:#8c4799;color:#fff;font-size:13px;margin-top:6px}
+.open button::after{content:"";position:absolute;inset:-8px 0}
+@media(max-width:359px){.cols,.row{grid-template-columns:44px 28px minmax(0,1fr) 35px 52px;gap:0 5px;padding:0 10px}.row{font-size:15px}.ln{height:28px}.head,.nav,.note{padding-left:10px;padding-right:10px}.route{font-size:17px}.clock{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="screen dark" id="route">
+<div class="nav"><span>Lähijunat</span><span>FI · Jaa · Teema</span></div>
+<div class="head"><button class="route"><small>Lähijunat</small>Helsinki → Kerava ▾</button><span class="clock">10.59</span><button class="swap" aria-label="Vaihda suunta">⇄</button></div>
+<div class="bar"><i></i></div>
+<div class="note"><span>!</span><span>Poikkeuksia junaliikenteessä 26.12. asti</span></div>
+<div class="cols"><span>Lähtö</span><span></span><span>Määränpää</span><span class="r">Raide</span><span class="r">Lähtee</span></div>
+<div class="row fav"><span><span class="old">11.10</span><span class="warn">11.16</span></span><span class="ln">R</span><span class="to">Riihimäki<span class="sub">♥ Perillä 11.38</span></span><span class="r">5</span><span class="r">17 <small>min</small></span></div>
+<div class="row"><span>11.01</span><span class="ln">K</span><span class="to">Kerava<span class="sub">Perillä 11.35</span></span><span class="r">2</span><span class="r"><span class="soon">2 <small>min</small></span></span></div>
+<div class="row" style="background:var(--open)"><span>11.11</span><span class="ln">K</span><span class="to">Kerava<span class="sub">Perillä 11.45</span></span><span class="r"><span class="chg">4</span></span><span class="r">12 <small>min</small></span></div>
+<div class="open">Raide vaihtunut: 1 → 4<br>Saapumisraide 5 · matka-aika 34 min<br><button>♥ Lisää suosikiksi</button></div>
+<div class="row"><span class="off">11.21</span><span class="ln x">K</span><span class="to off">Kerava</span><span class="bad">Peruttu</span></div>
+<div class="row"><span>11.31</span><span class="ln">K</span><span class="to">Kerava<span class="sub">Perillä 12.05</span></span><span class="r">2</span><span></span></div>
+<div class="row"><span>11.40</span><span class="ln">R</span><span class="to">Tampere<span class="sub">Perillä 12.02</span></span><span class="r">7</span><span></span></div>
+<div class="row"><span>11.45</span><span class="ln">Z</span><span class="to">Lahti<span class="sub">Perillä 12.07</span></span><span class="r">5</span><span></span></div>
+<div class="row"><span>11.51</span><span class="ln">K</span><span class="to">Kerava<span class="sub">Perillä 12.25</span></span><span class="r">3</span><span></span></div>
+<div class="row"><span>12.01</span><span class="ln">K</span><span class="to">Kerava<span class="sub">Perillä 12.35</span></span><span class="r">2</span><span></span></div>
+</main>
+<main class="screen light station" id="station">
+<div class="nav"><span>Lähijunat</span><span>FI · Jaa · Teema</span></div>
+<div class="head" style="grid-template-columns:minmax(0,1fr) auto"><button class="route"><small>Lähtevät lähijunat</small>Helsinki ▾</button><span class="clock">10.59</span></div>
+<div class="bar"><i style="background:#8c4799"></i></div>
+<div class="cols"><span>Lähtö</span><span></span><span>Määränpää</span><span class="r">Raide</span><span class="r">Lähtee</span></div>
+<div class="row"><span>11.01</span><span class="ln">K</span><span class="to">Kerava</span><span class="r">2</span><span class="r"><span class="soon">2 <small>min</small></span></span></div>
+<div class="row"><span>11.02</span><span class="ln">P</span><span class="to">Lentoasema</span><span class="r">16</span><span class="r"><span class="soon">3 <small>min</small></span></span></div>
+<div class="row"><span>11.03</span><span class="ln">U</span><span class="to">Kirkkonummi</span><span class="r">13</span><span class="r"><span class="soon">4 <small>min</small></span></span></div>
+<div class="row"><span>11.06</span><span class="ln">A</span><span class="to">Leppävaara</span><span class="r"><span class="chg">18</span></span><span class="r">7 <small>min</small></span></div>
+<div class="row"><span class="off">11.08</span><span class="ln x">E</span><span class="to off">Kauklahti</span><span class="bad">Peruttu</span></div>
+<div class="row"><span><span class="old">11.04</span><span class="warn">11.09</span></span><span class="ln">I</span><span class="to">Lentoasema</span><span class="r">3</span><span class="r">10 <small>min</small></span></div>
+<div class="row"><span>11.10</span><span class="ln">R</span><span class="to">Riihimäki</span><span class="r">5</span><span class="r">11 <small>min</small></span></div>
+<div class="row"><span>11.11</span><span class="ln">K</span><span class="to">Kerava</span><span class="r">1</span><span class="r">12 <small>min</small></span></div>
+<div class="row"><span>11.12</span><span class="ln">P</span><span class="to">Lentoasema</span><span class="r">19</span><span class="r">13 <small>min</small></span></div>
+<div class="row"><span>11.45</span><span class="ln">Z</span><span class="to">Lahti</span><span class="r">5</span><span></span></div>
+</main>
+</body>
+</html>
