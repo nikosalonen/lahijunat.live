@@ -11,8 +11,12 @@ import {
 	type Mock,
 	vi,
 } from "vitest";
-import type { Station } from "../../types";
-import { fetchTrains, fetchTrainsLeavingFromStation } from "../../utils/api";
+import type { Station, TimeTableRow } from "../../types";
+import {
+	fetchStationDepartures,
+	fetchTrains,
+	fetchTrainsLeavingFromStation,
+} from "../../utils/api";
 import { fetchRouteInfo } from "../../utils/routeInfo";
 import type { Props } from "../StationManager";
 import StationManager from "../StationManager";
@@ -52,6 +56,7 @@ vi.mock("../../utils/api", () => ({
 		fetchedAt: Date.now(),
 		isFallback: false,
 	})),
+	fetchStationDepartures: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(async () => []),
 	fetchAllStationNames: vi.fn(async () => new Map()),
 }));
@@ -118,9 +123,45 @@ describe("StationManager", () => {
 		},
 	];
 
+	const stop = (
+		stationShortCode: string,
+		type: TimeTableRow["type"],
+		minutes: number,
+	): TimeTableRow => ({
+		stationShortCode,
+		type,
+		trainStopping: true,
+		commercialStop: true,
+		commercialTrack: "1",
+		cancelled: false,
+		scheduledTime: new Date(Date.now() + minutes * 60_000).toISOString(),
+	});
+
 	beforeEach(() => {
 		localStorageMock.clear();
 		vi.clearAllMocks();
+		// One train to Tampere from every station
+		vi.mocked(fetchStationDepartures).mockImplementation(
+			async (stationCode) => ({
+				trains: [
+					{
+						trainNumber: "9000",
+						commuterLineID: "R",
+						operatorUICCode: "10",
+						trainCategory: "Commuter",
+						trainType: "HL",
+						cancelled: false,
+						timeTableRows: [
+							stop(stationCode, "DEPARTURE", 10),
+							stop("TPE", "ARRIVAL", 100),
+						],
+					},
+				],
+				fetchedAt: Date.now(),
+				isFallback: false,
+				isFull: false,
+			}),
+		);
 		(
 			fetchTrainsLeavingFromStation as Mock<
 				typeof fetchTrainsLeavingFromStation
@@ -197,23 +238,17 @@ describe("StationManager", () => {
 			expect(picker).toHaveClass("collapse-close");
 		});
 
-		it("the picker is open while a station is missing", () => {
-			render(
-				<StationManager stations={mockStations} initialFromStation="HKI" />,
-			);
-
-			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
-		});
-
 		it("the picker closes when a destination is chosen", async () => {
 			const { container } = render(
 				<StationManager stations={mockStations} initialFromStation="HKI" />,
 			);
+			fireEvent.click(pickerButton());
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
 			const toInput = screen
 				.getByText("Mihin")
 				.nextElementSibling?.querySelector("input") as HTMLInputElement;
 
-			fireEvent.focus(toInput);
+			fireEvent.click(toInput);
 			fireEvent.click(await screen.findByText("Tampere (TPE)"));
 
 			await waitFor(() =>
@@ -290,10 +325,24 @@ describe("StationManager", () => {
 			expect(inPageOrder).toEqual(parts);
 		});
 
-		it("shows no clock and no swap button without a whole route", () => {
+		it("shows the clock but no swap button on a station board", async () => {
 			render(
 				<StationManager stations={mockStations} initialFromStation="HKI" />,
 			);
+			expect(
+				screen.queryByRole("button", { name: "Vaihda suuntaa" }),
+			).not.toBeInTheDocument();
+			await screen.findByRole("link", { name: /Tampere/ });
+
+			fireEvent.click(screen.getByRole("button", { name: /tapToRefresh/ }));
+
+			await waitFor(() =>
+				expect(fetchStationDepartures).toHaveBeenCalledTimes(2),
+			);
+		});
+
+		it("shows no clock and no swap button without a station", () => {
+			render(<StationManager stations={mockStations} />);
 
 			expect(
 				screen.queryByRole("button", { name: /tapToRefresh/ }),
@@ -314,6 +363,261 @@ describe("StationManager", () => {
 					"h1Trains Tampere → Helsinki",
 				),
 			);
+		});
+	});
+
+	describe("station board", () => {
+		const pickerButton = () =>
+			screen.getByRole("button", { name: /^selectStations/ });
+		const departure = () => screen.findByRole("link", { name: /Tampere/ });
+		const listInput = (label: "Mistä" | "Mihin") =>
+			screen
+				.getByText(label)
+				.nextElementSibling?.querySelector("input") as HTMLInputElement;
+		const setUrl = (url: string) => window.history.replaceState({}, "", url);
+
+		beforeEach(() => {
+			window.scrollTo = vi.fn();
+			setUrl("/hki/");
+		});
+
+		afterEach(() => {
+			setUrl("/");
+			vi.restoreAllMocks();
+		});
+
+		it("a page with only a departure station keeps the picker closed and shows the board", async () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+
+			expect(await departure()).toHaveAttribute("href", "/hki/tpe/");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+			expect(listInput("Mihin")).not.toHaveFocus();
+		});
+
+		it("without a departure station the empty state shows", () => {
+			setUrl("/");
+			render(<StationManager stations={mockStations} />);
+
+			expect(screen.getByText("emptyStateTitle")).toBeInTheDocument();
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+			expect(fetchStationDepartures).not.toHaveBeenCalled();
+		});
+
+		it("picking a departure station in the picker opens the destination list", async () => {
+			setUrl("/");
+			render(<StationManager stations={mockStations} />);
+
+			fireEvent.click(listInput("Mistä"));
+			fireEvent.click(await screen.findByText("Helsinki (HKI)"));
+
+			await waitFor(() => expect(listInput("Mihin")).toHaveFocus());
+			expect(listInput("Mihin")).toHaveAttribute("aria-expanded", "true");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+
+			// Closing the picker instead of choosing a destination
+			fireEvent.mouseDown(pickerButton());
+			fireEvent.click(pickerButton());
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+			expect(await departure()).toBeInTheDocument();
+		});
+
+		it("a new departure station keeps the destination, and no list opens", async () => {
+			setUrl("/hki/tpe/");
+			render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
+			);
+
+			fireEvent.click(listInput("Mistä"));
+			fireEvent.click(await screen.findByText("Turku (TKU)"));
+
+			await waitFor(() => expect(window.location.pathname).toBe("/tku/tpe/"));
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		it("shows the board when no train goes to the destination, and no list opens", async () => {
+			setUrl("/hki/tku/");
+			render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TKU"
+				/>,
+			);
+
+			expect(await departure()).toBeInTheDocument();
+			expect(window.location.pathname).toBe("/hki/");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		it("restoring only a departure station on PWA launch shows its board", async () => {
+			setUrl("/?source=pwa");
+			localStorageMock.setItem("selectedOrigin", "HKI");
+
+			render(<StationManager stations={mockStations} />);
+
+			expect(await departure()).toBeInTheDocument();
+			expect(window.location.pathname).toBe("/hki/");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		it("restoring only a departure station on the home page shows its board", async () => {
+			setUrl("/");
+			localStorageMock.setItem("selectedOrigin", "HKI");
+
+			render(<StationManager stations={mockStations} />);
+
+			expect(await departure()).toBeInTheDocument();
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+		});
+
+		it("the picker stays open when only a destination is known", async () => {
+			setUrl("/");
+			localStorageMock.setItem("selectedDestination", "TPE");
+
+			render(<StationManager stations={mockStations} />);
+
+			await waitFor(() =>
+				expect(listInput("Mihin")).toHaveValue("Tampere (TPE)"),
+			);
+			expect(screen.getByText("emptyStateTitle")).toBeInTheDocument();
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+		});
+
+		it("the picker closes when a departure station completes the route", async () => {
+			setUrl("/");
+			localStorageMock.setItem("selectedDestination", "TPE");
+			render(<StationManager stations={mockStations} />);
+			await waitFor(() =>
+				expect(listInput("Mihin")).toHaveValue("Tampere (TPE)"),
+			);
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+
+			fireEvent.click(listInput("Mistä"));
+			fireEvent.click(await screen.findByText("Helsinki (HKI)"));
+
+			await waitFor(() => expect(window.location.pathname).toBe("/hki/tpe/"));
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+		});
+
+		it.each(["emptyStateLocate", "Paikanna"])(
+			"locating the nearest station shows its board (%s)",
+			async (button) => {
+				setUrl("/");
+				// The station that is found can't be the destination too
+				localStorageMock.setItem("selectedDestination", "HKI");
+				Object.defineProperty(navigator, "geolocation", {
+					configurable: true,
+					writable: true,
+					value: {
+						getCurrentPosition: (success: PositionCallback) =>
+							success({
+								coords: { latitude: 60.1699, longitude: 24.9384 },
+							} as GeolocationPosition),
+					},
+				});
+				vi.spyOn(console, "log").mockImplementation(() => {});
+				render(<StationManager stations={mockStations} />);
+
+				fireEvent.click(screen.getByRole("button", { name: button }));
+
+				expect(await departure()).toHaveAttribute("href", "/hki/tpe/");
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+				expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+			},
+		);
+
+		it("choosing a train opens its route from the top, and Back returns to the board", async () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+			const scrolledAt: string[] = [];
+			vi.mocked(window.scrollTo).mockImplementation(() => {
+				scrolledAt.push(window.location.pathname);
+			});
+			const pages = window.history.length;
+
+			fireEvent.click(await departure());
+
+			await waitFor(() => expect(window.location.pathname).toBe("/hki/tpe/"));
+			expect(window.history.length).toBe(pages + 1);
+			expect(localStorageMock.getItem("selectedDestination")).toBe("TPE");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(fetchTrains).toHaveBeenCalled();
+			// Before the address changes, or Back would return far down the page
+			expect(scrolledAt).toEqual(["/hki/"]);
+
+			// Back closes what was opened on the route page
+			fireEvent.click(pickerButton());
+			fireEvent.click(listInput("Mihin"));
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+			expect(await screen.findByTestId("station-listbox")).toBeInTheDocument();
+			window.history.back();
+
+			expect(await departure()).toBeInTheDocument();
+			expect(window.location.pathname).toBe("/hki/");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		describe.each(["pwa", "shortcut"])("a launch with source=%s", (source) => {
+			const launch = (destination?: string) => {
+				setUrl(`/?source=${source}`);
+				localStorageMock.setItem("selectedOrigin", "HKI");
+				if (destination) {
+					localStorageMock.setItem("selectedDestination", destination);
+				}
+				const pushState = vi.spyOn(window.history, "pushState");
+				render(<StationManager stations={mockStations} />);
+				/** The addresses that Back can return from. */
+				return () => pushState.mock.calls.map(([, , url]) => url);
+			};
+
+			it("adds no history entry for a saved station, and Back from a train returns to it", async () => {
+				const addedPages = launch();
+				const link = await departure();
+				expect(window.location.pathname).toBe("/hki/");
+				expect(addedPages()).toEqual([]);
+
+				fireEvent.click(link);
+				await waitFor(() => expect(window.location.pathname).toBe("/hki/tpe/"));
+				expect(addedPages()).toEqual(["/hki/tpe/"]);
+
+				window.history.back();
+				expect(await departure()).toBeInTheDocument();
+				expect(window.location.pathname).toBe("/hki/");
+				expect(localStorageMock.getItem("selectedOrigin")).toBe("HKI");
+			});
+
+			it("adds no history entry for a saved route, and Back from a new destination returns to it", async () => {
+				vi.mocked(fetchTrainsLeavingFromStation).mockResolvedValue(
+					mockStations.slice(1),
+				);
+				const addedPages = launch("TPE");
+				await screen.findByText("noTrainsInWindow");
+				expect(window.location.pathname).toBe("/hki/tpe/");
+				expect(addedPages()).toEqual([]);
+
+				fireEvent.click(listInput("Mihin"));
+				fireEvent.click(await screen.findByText("Turku (TKU)"));
+				await waitFor(() => expect(window.location.pathname).toBe("/hki/tku/"));
+				expect(addedPages()).toEqual(["/hki/tku/"]);
+
+				window.history.back();
+				await waitFor(() =>
+					expect(listInput("Mihin")).toHaveValue("Tampere (TPE)"),
+				);
+				expect(window.location.pathname).toBe("/hki/tpe/");
+			});
 		});
 	});
 

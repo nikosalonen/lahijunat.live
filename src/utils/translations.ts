@@ -124,6 +124,8 @@ export const translations = {
 		notFoundMessage: "Hakuehdoillasi ei löytynyt junia.",
 		noTrainsInWindow:
 			"Tällä välillä ei kulje junia seuraavan 24 tunnin aikana.",
+		noDeparturesInWindow:
+			"Asemalta ei lähde lähijunia seuraavan 24 tunnin aikana.",
 		rateLimitTitle: "Liikaa pyyntöjä",
 		rateLimitMessage: "Odota hetki ennen seuraavaa hakua.",
 		serviceDownTitle: "Häiriö junien tiedoissa",
@@ -148,9 +150,9 @@ export const translations = {
 		skipToContent: "Siirry sisältöön",
 		// Empty state
 		emptyStateTitle: "Valitse lähtöasema",
-		emptyStateDescription: "Valitse lähtö- ja määräasema, niin näet junavuorot",
+		emptyStateDescription:
+			"Näet aseman lähtevät lähijunat. Voit valita myös määräaseman.",
 		emptyStateLocate: "Käytä sijaintiani",
-		emptyStateSelectDestination: "Valitse määräasema",
 		// Station search results
 		stationsFound: "asemaa löytyi",
 		noStationsFound: "Asemia ei löytynyt",
@@ -311,6 +313,8 @@ export const translations = {
 		notFoundTitle: "No results",
 		notFoundMessage: "No trains match your search.",
 		noTrainsInWindow: "No trains on this route in the next 24 hours.",
+		noDeparturesInWindow:
+			"No commuter trains leave this station in the next 24 hours.",
 		rateLimitTitle: "Too many requests",
 		rateLimitMessage: "Please wait a moment before searching again.",
 		serviceDownTitle: "Train data disruption",
@@ -338,9 +342,8 @@ export const translations = {
 		// Empty state
 		emptyStateTitle: "Select a departure station",
 		emptyStateDescription:
-			"Choose departure and destination stations to see train departures",
+			"See the commuter trains leaving from it. You can also choose a destination.",
 		emptyStateLocate: "Use my location",
-		emptyStateSelectDestination: "Select a destination",
 		// Station search results
 		stationsFound: "stations found",
 		noStationsFound: "No stations found",
@@ -504,6 +507,8 @@ export const translations = {
 		notFoundTitle: "Inga resultat",
 		notFoundMessage: "Inga tåg matchar din sökning.",
 		noTrainsInWindow: "Inga tåg på den här sträckan under det närmaste dygnet.",
+		noDeparturesInWindow:
+			"Inga lokaltåg avgår från stationen under det närmaste dygnet.",
 		rateLimitTitle: "För många förfrågningar",
 		rateLimitMessage: "Vänta en stund innan du söker igen.",
 		serviceDownTitle: "Störning i tåginformationen",
@@ -528,9 +533,8 @@ export const translations = {
 		// Empty state
 		emptyStateTitle: "Välj avgångsstation",
 		emptyStateDescription:
-			"Välj avgångs- och destinationsstation för att se tågavgångar",
+			"Du ser stationens avgående lokaltåg. Du kan också välja en destination.",
 		emptyStateLocate: "Använd min plats",
-		emptyStateSelectDestination: "Välj destination",
 		// Station search results
 		stationsFound: "stationer hittades",
 		noStationsFound: "Inga stationer hittades",

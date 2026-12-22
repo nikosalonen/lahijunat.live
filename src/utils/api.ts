@@ -2,7 +2,11 @@
 import type { Station, Train } from "../types";
 import { parseLiveTrainsResponse } from "./liveTrainsResponse";
 import type { PassengerInformationMessage } from "./passengerInfo";
-import { expandDepartures, STATION_BATCH } from "./stationDepartures";
+import {
+	expandDepartures,
+	isFullAnswer,
+	STATION_BATCH,
+} from "./stationDepartures";
 import { DEPARTED_HYSTERESIS_MS, getDepartureDate } from "./trainUtils";
 
 /**
@@ -355,7 +359,7 @@ const trainCache = new Map<string, TrainCacheEntry>();
 // The last good departures of each station, only for when a request fails
 const stationDepartureCache = new Map<
 	string,
-	CacheEntry<Train[]> & { requestNumber: number }
+	CacheEntry<Train[]> & { isFull: boolean; requestNumber: number }
 >();
 let departureRequestCount = 0;
 
@@ -832,6 +836,8 @@ export interface TrainsResult {
 	fetchedAt: number;
 	/** The saved copy, returned because the request failed */
 	isFallback: boolean;
+	/** Station departures only: the answer was cut off, so there are more */
+	isFull?: boolean;
 }
 
 /** The error to throw while Digitraffic says it is down, otherwise null. */
@@ -989,6 +995,7 @@ export async function fetchStationDepartures(
 			const data = parseLiveTrainsResponse<Train>(await response.json());
 			const fetchedAt = Date.now();
 			const trains = expandDepartures(data, stationCode, fetchedAt, limit);
+			const isFull = isFullAnswer(data, stationCode, limit);
 
 			// Requests with different limits run side by side, and an older one
 			// can answer last
@@ -997,12 +1004,13 @@ export async function fetchStationDepartures(
 				stationDepartureCache.set(stationCode, {
 					data: trains,
 					timestamp: fetchedAt,
+					isFull,
 					requestNumber,
 				});
 				cleanupCache(stationDepartureCache);
 			}
 
-			return { trains, fetchedAt, isFallback: false };
+			return { trains, fetchedAt, isFallback: false, isFull };
 		},
 	).catch(async (error) => {
 		console.error("Error fetching departures:", error);
@@ -1013,6 +1021,7 @@ export async function fetchStationDepartures(
 				trains: saved.data,
 				fetchedAt: saved.timestamp,
 				isFallback: true,
+				isFull: saved.isFull,
 			};
 		}
 		throw (await getServiceDownError()) ?? error;

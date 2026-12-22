@@ -62,8 +62,9 @@ export default function StationList({
 	const handleStationSelect = useCallback(
 		(station: Station) => {
 			hapticSelection();
-			onStationSelect(station);
+			// Closed first, so that the parent can open the next list
 			onOpenChange(false);
+			onStationSelect(station);
 			setSearchTerm("");
 			setHighlightedIndex(-1);
 			finalInputRef.current?.blur();

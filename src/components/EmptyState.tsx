@@ -1,12 +1,12 @@
 import { t } from "@/utils/translations";
 
 interface Props {
-	hasOrigin: boolean;
 	onLocate: () => void;
 	isLocating: boolean;
 }
 
-export default function EmptyState({ hasOrigin, onLocate, isLocating }: Props) {
+/** Shown until a departure station is chosen. */
+export default function EmptyState({ onLocate, isLocating }: Props) {
 	return (
 		<div class="flex flex-col items-center justify-center py-12 px-4 text-center">
 			<svg
@@ -28,30 +28,28 @@ export default function EmptyState({ hasOrigin, onLocate, isLocating }: Props) {
 			</svg>
 
 			<h3 class="text-lg font-semibold text-base-content/70 mb-2">
-				{hasOrigin ? t("emptyStateSelectDestination") : t("emptyStateTitle")}
+				{t("emptyStateTitle")}
 			</h3>
 			<p class="text-sm text-base-content/50 mb-6 max-w-xs">
 				{t("emptyStateDescription")}
 			</p>
 
-			{!hasOrigin && (
-				<button
-					type="button"
-					onClick={onLocate}
-					disabled={isLocating}
-					class={`btn bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86] shadow-brand-medium hover:shadow-brand-strong transition-all duration-200 gap-2 ${isLocating ? "animate-pulse" : ""}`}
+			<button
+				type="button"
+				onClick={onLocate}
+				disabled={isLocating}
+				class={`btn bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86] shadow-brand-medium hover:shadow-brand-strong transition-all duration-200 gap-2 ${isLocating ? "animate-pulse" : ""}`}
+			>
+				<svg
+					class="w-5 h-5"
+					fill="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
 				>
-					<svg
-						class="w-5 h-5"
-						fill="currentColor"
-						viewBox="0 0 24 24"
-						aria-hidden="true"
-					>
-						<path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" />
-					</svg>
-					{t("emptyStateLocate")}
-				</button>
-			)}
+					<path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" />
+				</svg>
+				{t("emptyStateLocate")}
+			</button>
 		</div>
 	);
 }

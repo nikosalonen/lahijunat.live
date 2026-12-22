@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TimeTableRow, Train } from "../../types";
 import { getFinalStop } from "../boardRow";
-import { expandDepartures } from "../stationDepartures";
+import { expandDepartures, isFullAnswer } from "../stationDepartures";
 
 const NOW = Date.parse("2026-12-22T09:05:00Z");
 
@@ -157,8 +157,9 @@ describe("expandDepartures", () => {
 	});
 
 	it("keeps them when the feed is not full", () => {
-		expect(expand([kTrain("09:10"), p8656], 3)).toHaveLength(3);
+		expect(expand([kTrain("09:10"), p8656], 4)).toHaveLength(3);
 	});
+
 	it("does not move the end of a full feed for a late train", () => {
 		const late = kTrain("09:10", { liveEstimateTime: at("09:40") });
 		// The second call, 09:30, is before the late train leaves
@@ -198,5 +199,34 @@ describe("expandDepartures", () => {
 
 	it("names the last running stop of a shortened train", () => {
 		expect(finalStops(expand([shortened("KE")]))).toEqual(["KHK"]);
+	});
+});
+
+describe("isFullAnswer", () => {
+	const isFull = (trains: Train[], limit: number) =>
+		isFullAnswer(trains, "PSL", limit);
+
+	// On 2026-12-22 Pasila answered a request for 60 with 59 trains, and one for
+	// 300 with 255
+	it("counts both calls of a ring train", () => {
+		expect(isFull([kTrain("09:10"), p8656], 3)).toBe(true);
+		expect(isFull([kTrain("09:10"), p8656], 4)).toBe(false);
+	});
+
+	it("does not count a call the ring train has already made", () => {
+		const [first, second, ...rest] = p8648.timeTableRows;
+		const onItsWayBack = {
+			...p8648,
+			timeTableRows: [first, { ...second, actualTime: at("08:12") }, ...rest],
+		};
+
+		expect(isFull([onItsWayBack], 1)).toBe(true);
+		expect(isFull([onItsWayBack], 2)).toBe(false);
+	});
+
+	it("counts every train at least once", () => {
+		const leftEarly = kTrain("09:10", { actualTime: at("09:04") });
+
+		expect(isFull([leftEarly], 1)).toBe(true);
 	});
 });

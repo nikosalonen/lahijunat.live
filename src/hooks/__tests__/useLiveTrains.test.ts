@@ -256,6 +256,28 @@ describe("useLiveTrains", () => {
 		expect(result.current.error).toBeNull();
 	});
 
+	it("keeps knowing that there are more trains when a refresh fails", async () => {
+		const load = vi
+			.fn<Load>()
+			.mockResolvedValueOnce({ ...answer("1"), isFull: true })
+			.mockResolvedValueOnce({
+				...answer("1", { isFallback: true }),
+				isFull: true,
+			})
+			.mockRejectedValue(new Error("Failed to fetch"));
+		const { result, refresh } = await setup(load);
+		expect(result.current.isFull).toBe(true);
+
+		// A saved copy
+		await refresh();
+		expect(result.current.isFull).toBe(true);
+
+		// No answer at all
+		await refresh();
+		expect(load).toHaveBeenCalledTimes(3);
+		expect(result.current.isFull).toBe(true);
+	});
+
 	it("skips a refresh while the same load is running", async () => {
 		const request = openRequest();
 		const { refresh } = await setup(request.load);

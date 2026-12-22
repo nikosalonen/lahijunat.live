@@ -413,6 +413,22 @@ describe("fetchStationDepartures", () => {
 		expect(liveTrainCalls()).toHaveLength(2);
 	});
 
+	it("says that the answer is full when it holds as many trains as asked for", async () => {
+		await expect(load("HKI", 1)).resolves.toMatchObject({ isFull: true });
+		await expect(load("HKI", 2)).resolves.toMatchObject({ isFull: false });
+	});
+
+	it("remembers whether the last good answer was full", async () => {
+		await load("HKI", 1);
+		serve(fail);
+
+		// One train is not a full answer to a request for 60
+		await expect(load("HKI", 60)).resolves.toMatchObject({
+			isFallback: true,
+			isFull: true,
+		});
+	});
+
 	it("returns an empty list for a station with no trains", async () => {
 		serve(async () => Response.json({ code: "TRAIN_NOT_FOUND" }));
 

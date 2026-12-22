@@ -15,10 +15,16 @@ interface Props {
 	notices: ActiveMessage[];
 	hasMore: boolean;
 	onShowMore: () => void;
+	/** True while the rows asked for with "show more" are on their way. */
+	isLoadingMore?: boolean;
 	/** How many slow trains the reader has chosen not to see. */
 	hiddenSlowCount?: number;
 	/** Not the same as having trains: they include ones that have left. */
 	hasRows: boolean;
+	/** Shown when no train runs. */
+	emptyText: string;
+	/** Whether the placeholder rows have a line under the destination. */
+	hasSecondLine?: boolean;
 	/** The rows, each an `<li>`. */
 	children: ComponentChildren;
 }
@@ -29,32 +35,24 @@ export default function BoardFrame({
 	notices,
 	hasMore,
 	onShowMore,
+	isLoadingMore,
 	hiddenSlowCount = 0,
 	hasRows,
+	emptyText,
+	hasSecondLine,
 	children,
 }: Props) {
-	if (live.error) {
-		return (
-			<ErrorState
-				type={live.error.type}
-				message={live.error.message}
-				serviceStatus={live.error.serviceStatus}
-				onRetry={live.refresh}
-				className="flex min-h-[300px] items-center justify-center"
-			/>
-		);
-	}
-
 	const oldDataTime =
 		live.isOld && live.fetchedAt !== null
 			? formatTime(new Date(live.fetchedAt).toISOString())
 			: null;
 	const lacksRows = live.status === "ready" && !live.isOld && !hasRows;
+	const isEmpty = lacksRows && live.isRecent && hiddenSlowCount === 0;
 	// Once the trains of an older answer have left, only a new one can tell
 	// whether more are coming
 	const isLoading = live.status === "loading" || (lacksRows && !live.isRecent);
 
-	return (
+	const board = (
 		<section class="bg-board text-board-ink">
 			{/* Hidden, but it lets screen reader users jump past the station picker
 			    straight to the departures */}
@@ -96,7 +94,11 @@ export default function BoardFrame({
 				<span class="text-right">{t("boardLeavesIn")}</span>
 			</div>
 
-			{isLoading ? <BoardSkeleton /> : <ol>{children}</ol>}
+			{isLoading ? (
+				<BoardSkeleton hasSecondLine={hasSecondLine} />
+			) : (
+				<ol>{children}</ol>
+			)}
 
 			{hiddenSlowCount > 0 && (
 				<p class="border-t border-board-line px-2.5 py-3 text-sm text-board-dim min-[360px]:px-3.5">
@@ -107,16 +109,53 @@ export default function BoardFrame({
 				<div class="border-t border-board-line p-3 text-center">
 					<button
 						type="button"
-						class="min-h-11 cursor-pointer rounded-lg bg-primary px-6 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-board-ink"
+						class="relative min-h-11 cursor-pointer rounded-lg bg-primary px-6 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-board-ink aria-disabled:cursor-default"
+						// Not `disabled`, which would take the focus away
+						aria-disabled={isLoadingMore}
 						onClick={() => {
+							if (isLoadingMore) return;
 							hapticLight();
 							onShowMore();
 						}}
 					>
-						{t("showMore")}
+						{/* Still there while loading, for the size and the name */}
+						<span class={isLoadingMore ? "opacity-0" : undefined}>
+							{t("showMore")}
+						</span>
+						{isLoadingMore && (
+							<span class="absolute inset-0 grid place-items-center">
+								<span class="loading loading-spinner" aria-hidden="true" />
+							</span>
+						)}
 					</button>
 				</div>
 			)}
 		</section>
+	);
+
+	return (
+		<>
+			{live.error ? (
+				<ErrorState
+					type={live.error.type}
+					message={live.error.message}
+					serviceStatus={live.error.serviceStatus}
+					onRetry={live.refresh}
+					className="flex min-h-[300px] items-center justify-center"
+				/>
+			) : (
+				board
+			)}
+			{/* Always rendered, so a screen reader notices when the text is added */}
+			<p
+				role="status"
+				data-testid="no-trains"
+				class={
+					isEmpty ? "bg-board px-4 py-10 text-center text-board-dim" : undefined
+				}
+			>
+				{isEmpty && emptyText}
+			</p>
+		</>
 	);
 }
