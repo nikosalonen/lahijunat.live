@@ -553,18 +553,43 @@ describe("BoardRow", () => {
 		expect(region).toHaveClass("sr-only");
 		expect(region).toHaveTextContent(/^$/);
 
-		update({ row: { ...row, ...late } });
-		expect(getByRole("status")).toBe(region);
-		expect(region).toHaveTextContent(/^Myöhässä, 11\.16$/);
+		update({ messages: [announcement] });
 
-		update({ row: { ...row, unknownDelay: true } });
-		expect(region).toHaveTextContent(/^Myöhässä$/);
-
-		update({ row, messages: [announcement] });
 		expect(getByRole("status")).toBe(region);
 		expect(region).toHaveTextContent(
 			`Junan tiedotteet, K 11.10: ${announcement.text}`,
 		);
+	});
+
+	it.each<[string, Partial<BoardRowModel>, string]>([
+		["late with a known time", late, "K 11.10: Myöhässä, 11.16"],
+		["late by an unknown time", { unknownDelay: true }, "K 11.10: Myöhässä"],
+		["cancelled", cancelled, "K 11.10: Peruttu"],
+		[
+			"cancelled after being late",
+			{ ...late, unknownDelay: true, ...cancelled },
+			"K 11.10: Peruttu",
+		],
+	])(
+		"the status region names a train that turns %s",
+		(_name, changes, expected) => {
+			const { getByRole, update } = renderRow();
+			const region = getByRole("status");
+			expect(region.textContent).toBe("");
+
+			update({ row: { ...row, ...changes } });
+
+			expect(getByRole("status")).toBe(region);
+			expect(region.textContent).toBe(expected);
+		},
+	);
+
+	it("the status region stays silent for a train on time, also when it leaves soon", () => {
+		const { getByRole, update } = renderRow();
+
+		update({ row: { ...row, minutesLeft: 5, leavingSoon: true } });
+
+		expect(getByRole("status").textContent).toBe("");
 	});
 
 	it("renders once when only now changed", () => {

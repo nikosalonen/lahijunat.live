@@ -63,10 +63,11 @@ export function areRowPropsEqual(a: RouteRowProps, b: RouteRowProps): boolean {
 	});
 }
 
-/** "Myöhässä, 11.16", or "Myöhässä" when nobody knows how late the train is. */
-const lateText = ({ newTime, unknownDelay }: BoardRowModel): string | null => {
-	if (newTime) return `${t("unknownDelay")}, ${formatTime(newTime)}`;
-	return unknownDelay ? t("unknownDelay") : null;
+/** "Peruttu", "Myöhässä, 11.16", or "Myöhässä" when the delay is unknown. */
+const disruptionText = (row: BoardRowModel): string | null => {
+	if (row.cancelled) return t("cancelled");
+	if (row.newTime) return `${t("unknownDelay")}, ${formatTime(row.newTime)}`;
+	return row.unknownDelay ? t("unknownDelay") : null;
 };
 
 const lowerFirst = (text: string) =>
@@ -76,7 +77,7 @@ const lowerFirst = (text: string) =>
 export function boardRowLabel(row: BoardRowModel, stationName: string): string {
 	const details = [
 		`${t("departure")} ${formatTime(row.scheduledTime)}`,
-		row.cancelled ? t("cancelled") : lateText(row),
+		disruptionText(row),
 		!row.cancelled && row.track && `${t("track")} ${row.track}`,
 		row.minutesLeft !== null &&
 			`${t("boardLeavesIn")} ${row.minutesLeft} ${t("minutesShort")}`,
@@ -415,6 +416,8 @@ export const BoardRow = memo(function BoardRow({
 	const swipe = useSwipeAction(toggleFavorite);
 
 	const detailsId = `board-row-${row.key}`;
+	const trainName = `${row.line} ${formatTime(row.scheduledTime)}`;
+	const disruption = disruptionText(row);
 	const stationName = getLocalizedStationName(finalStopName, row.finalStop);
 	const background = isFavorite
 		? "bg-board-fav shadow-[inset_4px_0_0_var(--color-board-fav-bar)]"
@@ -504,12 +507,13 @@ export const BoardRow = memo(function BoardRow({
 				</div>
 			</div>
 			{/* Always rendered, so a screen reader notices when a text is added. Not
-			    atomic, so that a new time does not repeat the announcement. */}
+			    atomic, so that a new time does not repeat the announcement. Says
+			    nothing about leaving soon, or every train would speak up in turn. */}
 			<div role="status" aria-live="polite" aria-atomic="false" class="sr-only">
-				<p>{lateText(row)}</p>
+				<p>{disruption && `${trainName}: ${disruption}`}</p>
 				<p>
 					{messages.length > 0 &&
-						`${t("passengerInfoTrainAnnouncements")}, ${row.line} ${formatTime(row.scheduledTime)}: ${messages[0].text}`}
+						`${t("passengerInfoTrainAnnouncements")}, ${trainName}: ${messages[0].text}`}
 				</p>
 			</div>
 		</li>
