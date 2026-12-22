@@ -61,6 +61,7 @@ const statusCalls = () => callsTo("status.digitraffic.fi");
 
 describe("fetchTrains", () => {
 	let fetchTrains: typeof import("./api").fetchTrains;
+	let getSaved: typeof import("./api").getSavedTrains;
 	let fetchDestinations: typeof import("./api").fetchTrainsLeavingFromStation;
 	let fetchStations: typeof import("./api").fetchStations;
 	let fetchNotices: typeof import("./api").fetchActivePassengerMessages;
@@ -97,6 +98,7 @@ describe("fetchTrains", () => {
 		vi.resetModules();
 		const api = await import("./api");
 		fetchTrains = api.fetchTrains;
+		getSaved = api.getSavedTrains;
 		fetchDestinations = api.fetchTrainsLeavingFromStation;
 		fetchStations = api.fetchStations;
 		fetchNotices = api.fetchActivePassengerMessages;
@@ -138,6 +140,18 @@ describe("fetchTrains", () => {
 		await fetchTrains("HKI", "KE");
 
 		expect(liveTrainCalls()).toHaveLength(calls + 1);
+	});
+
+	it("gives the saved copy of a route, however old", async () => {
+		expect(getSaved("HKI", "KE")).toBeNull();
+		const { fetchedAt } = await load();
+		await vi.advanceTimersByTimeAsync(60 * 60_000);
+
+		const saved = getSaved("HKI", "KE");
+
+		expect(saved?.trains.map((train) => train.trainNumber)).toEqual([1]);
+		expect(saved?.fetchedAt).toBe(fetchedAt);
+		expect(getSaved("KE", "HKI")).toBeNull();
 	});
 
 	it("asks the server when told to skip a fresh copy", async () => {

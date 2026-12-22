@@ -10,6 +10,7 @@ import {
 	fetchActivePassengerMessages,
 	fetchAllStationNames,
 	fetchTrains,
+	getSavedTrains,
 } from "@/utils/api";
 import type { PassengerInformationMessage } from "@/utils/passengerInfo";
 import { buildAlertTarget } from "@/utils/pushAlerts";
@@ -22,6 +23,7 @@ vi.mock("@/utils/api", () => ({
 	fetchTrains: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(),
 	fetchAllStationNames: vi.fn(),
+	getSavedTrains: vi.fn(() => null),
 }));
 
 vi.mock("@/utils/pushAlerts", () => ({
@@ -499,6 +501,21 @@ describe("departed trains", () => {
 		await advance(4 * MINUTE - 7000);
 		expect(row("1")).toHaveClass("grayscale");
 	});
+});
+
+it("shows the saved trains at once when the route opens again", async () => {
+	vi.mocked(getSavedTrains).mockReturnValueOnce({
+		trains: [train("1", 10)],
+		fetchedAt: Date.now() - 5 * MINUTE,
+		isFallback: true,
+	});
+	vi.mocked(fetchTrains).mockReturnValue(new Promise(() => {}));
+
+	const { trainNumbers, container } = await renderBoard();
+
+	expect(getSavedTrains).toHaveBeenCalledWith("HKI", "KE");
+	expect(trainNumbers()).toEqual(["1"]);
+	expect(container.querySelector('[aria-busy="true"]')).toBeNull();
 });
 
 describe("old data", () => {

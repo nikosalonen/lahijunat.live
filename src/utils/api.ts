@@ -431,11 +431,11 @@ function getCachedTrains(
 	};
 }
 
-// Get cached trains even if expired (for fallback when API fails)
 /**
- * Provide cached train data even if it has expired, used as a resilience fallback.
+ * The last trains this route had, however old: something to show while a request
+ * runs or when it fails.
  */
-function getCachedTrainsEvenIfExpired(
+export function getSavedTrains(
 	stationCode: string,
 	destinationCode: string,
 ): TrainsResult | null {
@@ -906,10 +906,7 @@ export async function fetchTrains(
 		}
 
 		// If we have cached data, return it even if it's expired
-		const cachedFallback = getCachedTrainsEvenIfExpired(
-			stationCode,
-			destinationCode,
-		);
+		const cachedFallback = getSavedTrains(stationCode, destinationCode);
 		if (cachedFallback) {
 			console.log("Using cached data due to error");
 			return cachedFallback;
@@ -1180,9 +1177,8 @@ export async function fetchActivePassengerMessages(opts: {
 		: Array.from(new Set((opts.departureDates ?? []).filter(Boolean)));
 	if (uniqueDates.length === 0) return [];
 
-	// Each station×date request resolves independently: a failed one gives its
-	// last answer, or an empty list, rather than failing the whole batch. The
-	// notices carry their own end times, so an old answer shows nothing outdated.
+	// Each station×date request resolves independently: a failed one gives what is
+	// still valid of its last answer, rather than failing the whole batch
 	const tasks: Promise<PassengerInformationMessage[]>[] = [];
 	for (const station of stationCodes) {
 		for (const date of uniqueDates) {

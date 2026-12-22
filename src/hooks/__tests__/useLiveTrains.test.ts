@@ -95,6 +95,55 @@ describe("useLiveTrains", () => {
 		expect(result.current.fetchedAt).toBe(Date.now());
 	});
 
+	describe("with a saved copy", () => {
+		const setupSaved = async (load: Load, age: number) => {
+			const saved = answer("saved", { age });
+			const hook = renderHook(() =>
+				useLiveTrains({
+					load,
+					getInterval,
+					refreshSignal: 0,
+					getSaved: () => saved,
+				}),
+			);
+			await advance(0);
+			return { result: hook.result, saved };
+		};
+
+		it("shows it while the first load runs", async () => {
+			const request = openRequest();
+			const { result, saved } = await setupSaved(request.load, 60_000);
+
+			expect(result.current.status).toBe("ready");
+			expect(numbers(result.current.trains)).toEqual(["saved"]);
+			expect(result.current.fetchedAt).toBe(saved.fetchedAt);
+			expect(result.current.isOld).toBe(false);
+			expect(result.current.isRecent).toBe(true);
+
+			request.resolve(answer("new"));
+			await advance(0);
+			expect(numbers(result.current.trains)).toEqual(["new"]);
+		});
+
+		it("an old one is not recent, and says so when the load is slow", async () => {
+			const { result } = await setupSaved(openRequest().load, 10 * 60_000);
+			expect(result.current.isRecent).toBe(false);
+			expect(result.current.isOld).toBe(false);
+
+			await advance(7000);
+			expect(result.current.isOld).toBe(true);
+		});
+
+		it("stays on screen when the load fails", async () => {
+			const load = vi.fn<Load>().mockRejectedValue(new Error("offline"));
+			const { result } = await setupSaved(load, 10 * 60_000);
+
+			expect(result.current.status).toBe("ready");
+			expect(numbers(result.current.trains)).toEqual(["saved"]);
+			expect(result.current.isOld).toBe(true);
+		});
+	});
+
 	it("shows an error until a good answer comes", async () => {
 		const load = vi
 			.fn<Load>()

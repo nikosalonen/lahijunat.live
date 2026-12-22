@@ -8,7 +8,7 @@ import {
 import { usePinnedFavorites } from "../hooks/usePinnedFavorites";
 import { useStationNames } from "../hooks/useStationNames";
 import type { Station, TimeTableRow, Train } from "../types";
-import { fetchTrains } from "../utils/api";
+import { fetchTrains, getSavedTrains } from "../utils/api";
 import {
 	type BoardRowModel,
 	buildBoardRow,
@@ -67,6 +67,7 @@ export default function RouteBoard({
 		load,
 		getInterval: getAdaptiveRefreshInterval,
 		refreshSignal,
+		getSaved: () => getSavedTrains(stationCode, destinationCode),
 	});
 	const { trains, now } = live;
 	const { favorites, listRef } = usePinnedFavorites();
