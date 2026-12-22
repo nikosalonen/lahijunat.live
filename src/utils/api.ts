@@ -1180,10 +1180,9 @@ export async function fetchActivePassengerMessages(opts: {
 		: Array.from(new Set((opts.departureDates ?? []).filter(Boolean)));
 	if (uniqueDates.length === 0) return [];
 
-	// Each station×date request resolves independently: a single failed leg
-	// degrades to an empty list (logged below) and merges into a partial result
-	// rather than failing the whole batch. Announcements are non-critical, so we
-	// prefer showing what we could fetch over showing nothing.
+	// Each station×date request resolves independently: a failed one gives its
+	// last answer, or an empty list, rather than failing the whole batch. The
+	// notices carry their own end times, so an old answer shows nothing outdated.
 	const tasks: Promise<PassengerInformationMessage[]>[] = [];
 	for (const station of stationCodes) {
 		for (const date of uniqueDates) {
@@ -1198,7 +1197,10 @@ export async function fetchActivePassengerMessages(opts: {
 						`Failed to fetch passenger info for station=${station} date=${date ?? "-"}:`,
 						error,
 					);
-					return [] as PassengerInformationMessage[];
+					const saved = passengerInfoCache.get(url)?.data ?? [];
+					return saved.filter(
+						({ endValidity }) => !(Date.parse(endValidity) <= Date.now()),
+					);
 				}),
 			);
 		}

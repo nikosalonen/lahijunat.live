@@ -296,6 +296,29 @@ describe("fetchTrains", () => {
 		expect(params.get("limit")).toBe("125");
 	});
 
+	it("keeps a notice until it ends when asking again fails", async () => {
+		const works = { id: "works", endValidity: "2026-12-31T00:00:00Z" };
+		const over = { id: "over", endValidity: "2026-12-22T10:20:00Z" };
+		serve(async () => Response.json([works, over]));
+		const ask = async () => {
+			const request = fetchNotices({
+				stationCodes: ["HKI"],
+				generalOnly: true,
+			});
+			await vi.advanceTimersByTimeAsync(60_000);
+			return request;
+		};
+		expect(await ask()).toEqual([works, over]);
+
+		// Long after the saved copy counts as fresh
+		vi.setSystemTime(new Date("2026-12-22T10:30:00Z"));
+		serve(() => Promise.reject(new TypeError("Failed to fetch")));
+		const callsBefore = fetchMock.mock.calls.length;
+
+		expect(await ask()).toEqual([works]);
+		expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore);
+	});
+
 	it("still loads trains when passenger notices hang", async () => {
 		serveByUrl({ "passenger-information": hang }, async () =>
 			Response.json(trains),
