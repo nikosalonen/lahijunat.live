@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/preact";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/preact";
+import { hydrate, render as renderWithoutEffects } from "preact";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import BoardHeader from "../BoardHeader";
 
 const renderHeader = (
@@ -88,5 +89,53 @@ describe("BoardHeader", () => {
 
 		expect(clock()).not.toBeInTheDocument();
 		expect(swapButton()).toBeInTheDocument();
+	});
+
+	describe("on a page built in Finnish", () => {
+		const container = document.createElement("div");
+
+		afterEach(() => {
+			renderWithoutEffects(null, container);
+			container.remove();
+			localStorage.removeItem("lang");
+		});
+
+		it("names the buttons in the reader's language", () => {
+			const header = (prefix: string, title: string) => (
+				<BoardHeader
+					prefix={prefix}
+					title={title}
+					isPickerOpen={false}
+					onTogglePicker={() => {}}
+					onRefresh={() => {}}
+					onSwap={() => {}}
+					isSwapping={false}
+					swapRotation={0}
+				/>
+			);
+			// The server never runs effects, and neither does this draw
+			const server = document.createElement("div");
+			renderWithoutEffects(header("Lähijunat", "Helsinki → Kerava"), server);
+			container.innerHTML = server.innerHTML;
+			renderWithoutEffects(null, server);
+			document.body.append(container);
+
+			localStorage.setItem("lang", "sv");
+			act(() => hydrate(header("Lokaltåg", "Helsingfors → Kervo"), container));
+
+			expect(heading().textContent).toBe("Lokaltåg Helsingfors → Kervo");
+			const [picker, time, swap] = screen.getAllByRole("button");
+			expect(picker).toHaveAccessibleName(
+				"Välj stationer: Helsingfors → Kervo",
+			);
+			expect(time).toHaveAccessibleName(
+				/^\d{1,2}\.\d{2}, Tryck för att uppdatera$/,
+			);
+			expect(swap).toHaveAccessibleName("Byt riktning");
+			// No Finnish is left in a tooltip or another attribute either
+			expect(container.innerHTML).not.toMatch(
+				/Valitse asemat|Päivitä|Vaihda suunta/,
+			);
+		});
 	});
 });

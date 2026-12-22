@@ -53,9 +53,14 @@ function toLoadError(err: unknown): LoadError {
 	return type === "network" ? { type } : { type, message: err.message };
 }
 
+export interface LoadOptions {
+	/** The reader asked for this load, so a saved copy is not enough. */
+	isManual: boolean;
+}
+
 interface Args {
 	/** A new function loads at once, so keep its identity stable. */
-	load: () => Promise<TrainsResult>;
+	load: (options: LoadOptions) => Promise<TrainsResult>;
 	getInterval: (trains: Train[], now: Date) => number;
 	/** A new value refreshes now. */
 	refreshSignal: number;
@@ -99,58 +104,62 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 		};
 	}, [load]);
 
-	const refresh = useCallback(async () => {
-		if (runningRef.current) {
-			console.debug("[useLiveTrains] Skipping overlapping refresh");
-			return;
-		}
-		const request = Symbol();
-		runningRef.current = request;
-		setRefreshStartedAt(Date.now());
-		setIsRefreshing(true);
+	const runLoad = useCallback(
+		async (options: LoadOptions) => {
+			if (runningRef.current) {
+				console.debug("[useLiveTrains] Skipping overlapping refresh");
+				return;
+			}
+			const request = Symbol();
+			runningRef.current = request;
+			setRefreshStartedAt(Date.now());
+			setIsRefreshing(true);
 
-		try {
-			const { trains, fetchedAt, isFallback } = await load();
-			if (runningRef.current !== request) return;
+			try {
+				const { trains, fetchedAt, isFallback } = await load(options);
+				if (runningRef.current !== request) return;
 
-			const answeredAt = new Date();
-			setNow(answeredAt);
+				const answeredAt = new Date();
+				setNow(answeredAt);
 
-			const nextInterval = getIntervalRef.current(trains, answeredAt);
-			if (nextInterval !== intervalRef.current) {
-				console.log(
-					`[useLiveTrains] Adaptive refresh: ${nextInterval / 1000}s`,
+				const nextInterval = getIntervalRef.current(trains, answeredAt);
+				if (nextInterval !== intervalRef.current) {
+					console.log(
+						`[useLiveTrains] Adaptive refresh: ${nextInterval / 1000}s`,
+					);
+					intervalRef.current = nextInterval;
+					setIntervalMs(nextInterval);
+				}
+
+				setData((prev) => ({
+					trains,
+					status: "ready",
+					error: null,
+					fetchedAt,
+					// A reused copy is no proof that the network works again
+					lastRefreshFailed:
+						isFallback ||
+						(prev.lastRefreshFailed && fetchedAt <= (prev.fetchedAt ?? 0)),
+				}));
+			} catch (err) {
+				if (runningRef.current !== request) return;
+				console.error("Error loading trains:", err);
+
+				setData((prev) =>
+					prev.status === "ready"
+						? { ...prev, lastRefreshFailed: true }
+						: { ...prev, status: "error", error: toLoadError(err) },
 				);
-				intervalRef.current = nextInterval;
-				setIntervalMs(nextInterval);
+			} finally {
+				if (runningRef.current === request) {
+					runningRef.current = null;
+					setIsRefreshing(false);
+				}
 			}
-
-			setData((prev) => ({
-				trains,
-				status: "ready",
-				error: null,
-				fetchedAt,
-				// A reused copy is no proof that the network works again
-				lastRefreshFailed:
-					isFallback ||
-					(prev.lastRefreshFailed && fetchedAt <= (prev.fetchedAt ?? 0)),
-			}));
-		} catch (err) {
-			if (runningRef.current !== request) return;
-			console.error("Error loading trains:", err);
-
-			setData((prev) =>
-				prev.status === "ready"
-					? { ...prev, lastRefreshFailed: true }
-					: { ...prev, status: "error", error: toLoadError(err) },
-			);
-		} finally {
-			if (runningRef.current === request) {
-				runningRef.current = null;
-				setIsRefreshing(false);
-			}
-		}
-	}, [load]);
+		},
+		[load],
+	);
+	const refresh = useCallback(() => runLoad({ isManual: true }), [runLoad]);
 
 	useEffect(() => {
 		if (typeof document === "undefined") {
@@ -179,7 +188,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 					return;
 				}
 				try {
-					await refresh();
+					await runLoad({ isManual: false });
 				} finally {
 					if (!cancelled) {
 						scheduleRefresh(intervalRef.current);
@@ -189,7 +198,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 		};
 
 		if (isPageVisible) {
-			void refresh();
+			void runLoad({ isManual: false });
 			scheduleRefresh(getTimeUntilNextUpdate());
 		}
 
@@ -199,7 +208,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 				clearTimeout(refreshTimeout);
 			}
 		};
-	}, [refresh, isPageVisible]);
+	}, [runLoad, isPageVisible]);
 
 	const seenSignalRef = useRef(refreshSignal);
 	useEffect(() => {

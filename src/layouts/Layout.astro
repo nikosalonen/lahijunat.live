@@ -304,10 +304,11 @@ const metaDescription = description || defaultDescription;
               </div>
               <AlertsToggle client:idle />
               <ShareButton client:idle />
+              {/* `after` stretches the 40 px button's tap area to 44 px on phones */}
               <label
                 id="theme-toggle"
                 for="theme-toggle-input"
-                class="swap swap-rotate relative z-0 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
+                class="swap swap-rotate relative z-0 after:absolute after:-inset-0.5 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
               >
                 <input
                   id="theme-toggle-input"

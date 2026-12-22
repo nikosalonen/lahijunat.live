@@ -140,8 +140,7 @@ export const translations = {
 		newFeaturesTrainAnnouncements: "Junan tiedotteet näkyvät junakortissa",
 		newFeaturesAnnouncementAlerts:
 			"Ilmoitus, kun suosikkijunalle tulee uusi tiedote",
-		newFeaturesRouteInfo:
-			"Matka-aika, lippu ja aseman osoite heti asemavalinnan alla",
+		newFeaturesRouteInfo: "Matka-aika, lippu ja aseman osoite junien alla",
 		newFeaturesFinnishTime:
 			"Kellonajat ilmoitetaan aina Suomen ajassa, myös ulkomailla",
 		newFeaturesDismiss: "Selvä!",
@@ -330,7 +329,7 @@ export const translations = {
 		newFeaturesAnnouncementAlerts:
 			"An alert when a favorite train gets a new announcement",
 		newFeaturesRouteInfo:
-			"Trip time, ticket and station address right under the station picker",
+			"Trip time, ticket and station address under the trains",
 		newFeaturesFinnishTime:
 			"Times are always shown in Finnish time, even abroad",
 		newFeaturesDismiss: "Got it!",
@@ -521,8 +520,7 @@ export const translations = {
 		newFeaturesTrainAnnouncements: "Tågmeddelanden direkt på tågkortet",
 		newFeaturesAnnouncementAlerts:
 			"En avisering när ett favorittåg får ett nytt meddelande",
-		newFeaturesRouteInfo:
-			"Restid, biljett och stationens adress direkt under stationsväljaren",
+		newFeaturesRouteInfo: "Restid, biljett och stationens adress under tågen",
 		newFeaturesFinnishTime: "Tiderna visas alltid i finsk tid, även utomlands",
 		newFeaturesDismiss: "Uppfattat!",
 		// Accessibility

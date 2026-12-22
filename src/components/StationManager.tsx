@@ -804,7 +804,7 @@ export default function StationManager({
 							<label className="flex w-fit min-h-11 cursor-pointer select-none items-center gap-3 sm:col-span-2 dark:text-white">
 								<input
 									type="checkbox"
-									className="checkbox checkbox-primary not-checked:border-current"
+									className="checkbox checkbox-primary not-checked:border-base-content/60"
 									checked={hideSlowTrains}
 									onChange={toggleHideSlowTrains}
 								/>

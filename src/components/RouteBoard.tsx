@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { useLanguageChange } from "../hooks/useLanguageChange";
-import { useLiveTrains } from "../hooks/useLiveTrains";
+import { type LoadOptions, useLiveTrains } from "../hooks/useLiveTrains";
 import {
 	getMessageKey,
 	usePassengerMessages,
@@ -51,7 +51,8 @@ export default function RouteBoard({
 }: Props) {
 	useLanguageChange();
 	const load = useCallback(
-		() => fetchTrains(stationCode, destinationCode),
+		({ isManual }: LoadOptions) =>
+			fetchTrains(stationCode, destinationCode, { skipFreshCopy: isManual }),
 		[stationCode, destinationCode],
 	);
 	const live = useLiveTrains({

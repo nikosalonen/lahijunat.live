@@ -114,7 +114,8 @@ export default function ShareButton() {
 				onClick={open}
 				aria-label={t("shareButtonLabel")}
 				aria-haspopup="dialog"
-				className="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer transition-colors"
+				// `after` stretches the 40 px button's tap area to 44 px on phones
+				className="relative after:absolute after:-inset-0.5 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer transition-colors"
 			>
 				<svg
 					className="w-5 h-5 sm:w-6 sm:h-6"

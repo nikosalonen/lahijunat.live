@@ -78,7 +78,9 @@ const LanguageSwitcher = () => {
 			<button
 				type="button"
 				tabIndex={0}
-				className="btn btn-ghost btn-xs sm:btn-sm border border-base-300 hover:bg-base-200 focus:bg-base-200 normal-case min-h-[2rem] sm:min-h-[2.5rem] h-auto px-2 sm:px-3 py-1 text-sm group"
+				// `after` stretches the 32 px button's tap area to 44 px. It is placed
+				// from inside the 1 px border.
+				className="btn btn-ghost btn-xs sm:btn-sm relative after:absolute after:inset-x-0 after:-inset-y-[7px] border border-base-300 hover:bg-base-200 focus:bg-base-200 normal-case min-h-[2rem] sm:min-h-[2.5rem] h-auto px-2 sm:px-3 py-1 text-sm group"
 				aria-haspopup="menu"
 				aria-controls="language-menu"
 				aria-expanded={isOpen}

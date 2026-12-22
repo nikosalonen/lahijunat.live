@@ -4,7 +4,7 @@ import type { Train } from "../../types";
 import type { TrainsResult } from "../../utils/api";
 import { useLiveTrains } from "../useLiveTrains";
 
-type Load = () => Promise<TrainsResult>;
+type Load = Parameters<typeof useLiveTrains>[0]["load"];
 
 const train = (trainNumber: string) => ({ trainNumber }) as Train;
 
@@ -309,6 +309,34 @@ describe("useLiveTrains", () => {
 		await rerender(load, 1);
 
 		expect(load).toHaveBeenCalledTimes(1);
+	});
+
+	it("the first load, polling and the return of the page are not manual", async () => {
+		const load = vi.fn<Load>(async () => answer());
+		await setup(load);
+		await advance(60_000);
+		await setVisibility("hidden");
+		await setVisibility("visible");
+
+		expect(load.mock.calls.length).toBeGreaterThanOrEqual(3);
+		for (const [options] of load.mock.calls) {
+			expect(options).toEqual({ isManual: false });
+		}
+	});
+
+	it("a new refreshSignal and a call to refresh are manual", async () => {
+		const load = vi.fn<Load>(async () => answer());
+		const { rerender, refresh } = await setup(load);
+		load.mockClear();
+
+		await rerender(load, 1);
+		expect(load.mock.calls).toEqual([[{ isManual: true }]]);
+
+		await refresh();
+		expect(load.mock.calls).toEqual([
+			[{ isManual: true }],
+			[{ isManual: true }],
+		]);
 	});
 
 	it("a slow answer for the previous load function is ignored", async () => {

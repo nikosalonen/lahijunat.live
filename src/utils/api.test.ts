@@ -65,8 +65,8 @@ describe("fetchTrains", () => {
 	let fetchStations: typeof import("./api").fetchStations;
 	let fetchNotices: typeof import("./api").fetchActivePassengerMessages;
 
-	const load = async () => {
-		const request = fetchTrains("HKI", "KE");
+	const load = async (options?: Parameters<typeof fetchTrains>[2]) => {
+		const request = fetchTrains("HKI", "KE", options);
 		request.catch(() => {});
 		// Long enough for every retry and time limit
 		await vi.advanceTimersByTimeAsync(60_000);
@@ -126,6 +126,33 @@ describe("fetchTrains", () => {
 		expect(second.isFallback).toBe(false);
 		expect(second.fetchedAt).toBe(first.fetchedAt);
 		expect(liveTrainCalls()).toHaveLength(1);
+	});
+
+	it("asks the server when told to skip a fresh copy", async () => {
+		const first = await load();
+
+		const second = await load({ skipFreshCopy: true });
+
+		expect(liveTrainCalls()).toHaveLength(2);
+		expect(second.isFallback).toBe(false);
+		expect(second.fetchedAt).toBeGreaterThan(first.fetchedAt);
+
+		// The new answer is the copy from now on
+		const third = await fetchTrains("HKI", "KE");
+		expect(third.fetchedAt).toBe(second.fetchedAt);
+		expect(liveTrainCalls()).toHaveLength(2);
+	});
+
+	it("falls back to the skipped copy after a network error", async () => {
+		const first = await load();
+		serve(() => Promise.reject(new TypeError("Failed to fetch")));
+
+		const second = await load({ skipFreshCopy: true });
+
+		expect(liveTrainCalls().length).toBeGreaterThan(1);
+		expect(second.isFallback).toBe(true);
+		expect(second.fetchedAt).toBe(first.fetchedAt);
+		expect(second.trains.map((train) => train.trainNumber)).toEqual([1]);
 	});
 
 	it("returns isFallback true and the original fetchedAt after a network error", async () => {

@@ -286,7 +286,9 @@ export default function ErrorState({
 							<button
 								type="button"
 								onClick={handleRetry}
-								class="btn btn-primary btn-sm"
+								// `after` stretches the 32 px button's tap area to 44 px. It is
+								// placed from inside the 1 px border.
+								class="btn btn-primary btn-sm relative after:absolute after:inset-x-0 after:-inset-y-[7px]"
 							>
 								<svg
 									class="w-4 h-4 mr-2"

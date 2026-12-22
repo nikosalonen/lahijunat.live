@@ -205,6 +205,25 @@ describe("StationManager", () => {
 			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
 		});
 
+		it("the picker closes when a destination is chosen", async () => {
+			const { container } = render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+			const toInput = screen
+				.getByText("Mihin")
+				.nextElementSibling?.querySelector("input") as HTMLInputElement;
+
+			fireEvent.focus(toInput);
+			fireEvent.click(await screen.findByText("Tampere (TPE)"));
+
+			await waitFor(() =>
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "false"),
+			);
+			expect(container.querySelector(".collapse")).toHaveClass(
+				"collapse-close",
+			);
+		});
+
 		it("a station without a name shows its code", () => {
 			const { container } = renderRoute(
 				mockStations.map((station) =>
@@ -220,12 +239,18 @@ describe("StationManager", () => {
 		it("tapping the clock refreshes the board", async () => {
 			renderRoute();
 			await waitFor(() => expect(fetchTrains).toHaveBeenCalledTimes(1));
+			expect(fetchTrains).toHaveBeenLastCalledWith("HKI", "TPE", {
+				skipFreshCopy: false,
+			});
 			// The next refresh waits until the first answer has arrived
 			await screen.findByText("noTrainsInWindow");
 
 			fireEvent.click(screen.getByRole("button", { name: /tapToRefresh/ }));
 
 			await waitFor(() => expect(fetchTrains).toHaveBeenCalledTimes(2));
+			expect(fetchTrains).toHaveBeenLastCalledWith("HKI", "TPE", {
+				skipFreshCopy: true,
+			});
 		});
 
 		it("reads in the order heading, picker, trains, route info", () => {

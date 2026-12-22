@@ -823,7 +823,7 @@ export interface TrainsResult {
 	trains: Train[];
 	/** When the network last gave this answer */
 	fetchedAt: number;
-	/** An expired copy, returned because the request failed */
+	/** The saved copy, returned because the request failed */
 	isFallback: boolean;
 }
 
@@ -833,9 +833,12 @@ export interface TrainsResult {
 export async function fetchTrains(
 	stationCode = "HKI",
 	destinationCode = "TKL",
+	/** `skipFreshCopy` asks the server even when the saved copy is fresh. */
+	{ skipFreshCopy = false } = {},
 ): Promise<TrainsResult> {
-	// Check cache first
-	const cached = getCachedTrains(stationCode, destinationCode);
+	const cached = skipFreshCopy
+		? null
+		: getCachedTrains(stationCode, destinationCode);
 	if (cached) {
 		console.log("Using cached train data");
 		return cached;
@@ -937,7 +940,7 @@ export async function fetchTrains(
 			destinationCode,
 		);
 		if (cachedFallback) {
-			console.log("Using expired cached data due to error");
+			console.log("Using cached data due to error");
 			return cachedFallback;
 		}
 		throw error;

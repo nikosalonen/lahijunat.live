@@ -16,7 +16,13 @@ interface Props {
 	swapRotation: number;
 }
 
-/** The purple bar above a board: what it shows, the time and the swap button. */
+/**
+ * The purple bar above a board: what it shows, the time and the swap button.
+ *
+ * Pages are built in Finnish. Loading one corrects its texts to the reader's
+ * language but not its attributes, so the buttons are named with hidden text
+ * instead of `aria-label` and `data-tip`.
+ */
 export default function BoardHeader({
 	prefix,
 	title,
@@ -62,11 +68,12 @@ export default function BoardHeader({
 				<button
 					type="button"
 					class="absolute inset-0 cursor-pointer touch-manipulation rounded-lg focus-visible:outline-2 focus-visible:outline-white sm:hidden"
-					aria-label={`${t("selectStations")}: ${title}`}
 					aria-expanded={isPickerOpen}
 					aria-controls="station-selector"
 					onClick={onTogglePicker}
-				/>
+				>
+					<span class="sr-only">{`${t("selectStations")}: ${title}`}</span>
+				</button>
 			</div>
 
 			{onRefresh && <BoardClock onRefresh={onRefresh} />}
@@ -74,12 +81,14 @@ export default function BoardHeader({
 			{onSwap && (
 				<button
 					type="button"
-					class="grid size-11 shrink-0 cursor-pointer touch-manipulation select-none place-items-center rounded-lg bg-[#743a80] hover:bg-[#65326f] focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 sm:tooltip"
-					aria-label={t("swapDirection")}
-					data-tip={t("swapDirection")}
+					class="relative grid size-11 shrink-0 cursor-pointer touch-manipulation select-none place-items-center rounded-lg bg-[#743a80] hover:bg-[#65326f] focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 sm:tooltip"
 					disabled={isSwapping}
 					onClick={onSwap}
 				>
+					<span class="sr-only">{t("swapDirection")}</span>
+					<span class="tooltip-content hidden sm:block" aria-hidden="true">
+						{t("swapDirection")}
+					</span>
 					<svg
 						class="size-6"
 						style={{
