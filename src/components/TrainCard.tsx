@@ -7,22 +7,10 @@ import {
 	useRef,
 	useState,
 } from "preact/hooks";
-import {
-	buildAlertTarget,
-	onFavoriteAdded,
-	unsubscribeTrainAlerts,
-} from "@/utils/pushAlerts";
-import {
-	getFavoritesSync,
-	initStorage,
-	removeFavorite,
-	setFavorite,
-	updateFavorite,
-} from "@/utils/storage";
-import { showToast } from "@/utils/toast";
+import { useAnnouncementArrival } from "@/hooks/useAnnouncementArrival";
+import { useTrackChange } from "@/hooks/useTrackChange";
+import { useTrainFavorite } from "@/hooks/useTrainFavorite";
 import type { Train } from "../types";
-import { takeNewArrivals } from "../utils/announcementArrivals";
-import { getRelevantTrackInfo } from "../utils/api";
 import { hapticImpact } from "../utils/haptics";
 import type { ActiveMessage } from "../utils/passengerInfo";
 import {
@@ -60,15 +48,6 @@ interface Props {
 	fromName?: string;
 	toName?: string;
 }
-
-// How long a newly arrived announcement's strip pulses (two 0.8 s rings)
-const ANNOUNCEMENT_PULSE_MS = 2000;
-const TOAST_TEXT_MAX_LENGTH = 100;
-
-const shortenForToast = (text: string) =>
-	text.length > TOAST_TEXT_MAX_LENGTH
-		? `${text.slice(0, TOAST_TEXT_MAX_LENGTH - 1).trimEnd()}…`
-		: text;
 
 // Track, cancelled and countdown badges share one size so they line up
 const CARD_BADGE_SIZE =
@@ -162,12 +141,8 @@ export default function TrainCard({
 	toName,
 }: Props) {
 	const [, setLanguageChange] = useState(0);
-	const [isHighlighted, setIsHighlighted] = useState(false);
 	const [hasDeparted, setHasDeparted] = useState(false);
 	const [opacity, setOpacity] = useState(1);
-	const [trackMemory, setTrackMemory] = useState<
-		Record<string, { track: string; timestamp: number }>
-	>({});
 	const [isTrackFlipped, setIsTrackFlipped] = useState(false);
 	const [showDebugPanel, setShowDebugPanel] = useState(() => getDebugMode());
 	const fadeRafRef = useRef<number | null>(null);
@@ -206,6 +181,29 @@ export default function TrainCard({
 	useEffect(() => {
 		return subscribeToDebugMode(setShowDebugPanel);
 	}, []);
+
+	const { isFavorite: isHighlighted, toggleFavorite: handleFavorite } =
+		useTrainFavorite({
+			train,
+			stationCode,
+			destinationCode,
+			now: currentTime,
+			fromName,
+			toName,
+		});
+	const trackChangeInfo = useTrackChange({
+		train,
+		stationCode,
+		destinationCode,
+		isFavorite: isHighlighted,
+	});
+	const isTrackChanged = trackChangeInfo.changed;
+	const { justArrived } = useAnnouncementArrival({
+		train,
+		stationCode,
+		messages,
+		isFavorite: isHighlighted,
+	});
 
 	// Memoize all time-dependent calculations
 	const {
@@ -375,302 +373,10 @@ export default function TrainCard({
 		};
 	}, [hasDeparted]);
 
-	// Initialize storage on mount
-	useEffect(() => {
-		initStorage();
-	}, []);
-
-	useEffect(() => {
-		// Load highlighted state from storage (sync read from cache)
-		const favorites = getFavoritesSync();
-		const trainData = favorites[train.trainNumber];
-
-		if (trainData) {
-			// Check if the highlight has expired
-			if (
-				trainData.removeAfter &&
-				new Date(trainData.removeAfter) < currentTime
-			) {
-				// Remove expired highlight
-				removeFavorite(train.trainNumber).catch((err) => {
-					console.warn("[TrainCard] Failed to remove expired favorite:", err);
-				});
-				setIsHighlighted(false);
-			} else {
-				setIsHighlighted(trainData.highlighted);
-
-				// Check for track changes
-				const departureRow = train.timeTableRows.find(
-					(row) =>
-						row.stationShortCode === stationCode && row.type === "DEPARTURE",
-				);
-
-				// Keep removeAfter in sync if departure estimate drifts significantly (>1 min)
-				if (departureRow && trainData?.removeAfter) {
-					const latestDeparture = getDepartureDate(departureRow);
-					const desiredRemoveAfter = new Date(
-						latestDeparture.getTime() + 10 * 60 * 1000,
-					);
-					const currentRemoveAfter = new Date(trainData.removeAfter);
-					const driftMinutes =
-						Math.abs(
-							desiredRemoveAfter.getTime() - currentRemoveAfter.getTime(),
-						) /
-						(1000 * 60);
-					if (driftMinutes > 1) {
-						updateFavorite(train.trainNumber, {
-							removeAfter: desiredRemoveAfter.toISOString(),
-						}).catch((err) => {
-							console.warn(
-								"[TrainCard] Failed to update favorite removeAfter:",
-								err,
-							);
-						});
-					}
-				}
-
-				if (
-					departureRow &&
-					trainData.track &&
-					departureRow.commercialTrack !== trainData.track
-				) {
-					// Track has changed, update the stored track
-					updateFavorite(train.trainNumber, {
-						track: departureRow.commercialTrack,
-						trackChanged: true,
-					}).catch((err) => {
-						console.warn("[TrainCard] Failed to update track change:", err);
-					});
-				} else if (departureRow && !trainData.track) {
-					// First time storing track
-					updateFavorite(train.trainNumber, {
-						track: departureRow.commercialTrack,
-					}).catch((err) => {
-						console.warn("[TrainCard] Failed to update track info:", err);
-					});
-				}
-			}
-		} else {
-			setIsHighlighted(false);
-		}
-	}, [train.trainNumber, currentTime, train.timeTableRows, stationCode]);
-
-	// Prime trackMemory from localStorage on mount to avoid stale baseline
-	useEffect(() => {
-		const MAX_AGE_MS = 1 * 60 * 60 * 1000; // 1 hour
-		const MAX_ENTRIES = 1000;
-		const now = Date.now();
-
-		try {
-			const stored = JSON.parse(localStorage.getItem("trackMemory") || "{}");
-			if (!stored || typeof stored !== "object") {
-				return;
-			}
-
-			// Cleanup old entries
-			const cleaned: Record<string, { track: string; timestamp: number }> = {};
-			for (const [journeyKey, entry] of Object.entries(stored)) {
-				const entryData = entry as { track: string; timestamp: number };
-				if (entryData && typeof entryData === "object" && entryData.timestamp) {
-					if (now - entryData.timestamp <= MAX_AGE_MS) {
-						cleaned[journeyKey] = entryData;
-					}
-				}
-			}
-
-			// If too many entries, remove oldest
-			const entries = Object.entries(cleaned);
-			if (entries.length >= MAX_ENTRIES) {
-				entries
-					.sort(([, a], [, b]) => a.timestamp - b.timestamp)
-					.slice(0, entries.length - MAX_ENTRIES + 1)
-					.forEach(([journeyKey]) => {
-						delete cleaned[journeyKey];
-					});
-			}
-
-			// Update localStorage with cleaned data and prime state
-			if (Object.keys(cleaned).length > 0) {
-				localStorage.setItem("trackMemory", JSON.stringify(cleaned));
-				setTrackMemory(cleaned);
-			}
-		} catch {
-			// Ignore parse errors, state remains empty
-		}
-	}, []); // Run once on mount
-
-	// Store and check original track for all trains (not just highlighted)
-	useEffect(() => {
-		const trackInfo = getRelevantTrackInfo(train, stationCode, destinationCode);
-		if (!trackInfo) return;
-
-		const currentTrack = trackInfo.track;
-		const now = Date.now();
-		const MAX_AGE_MS = 1 * 60 * 60 * 1000; // 1 hour
-		const MAX_ENTRIES = 1000;
-
-		// Always read the latest from localStorage (safe parse)
-		let latestTrackMemory: Record<string, { track: string; timestamp: number }>;
-		try {
-			latestTrackMemory = JSON.parse(
-				localStorage.getItem("trackMemory") || "{}",
-			);
-		} catch {
-			latestTrackMemory = {} as Record<
-				string,
-				{ track: string; timestamp: number }
-			>;
-		}
-
-		// Cleanup old entries
-		for (const journeyKey of Object.keys(latestTrackMemory)) {
-			const entry = latestTrackMemory[journeyKey];
-			if (now - entry.timestamp > MAX_AGE_MS) {
-				delete latestTrackMemory[journeyKey];
-			}
-		}
-
-		// If too many entries, remove oldest
-		const entries = Object.entries(latestTrackMemory);
-		if (entries.length >= MAX_ENTRIES) {
-			entries
-				.sort(
-					([, a], [, b]) =>
-						(a as { timestamp: number }).timestamp -
-						(b as { timestamp: number }).timestamp,
-				)
-				.slice(0, entries.length - MAX_ENTRIES + 1)
-				.forEach(([journeyKey]) => {
-					delete latestTrackMemory[journeyKey];
-				});
-		}
-
-		// Update or add this journey
-		if (
-			!latestTrackMemory[trackInfo.journeyKey] ||
-			latestTrackMemory[trackInfo.journeyKey].track !== currentTrack
-		) {
-			latestTrackMemory[trackInfo.journeyKey] = {
-				track: currentTrack,
-				timestamp: now,
-			};
-			localStorage.setItem("trackMemory", JSON.stringify(latestTrackMemory));
-			setTrackMemory(latestTrackMemory); // keep state in sync
-		}
-	}, [train.trainNumber, train.timeTableRows, stationCode, destinationCode]);
-
-	// Memoized track change check - determines which track changed (departure or arrival)
-	const trackChangeInfo = useMemo(() => {
-		const trackInfo = getRelevantTrackInfo(train, stationCode, destinationCode);
-		if (!trackInfo) return { changed: false, changedSide: null };
-
-		const currentTrack = trackInfo.track;
-		const storedTrack = trackMemory[trackInfo.journeyKey]?.track;
-		const trackChanged =
-			storedTrack && currentTrack && storedTrack !== currentTrack;
-
-		if (!trackChanged) return { changed: false, changedSide: null };
-
-		// Determine which side changed (departure or arrival)
-		const departureRow = train.timeTableRows.find(
-			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
-		);
-		const arrivalRow = train.timeTableRows.find(
-			(row) =>
-				row.stationShortCode === destinationCode && row.type === "ARRIVAL",
-		);
-
-		if (!departureRow) return { changed: false, changedSide: null };
-
-		// Check if departure track changed from stored
-		const departureChanged = departureRow.commercialTrack !== storedTrack;
-
-		// Check if arrival track changed from stored (only if arrival exists and differs from departure)
-		const arrivalChanged =
-			arrivalRow &&
-			arrivalRow.commercialTrack !== storedTrack &&
-			arrivalRow.commercialTrack !== departureRow.commercialTrack;
-
-		// Determine which side to show the indicator on
-		let changedSide: "departure" | "arrival" | null = null;
-		if (departureChanged) {
-			changedSide = "departure";
-		} else if (arrivalChanged) {
-			changedSide = "arrival";
-		}
-
-		return { changed: trackChanged, changedSide };
-	}, [
-		train.trainNumber,
-		train.timeTableRows,
-		stationCode,
-		destinationCode,
-		trackMemory,
-	]);
-
-	const isTrackChanged = trackChangeInfo.changed;
-
 	const getTrackBadgeClass = (side: "departure" | "arrival") =>
 		trackChangeInfo.changedSide === side && isTrackChanged
 			? "animate-track-flash badge-error badge-outline group-hover:bg-error/20 dark:group-hover:bg-error/30 group-hover:scale-105"
 			: "bg-gray-100 text-gray-700 border border-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 group-hover:bg-gray-200 dark:group-hover:bg-gray-600 group-hover:scale-105";
-
-	// Notify via toast when a highlighted train's track changes
-	const prevTrackChangedRef = useRef(false);
-	useEffect(() => {
-		if (isHighlighted && isTrackChanged && !prevTrackChangedRef.current) {
-			const trackInfo = getRelevantTrackInfo(
-				train,
-				stationCode,
-				destinationCode,
-			);
-			if (trackInfo) {
-				showToast(
-					`${t("trackChangedNotification")}: ${train.commuterLineID} → ${t("track")} ${trackInfo.track}`,
-					"warning",
-					6000,
-				);
-			}
-		}
-		prevTrackChangedRef.current = !!isTrackChanged;
-	}, [isTrackChanged, isHighlighted, train, stationCode, destinationCode]);
-
-	// An announcement that goes live while the app is open, often only minutes
-	// before departure, is easy to miss. Pulse its strip, and on a favorite
-	// train also show a toast.
-	const [arrivedMessages, setArrivedMessages] = useState<ActiveMessage[]>([]);
-	useEffect(() => {
-		if (!messages || messages.length === 0) return;
-		const arrivals = takeNewArrivals(messages);
-		if (arrivals.length > 0) setArrivedMessages(arrivals);
-	}, [messages]);
-
-	useEffect(() => {
-		if (arrivedMessages.length === 0) return;
-		const timeout = setTimeout(
-			() => setArrivedMessages([]),
-			ANNOUNCEMENT_PULSE_MS,
-		);
-		return () => clearTimeout(timeout);
-	}, [arrivedMessages]);
-
-	// Favorite status loads after the first render, so the toast waits for it
-	// instead of firing in the same effect that detects the arrival.
-	const toastedArrivalsRef = useRef<ActiveMessage[] | null>(null);
-	useEffect(() => {
-		if (!isHighlighted || arrivedMessages.length === 0) return;
-		if (toastedArrivalsRef.current === arrivedMessages) return;
-		toastedArrivalsRef.current = arrivedMessages;
-		const departure = train.timeTableRows.find(
-			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
-		);
-		const time = departure ? ` ${formatTime(departure.scheduledTime)}` : "";
-		showToast(
-			`${t("newAnnouncementNotification")}: ${train.commuterLineID ?? ""}${time} – ${shortenForToast(arrivedMessages[0].text)}`,
-			"warning",
-			8000,
-		);
-	}, [arrivedMessages, isHighlighted, train, stationCode]);
 
 	// Handler for flipping the track badge
 	const handleTrackFlip = () => {
@@ -695,72 +401,6 @@ export default function TrainCard({
 		return () =>
 			window.removeEventListener("languagechange", handleLanguageChange);
 	}, []);
-
-	const handleFavorite = useCallback(() => {
-		const newHighlighted = !isHighlighted;
-		hapticImpact();
-		setIsHighlighted(newHighlighted);
-
-		if (newHighlighted) {
-			// When highlighting, set removal time to 10 minutes after departure
-			const departureRow = train.timeTableRows.find(
-				(row) =>
-					row.stationShortCode === stationCode && row.type === "DEPARTURE",
-			);
-
-			if (departureRow) {
-				const departureTime = getDepartureDate(departureRow);
-				const removeAfter = new Date(departureTime.getTime() + 10 * 60 * 1000); // 10 minutes after departure
-				const journeyKey = `${train.trainNumber}-${stationCode}-${destinationCode}`;
-
-				// Alerts are optional; a failure there must never stop the favorite
-				// from being saved.
-				let alertTarget: ReturnType<typeof buildAlertTarget> = null;
-				try {
-					alertTarget = buildAlertTarget(train, stationCode, destinationCode, {
-						from: fromName,
-						to: toName,
-					});
-				} catch (err) {
-					console.warn("[TrainCard] Failed to build alert target:", err);
-				}
-
-				setFavorite(train.trainNumber, {
-					highlighted: true,
-					removeAfter: removeAfter.toISOString(),
-					journeyKey,
-					track: departureRow.commercialTrack,
-					...(alertTarget && { alertTarget }),
-				})
-					.then(() => {
-						if (alertTarget) {
-							void onFavoriteAdded(alertTarget, removeAfter.toISOString());
-						}
-					})
-					.catch((err) => {
-						console.warn(
-							"[TrainCard] Failed to save favorite, reverting:",
-							err,
-						);
-						setIsHighlighted(false);
-					});
-			}
-		} else {
-			// Read the saved target before the favorite is removed.
-			const alertTarget = getFavoritesSync()[train.trainNumber]?.alertTarget;
-			removeFavorite(train.trainNumber)
-				.then(() => {
-					if (alertTarget) void unsubscribeTrainAlerts(alertTarget);
-				})
-				.catch((err) => {
-					console.warn(
-						"[TrainCard] Failed to remove favorite, reverting:",
-						err,
-					);
-					setIsHighlighted(true);
-				});
-		}
-	}, [isHighlighted, train, stationCode, destinationCode, fromName, toName]);
 
 	// Swipe gesture handlers (touch-only)
 	const handleTouchStart = useCallback((e: TouchEvent) => {
@@ -1182,7 +822,7 @@ export default function TrainCard({
 										<TrainAnnouncements
 											messages={messages}
 											listId={`train-${train.trainNumber}-${stationCode}-${destinationCode}-messages`}
-											justArrived={arrivedMessages.length > 0}
+											justArrived={justArrived}
 										/>
 									</section>
 								)}
