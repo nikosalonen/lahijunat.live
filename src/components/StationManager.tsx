@@ -1,6 +1,12 @@
 /** @format */
 
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "preact/hooks";
 import EmptyState from "@/components/EmptyState";
 import { useHideSlowTrains } from "../hooks/useHideSlowTrains";
 import { useLanguageChange } from "../hooks/useLanguageChange";
@@ -111,6 +117,9 @@ export default function StationManager({
 		!initialFromStation,
 	);
 
+	const headingRef = useRef<HTMLHeadingElement>(null);
+	// The last move to another view; a new object each time runs the effect below
+	const [move, setMove] = useState<{ isTrainChosen: boolean } | null>(null);
 	const toInputRef = useRef<HTMLInputElement>(null);
 	const prevDestinationRef = useRef<string | null>(null);
 	const isFirstRunRef = useRef(true);
@@ -335,6 +344,7 @@ export default function StationManager({
 			// place in a list that has not loaded yet.
 			window.scrollTo({ top: 0, behavior: "instant" });
 			selectDestination(finalStop);
+			setMove({ isTrainChosen: true });
 		},
 		[selectDestination],
 	);
@@ -498,11 +508,35 @@ export default function StationManager({
 			// The same as when the page is loaded
 			setOpenList(null);
 			setIsStationSelectorExpanded(!originCode);
+			setMove({ isTrainChosen: false });
 		};
 
 		window.addEventListener("popstate", handlePopState);
 		return () => window.removeEventListener("popstate", handlePopState);
 	}, [stations, setOpenList]);
+
+	// An element that goes away with the old view takes the focus with it. On the
+	// heading, the focus makes a screen reader say where the reader is now. No
+	// focus at all counts too: Safari gives none to a link or button that is
+	// tapped.
+	useLayoutEffect(() => {
+		if (!move) return;
+		const focused = document.activeElement;
+		// The fields are still there at this point, but about to be hidden. From
+		// sm up the picker never closes.
+		const isInClosedPicker =
+			!isStationSelectorExpanded &&
+			!window.matchMedia("(min-width: 40rem)").matches &&
+			focused?.closest("#station-selector");
+		if (
+			move.isTrainChosen ||
+			!focused ||
+			focused === document.body ||
+			isInClosedPicker
+		) {
+			headingRef.current?.focus({ preventScroll: true });
+		}
+	}, [move]);
 
 	const handleOriginSelect = useCallback(
 		(station: Station) => {
@@ -676,6 +710,7 @@ export default function StationManager({
 		<div className="flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8">
 			<BoardHeader
 				{...heading}
+				headingRef={headingRef}
 				isPickerOpen={isStationSelectorExpanded}
 				onTogglePicker={handleTogglePicker}
 				onRefresh={selectedOrigin ? handleRefresh : undefined}

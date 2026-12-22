@@ -569,6 +569,128 @@ describe("StationManager", () => {
 			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
 		});
 
+		describe("the focus", () => {
+			const heading = () => screen.getByRole("heading", { level: 1 });
+			const clock = () => screen.getByRole("button", { name: /tapToRefresh/ });
+			const showsRoute = () =>
+				waitFor(() =>
+					expect(heading()).toHaveTextContent("h1Trains Helsinki → Tampere"),
+				);
+			/** Goes from the station board to a train's route. */
+			const openRoute = async () => {
+				render(
+					<StationManager stations={mockStations} initialFromStation="HKI" />,
+				);
+				const link = await departure();
+				link.focus();
+				fireEvent.click(link);
+				await showsRoute();
+			};
+			const goBack = async () => {
+				window.history.back();
+				await departure();
+			};
+
+			it("stays where it is when the page loads", async () => {
+				const { unmount } = render(
+					<StationManager stations={mockStations} initialFromStation="HKI" />,
+				);
+				await departure();
+				expect(document.body).toHaveFocus();
+				unmount();
+
+				// Also when the installed app brings back the last route
+				setUrl("/?source=pwa");
+				localStorageMock.setItem("selectedOrigin", "HKI");
+				localStorageMock.setItem("selectedDestination", "TPE");
+				render(<StationManager stations={mockStations} />);
+				await showsRoute();
+				await screen.findByText("noTrainsInWindow");
+				expect(document.body).toHaveFocus();
+			});
+
+			it("goes to the new heading when a train is chosen, without scrolling", async () => {
+				const focus = vi.spyOn(HTMLHeadingElement.prototype, "focus");
+				const headingAtFocus: (string | null)[] = [];
+				focus.mockImplementation(function (this: HTMLElement, options) {
+					headingAtFocus.push(this.textContent);
+					HTMLElement.prototype.focus.call(this, options);
+				});
+
+				await openRoute();
+
+				expect(heading()).toHaveFocus();
+				expect(headingAtFocus).toEqual(["h1Trains Helsinki → Tampere"]);
+				expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+			});
+
+			it("goes to the heading after Back and Forward when its element is gone", async () => {
+				await openRoute();
+				// Only a route has this button
+				screen.getByRole("button", { name: "Vaihda suuntaa" }).focus();
+
+				await goBack();
+				expect(heading()).toHaveTextContent("h1DeparturesFrom Helsinki");
+				expect(heading()).toHaveFocus();
+
+				(await departure()).focus();
+				window.history.forward();
+				await showsRoute();
+				expect(heading()).toHaveFocus();
+			});
+
+			it("stays on an element that is still there after Back and Forward", async () => {
+				await openRoute();
+				clock().focus();
+
+				await goBack();
+				expect(clock()).toHaveFocus();
+
+				window.history.forward();
+				await showsRoute();
+				expect(clock()).toHaveFocus();
+			});
+
+			it("leaves the picker when Back closes it", async () => {
+				await openRoute();
+				fireEvent.click(pickerButton());
+				listInput("Mihin").focus();
+
+				await goBack();
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+				expect(heading()).toHaveFocus();
+			});
+
+			it("stays in the picker after Back on a wide screen, where it never closes", async () => {
+				vi.spyOn(window, "matchMedia").mockImplementation(
+					(query) =>
+						({ matches: query === "(min-width: 40rem)" }) as MediaQueryList,
+				);
+				await openRoute();
+				listInput("Mihin").focus();
+
+				await goBack();
+
+				expect(listInput("Mihin")).toHaveFocus();
+			});
+
+			it("does not go to the heading when a destination is chosen in the picker", async () => {
+				render(
+					<StationManager stations={mockStations} initialFromStation="HKI" />,
+				);
+				await departure();
+				fireEvent.click(pickerButton());
+				listInput("Mihin").focus();
+				fireEvent.click(await screen.findByText("Tampere (TPE)"));
+
+				await showsRoute();
+				await screen.findByText("noTrainsInWindow");
+
+				expect(heading()).not.toHaveFocus();
+			});
+		});
+
 		describe.each(["pwa", "shortcut"])("a launch with source=%s", (source) => {
 			const launch = (destination?: string) => {
 				setUrl(`/?source=${source}`);

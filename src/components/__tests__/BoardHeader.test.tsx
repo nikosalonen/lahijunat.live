@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/preact";
-import { hydrate, render as renderWithoutEffects } from "preact";
+import { createRef, hydrate, render as renderWithoutEffects } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BoardHeader from "../BoardHeader";
 
@@ -43,6 +43,17 @@ describe("BoardHeader", () => {
 		renderHeader({ prefix: "", title: "Lähtevät lähijunat" });
 
 		expect(heading().textContent).toBe("Lähtevät lähijunat");
+	});
+
+	it("the h1 can get the focus from code, without a ring and not with Tab", () => {
+		const headingRef = createRef<HTMLHeadingElement>();
+		renderHeader({ headingRef });
+
+		headingRef.current?.focus();
+
+		expect(heading()).toHaveFocus();
+		expect(heading()).toHaveAttribute("tabindex", "-1");
+		expect(heading()).toHaveClass("outline-none");
 	});
 
 	it("tells whether the picker is open and toggles it", () => {
