@@ -4,6 +4,7 @@ import { __resetAnnouncementArrivalsForTests } from "@/utils/announcementArrival
 import type { BoardRowModel } from "@/utils/boardRow";
 import type { ActiveMessage } from "@/utils/passengerInfo";
 import { removeFavorite, setFavorite } from "@/utils/storage";
+import { showToast } from "@/utils/toast";
 import type { Train } from "../../types";
 import {
 	areRowPropsEqual,
@@ -106,6 +107,14 @@ const announcement: ActiveMessage = {
 	trainDepartureDate: "2026-12-22",
 	startValidity: "2024-03-20T08:00:00.000Z",
 	endValidity: "2099-01-01T00:00:00.000Z",
+};
+
+// Starts long after the test run began, so it counts as newly arrived
+const arrived: ActiveMessage = {
+	...announcement,
+	id: "msg-arrived",
+	text: "Juna on täynnä.",
+	startValidity: "2099-01-01T00:00:00.000Z",
 };
 
 const saveFavorite = () => {
@@ -555,13 +564,6 @@ describe("BoardRow", () => {
 			"animate-announcement-arrive",
 		);
 
-		// Starts long after the test run began, so it counts as newly arrived
-		const arrived = {
-			...announcement,
-			id: "msg-arrived",
-			text: "Juna on täynnä.",
-			startValidity: "2099-01-01T00:00:00.000Z",
-		};
 		update({ messages: [arrived, announcement] });
 		expect(getByTestId("announcement-icon")).toHaveClass(
 			"animate-announcement-arrive",
@@ -572,6 +574,34 @@ describe("BoardRow", () => {
 		});
 		expect(getByTestId("announcement-icon")).not.toHaveClass(
 			"animate-announcement-arrive",
+		);
+	});
+
+	it("a favorite's track change shows a toast", () => {
+		saveFavorite();
+		const { update } = renderRow({ row: { ...row, track: "1" } });
+		expect(showToast).not.toHaveBeenCalled();
+
+		update({ row, train: { ...train } });
+
+		expect(showToast).toHaveBeenCalledExactlyOnceWith(
+			"Raide muuttunut: K → Raide 4",
+			"warning",
+			expect.any(Number),
+		);
+	});
+
+	it("a favorite's new announcement shows a toast", () => {
+		saveFavorite();
+		const { update } = renderRow({ messages: [announcement] });
+		expect(showToast).not.toHaveBeenCalled();
+
+		update({ messages: [arrived, announcement] });
+
+		expect(showToast).toHaveBeenCalledExactlyOnceWith(
+			"Uusi tiedote: K 11.10 – Juna on täynnä.",
+			"warning",
+			expect.any(Number),
 		);
 	});
 

@@ -104,7 +104,7 @@ export const translations = {
 		boardFast: "nopea",
 		boardSlow: "hidas",
 		boardOldData: "Ei yhteyttä. Tiedot klo {time}.",
-		boardSlowHidden: "{count} hidasta junaa piilotettu",
+		boardSlowHidden: "Hitaita junia piilotettu: {count}",
 		// Error states
 		errorTitle: "Jotain meni pieleen",
 		errorMessage: "Tapahtui odottamaton virhe. Yritä päivittää sivu.",
@@ -295,7 +295,7 @@ export const translations = {
 		boardFast: "fast",
 		boardSlow: "slow",
 		boardOldData: "No connection. Data from {time}.",
-		boardSlowHidden: "{count} slow trains hidden",
+		boardSlowHidden: "Slow trains hidden: {count}",
 		// Error states
 		errorTitle: "Something went wrong",
 		errorMessage: "An unexpected error occurred. Try refreshing the page.",
@@ -487,7 +487,7 @@ export const translations = {
 		boardFast: "snabb",
 		boardSlow: "långsam",
 		boardOldData: "Ingen anslutning. Uppgifter från {time}.",
-		boardSlowHidden: "{count} långsamma tåg dolda",
+		boardSlowHidden: "Långsamma tåg dolda: {count}",
 		// Error states
 		errorTitle: "Något gick fel",
 		errorMessage: "Ett oväntat fel inträffade. Försök att uppdatera sidan.",

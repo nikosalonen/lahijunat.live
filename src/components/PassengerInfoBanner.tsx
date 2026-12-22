@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useState } from "preact/hooks";
 import { startOfNextHelsinkiDay } from "../utils/helsinkiTime";
 import type { ActiveMessage } from "../utils/passengerInfo";
 import { t } from "../utils/translations";
-import { WarningIcon } from "./BoardRow";
+import { WarningIcon } from "./BoardIcons";
 import PassengerInfoCarousel from "./PassengerInfoCarousel";
 
 interface Props {

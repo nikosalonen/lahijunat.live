@@ -530,7 +530,7 @@ describe("slow trains", () => {
 		});
 
 		expect(trainNumbers()).toEqual(["1", "2", "3"]);
-		expect(getByText("2 hidasta junaa piilotettu")).toBeInTheDocument();
+		expect(getByText("Hitaita junia piilotettu: 2")).toBeInTheDocument();
 
 		await update({ hideSlowTrains: false });
 		expect(trainNumbers()).toEqual(["1", "4", "2", "5", "3"]);
@@ -551,7 +551,40 @@ describe("slow trains", () => {
 
 		await advance(MINUTE + 5000);
 
-		expect(getByText(/piilotettu/)).toHaveTextContent(/^1 /);
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+	});
+
+	it("never hides a favorite, and does not count it", async () => {
+		await saveFavorite("4");
+		answerWith(...usual, slow("4", 15), slow("5", 25));
+
+		const { getByText, trainNumbers } = await renderBoard({
+			hideSlowTrains: true,
+		});
+
+		expect(trainNumbers()).toEqual(["4", "1", "2", "3"]);
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+	});
+
+	it("shows a slow train as soon as it is a favorite, and hides it again after", async () => {
+		answerWith(...usual, slow("4", 15));
+		const { getByText, queryByText, row, trainNumbers } = await renderBoard({
+			hideSlowTrains: true,
+		});
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+
+		await saveFavorite("4");
+		expect(trainNumbers()).toEqual(["4", "1", "2", "3"]);
+		expect(queryByText(/piilotettu/)).not.toBeInTheDocument();
+		// The new row first corrects the saved time when the favorite expires
+		await settle();
+
+		fireEvent.click(
+			within(row("4") as HTMLElement).getByLabelText("Poista suosikeista"),
+		);
+		await settle();
+		expect(trainNumbers()).toEqual(["1", "2", "3"]);
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
 	});
 });
 
@@ -608,6 +641,41 @@ describe("without trains", () => {
 		);
 
 		expect(getByText(emptyText)).toBe(region);
+	});
+
+	it("shows the empty text when every train has left", async () => {
+		answerWith(train("1", -50), train("2", -5));
+
+		const { getByText, trainNumbers } = await renderBoard();
+
+		expect(trainNumbers()).toEqual([]);
+		expect(getByText(emptyText)).toBeInTheDocument();
+	});
+
+	it("shows the empty text once the last train has faded out", async () => {
+		answerWith(train("1", 1));
+		const { getByText, queryByText } = await renderBoard();
+		expect(queryByText(emptyText)).not.toBeInTheDocument();
+
+		await advance(MINUTE + 8000);
+
+		expect(getByText(emptyText)).toBeInTheDocument();
+	});
+
+	it("does not say that no train runs when slow trains are hidden", async () => {
+		answerWith(
+			train("1", -50),
+			train("2", -40),
+			train("3", 20, { duration: 45 }),
+		);
+
+		const { getByText, queryByText, trainNumbers } = await renderBoard({
+			hideSlowTrains: true,
+		});
+
+		expect(trainNumbers()).toEqual([]);
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+		expect(queryByText(emptyText)).not.toBeInTheDocument();
 	});
 
 	it("shows an error with a retry button when the first load fails", async () => {

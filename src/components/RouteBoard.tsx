@@ -122,19 +122,20 @@ export default function RouteBoard({
 
 	const isFavorite = ({ train }: Entry) =>
 		favorites[train.trainNumber]?.highlighted === true;
+	// A hidden row can't tell about track changes and announcements, so a
+	// favorite is always shown
+	const isHidden = (entry: Entry) =>
+		hideSlowTrains && entry.row.speed === "slow" && !isFavorite(entry);
 	const visible = entries
-		.filter(
-			({ row }) =>
-				!fadedKeys.has(row.key) && !(hideSlowTrains && row.speed === "slow"),
-		)
+		.filter((entry) => !fadedKeys.has(entry.row.key) && !isHidden(entry))
 		.sort(
 			(a, b) =>
 				Number(isFavorite(b)) - Number(isFavorite(a)) ||
 				a.departsAt - b.departsAt,
 		);
-	const hiddenSlowCount = hideSlowTrains
-		? entries.filter(({ row }) => row.speed === "slow" && !row.departed).length
-		: 0;
+	const hiddenSlowCount = entries.filter(
+		(entry) => isHidden(entry) && !entry.row.departed,
+	).length;
 	const shown = visible.slice(0, shownCount);
 
 	const { general, perTrain } = usePassengerMessages({
@@ -161,7 +162,12 @@ export default function RouteBoard({
 	const findName = (code: string) =>
 		stations.find(({ shortCode }) => shortCode === code)?.name;
 
-	const isEmpty = live.status === "ready" && trains.length === 0;
+	// Not judged by `trains`: they include trains that have already left
+	const isEmpty =
+		live.status === "ready" &&
+		!live.isOld &&
+		visible.length === 0 &&
+		hiddenSlowCount === 0;
 
 	return (
 		<div ref={listRef}>
