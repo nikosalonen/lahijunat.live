@@ -204,6 +204,75 @@ describe("fetchTrains", () => {
 		);
 	});
 
+	it("finds the destinations of three stations at once with no station list yet", async () => {
+		const answerIn = (ms: number, body: unknown) => () =>
+			new Promise<Response>((resolve) => {
+				setTimeout(() => resolve(Response.json(body)), ms);
+			});
+		const kerava = {
+			name: "Kerava asema",
+			shortCode: "KE",
+			location: [25, 60],
+		};
+		// Slow enough that all three requests run at the same time
+		serveByUrl(
+			{ graphql: answerIn(100, { data: { stations: [kerava] } }) },
+			answerIn(2_000, trains),
+		);
+
+		const requests = ["HKI", "PSL", "TKL"].map(fetchDestinations);
+		const settled = vi.fn();
+		Promise.all(requests).then(settled, settled);
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect(settled).toHaveBeenCalled();
+		for (const destinations of await Promise.all(requests)) {
+			expect(destinations.map(({ shortCode }) => shortCode)).toContain("KE");
+		}
+
+		// Nothing is left holding up later requests
+		await expect(load()).resolves.toMatchObject({ isFallback: false });
+	});
+
+	it("works in browsers without AbortSignal.timeout", async () => {
+		vi.stubGlobal("AbortSignal", {});
+		serveByUrl(
+			{
+				graphql: async () => Response.json({ data: { stations: [] } }),
+				"passenger-information": async () => Response.json([]),
+				"status.digitraffic.fi": statusIsFine,
+				"station/PSL": async () => new Response("broken", { status: 500 }),
+			},
+			async () => Response.json(trains),
+		);
+
+		const requests = Promise.allSettled([
+			fetchTrains("HKI", "KE"),
+			fetchDestinations("HKI"),
+			fetchStations(),
+			fetchNotices({ stationCodes: ["HKI"], generalOnly: true }),
+			// Fails, so it asks for the status too
+			fetchTrains("PSL", "HKI"),
+		]);
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		expect((await requests).map(({ status }) => status)).toEqual([
+			...Array(4).fill("fulfilled"),
+			"rejected",
+		]);
+		expect(callsTo("passenger-information")).toHaveLength(1);
+		expect(statusCalls()).toHaveLength(1);
+		for (const [, init] of fetchMock.mock.calls) {
+			expect(init?.signal).toBeUndefined();
+		}
+	});
+
+	it("marks an error after too many requests with its status", async () => {
+		serve(async () => new Response("slow down", { status: 429 }));
+
+		await expect(load()).rejects.toMatchObject({ status: 429 });
+	});
+
 	it("still loads trains when passenger notices hang", async () => {
 		serveByUrl({ "passenger-information": hang }, async () =>
 			Response.json(trains),

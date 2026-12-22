@@ -95,11 +95,12 @@ describe("useLiveTrains", () => {
 	});
 
 	it("shows an error until a good answer comes", async () => {
-		const load = vi.fn<Load>().mockRejectedValue(new Error("Failed to fetch"));
+		const load = vi
+			.fn<Load>()
+			.mockRejectedValue(new TypeError("Failed to fetch"));
 		const { result, refresh } = await setup(load);
 
 		expect(result.current.status).toBe("error");
-		// No browser text, so the translated message is shown
 		expect(result.current.error).toEqual({ type: "network" });
 
 		load.mockImplementation(async () => answer());
@@ -108,22 +109,58 @@ describe("useLiveTrains", () => {
 		expect(result.current.error).toBeNull();
 	});
 
-	it("treats a timeout as a network error", async () => {
-		const load = vi
-			.fn<Load>()
-			.mockRejectedValue(new DOMException("signal timed out", "TimeoutError"));
-		const { result } = await setup(load);
+	// Without a message the reader gets the translated text of the type
+	it.each([
+		["no signal, in Safari", new TypeError("Load failed"), "network"],
+		["no signal, in Chrome", new TypeError("Failed to fetch"), "network"],
+		[
+			"a timeout",
+			new DOMException("signal timed out", "TimeoutError"),
+			"network",
+		],
+		[
+			"an ended request",
+			new DOMException("The operation was aborted", "AbortError"),
+			"network",
+		],
+		[
+			"HTTP 500",
+			new Error("Failed to fetch trains: 500 Internal Server Error"),
+			"api",
+		],
+		[
+			"HTTP 429",
+			Object.assign(new Error("Try again later"), { status: 429 }),
+			"rateLimit",
+		],
+	])(
+		"tells the type of an error without its text: %s",
+		async (_, error, type) => {
+			const { result } = await setup(vi.fn<Load>().mockRejectedValue(error));
 
-		expect(result.current.error).toEqual({ type: "network" });
-	});
+			expect(result.current.error).toEqual({ type });
+		},
+	);
 
-	it("keeps the message of other errors", async () => {
-		const load = vi.fn<Load>().mockRejectedValue(new Error("Rate limit"));
-		const { result } = await setup(load);
+	it("passes on what Digitraffic says about its own disruption", async () => {
+		const serviceStatus = {
+			isDown: true,
+			affectedSystems: [],
+			issues: [{ title: "Junatiedoissa häiriö", createdAt: "", severity: "" }],
+			statusPageUrl: "",
+		};
+		const { result } = await setup(
+			vi
+				.fn<Load>()
+				.mockRejectedValue(
+					Object.assign(new TypeError("Load failed"), { serviceStatus }),
+				),
+		);
 
 		expect(result.current.error).toEqual({
-			type: "rateLimit",
-			message: "Rate limit",
+			type: "serviceDown",
+			message: "Junatiedoissa häiriö",
+			serviceStatus,
 		});
 	});
 

@@ -126,7 +126,8 @@ const answerWith = (...trains: Train[]) =>
 
 const failToLoad = () => {
 	vi.spyOn(console, "error").mockImplementation(() => {});
-	vi.mocked(fetchTrains).mockRejectedValue(new Error("Failed to fetch"));
+	// The text is Safari's
+	vi.mocked(fetchTrains).mockRejectedValue(new TypeError("Load failed"));
 };
 
 /** Second by second, because the board is only drawn when an `act` ends. */
@@ -660,6 +661,100 @@ describe("without trains", () => {
 		await advance(MINUTE + 8000);
 
 		expect(getByText(emptyText)).toBeInTheDocument();
+	});
+
+	describe("after a return from the background", () => {
+		/** Shows the page an hour later. The request stays open until answered. */
+		const returnAfterAnHour = async () => {
+			await setVisibility("hidden");
+			vi.setSystemTime(at(62));
+			let answer = (..._: Train[]) => {};
+			vi.mocked(fetchTrains).mockReturnValue(
+				new Promise((resolve) => {
+					answer = (...trains) =>
+						resolve({ trains, fetchedAt: Date.now(), isFallback: false });
+				}),
+			);
+			await setVisibility("visible");
+			await settle();
+			return (...trains: Train[]) => act(async () => answer(...trains));
+		};
+
+		it("shows placeholder rows, not the empty text, when every train has left", async () => {
+			answerWith(train("1", 2), train("2", 20));
+			const { container, getByTestId, queryByText, trainNumbers } =
+				await renderBoard();
+			const placeholder = () => container.querySelector('[aria-busy="true"]');
+			const answer = await returnAfterAnHour();
+
+			expect(trainNumbers()).toEqual([]);
+			expect(queryByText(emptyText)).not.toBeInTheDocument();
+			expect(getByTestId("old-data")).toBeEmptyDOMElement();
+			expect(placeholder()).toBeInTheDocument();
+
+			// The old-data line takes over when the answer is slow
+			await advance(6000);
+			expect(getByTestId("old-data")).toHaveTextContent("Tiedot klo 10.41.");
+			expect(placeholder()).not.toBeInTheDocument();
+			expect(queryByText(emptyText)).not.toBeInTheDocument();
+
+			await answer(train("3", 70));
+			expect(trainNumbers()).toEqual(["3"]);
+			expect(getByTestId("old-data")).toBeEmptyDOMElement();
+		});
+
+		it("shows placeholder rows when only hidden slow trains are left", async () => {
+			answerWith(
+				train("1", 2),
+				train("2", 5),
+				train("3", 80, { duration: 45 }),
+			);
+			const { container, getByText } = await renderBoard({
+				hideSlowTrains: true,
+			});
+			await returnAfterAnHour();
+
+			expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+			expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+		});
+
+		it("shows the empty text once a new answer says so", async () => {
+			answerWith(train("1", 2));
+			const { container, getByText } = await renderBoard();
+			const answer = await returnAfterAnHour();
+
+			await answer();
+
+			expect(getByText(emptyText)).toBeInTheDocument();
+			expect(
+				container.querySelector('[aria-busy="true"]'),
+			).not.toBeInTheDocument();
+		});
+	});
+
+	it("keeps the empty text between refreshes, which are 10 minutes apart", async () => {
+		// Like the real one: a copy is good for 2 minutes and keeps its own time
+		let copy = { trains: [], fetchedAt: 0, isFallback: false };
+		const requestedAt: number[] = [];
+		vi.mocked(fetchTrains).mockImplementation(async () => {
+			if (Date.now() - copy.fetchedAt > 2 * MINUTE) {
+				copy = { ...copy, fetchedAt: Date.now() };
+				requestedAt.push(Date.now());
+			}
+			return copy;
+		});
+		const { getByTestId } = await renderBoard();
+
+		const missingAt: number[] = [];
+		for (let second = 1; second <= 25 * 60; second++) {
+			await advance(1000);
+			if (getByTestId("no-trains").textContent !== emptyText) {
+				missingAt.push(second);
+			}
+		}
+
+		expect(missingAt).toEqual([]);
+		expect(requestedAt).toHaveLength(3);
 	});
 
 	it("does not say that no train runs when slow trains are hidden", async () => {

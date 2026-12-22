@@ -9,21 +9,19 @@ const SLOW_REFRESH_MS = 5_000;
 const TIME_UPDATE_INTERVAL = 1000;
 
 export interface LoadError {
-	type:
-		| "network"
-		| "api"
-		| "notFound"
-		| "rateLimit"
-		| "serviceDown"
-		| "generic";
+	type: "network" | "api" | "rateLimit" | "serviceDown" | "generic";
 	message?: string;
 	serviceStatus?: ServiceStatusInfo;
 }
 
+/** What browsers call an error when no answer comes. */
+const NETWORK_ERROR_NAMES = ["TypeError", "TimeoutError", "AbortError"];
+
 function toLoadError(err: unknown): LoadError {
 	if (!(err instanceof Error)) return { type: "generic" };
 
-	const { serviceStatus } = err as Error & {
+	const { name, status, serviceStatus } = err as Error & {
+		status?: number;
 		serviceStatus?: ServiceStatusInfo;
 	};
 	if (serviceStatus?.isDown) {
@@ -34,23 +32,10 @@ function toLoadError(err: unknown): LoadError {
 		};
 	}
 
-	const message = err.message.toLowerCase();
-	let type: LoadError["type"] = "generic";
-	if (
-		err.name === "TimeoutError" ||
-		message.includes("network") ||
-		message.includes("fetch")
-	) {
-		type = "network";
-	} else if (message.includes("rate limit") || message.includes("too many")) {
-		type = "rateLimit";
-	} else if (message.includes("not found") || message.includes("404")) {
-		type = "notFound";
-	} else if (message.includes("api") || message.includes("server")) {
-		type = "api";
-	}
-	// The browser's network messages are English jargon; show our own text
-	return type === "network" ? { type } : { type, message: err.message };
+	// Error texts are in English and differ between browsers, so they neither
+	// decide the type nor reach the reader, who gets the type's translated text
+	if (NETWORK_ERROR_NAMES.includes(name)) return { type: "network" };
+	return { type: status === 429 ? "rateLimit" : "api" };
 }
 
 export interface LoadOptions {
@@ -76,6 +61,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 		status: "loading" as "loading" | "ready" | "error",
 		error: null as LoadError | null,
 		fetchedAt: null as number | null,
+		answeredAt: null as number | null,
 		lastRefreshFailed: false,
 	});
 	const [now, setNow] = useState(new Date());
@@ -136,6 +122,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 					status: "ready",
 					error: null,
 					fetchedAt,
+					answeredAt: answeredAt.getTime(),
 					// A reused copy is no proof that the network works again
 					lastRefreshFailed:
 						isFallback ||
@@ -237,6 +224,13 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 		fetchedAt !== null &&
 		now.getTime() - fetchedAt > OLD_DATA_MS &&
 		(lastRefreshFailed || isSlowRefresh);
+	// Not counted from `fetchedAt`: a poll can get a saved copy that is up to 2
+	// minutes old, and the next poll still comes a full interval after that. The
+	// 10 seconds are for its answer to arrive.
+	const isRecent =
+		data.answeredAt !== null &&
+		now.getTime() - data.answeredAt <=
+			Math.max(OLD_DATA_MS, intervalMs + 10_000);
 
 	return {
 		trains,
@@ -245,6 +239,8 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 		error,
 		fetchedAt,
 		isOld,
+		/** False when the app comes back after a while, until the next answer. */
+		isRecent,
 		refreshStartedAt,
 		intervalMs,
 		isPageVisible,

@@ -3,7 +3,7 @@ import { BOARD_COLUMNS, ROUTE_ROW_HEIGHT } from "./BoardRow";
 const ROW_COUNT = 9;
 const PLACEHOLDER = "rounded bg-board-line";
 
-/** Empty rows, the size of real ones, while the first trains load. */
+/** Empty rows, the size of real ones, while trains load. */
 export default function BoardSkeleton() {
 	return (
 		<output class="block bg-board" aria-busy="true">

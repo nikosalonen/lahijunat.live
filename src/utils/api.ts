@@ -62,6 +62,13 @@ const REQUEST_TIMEOUT_MS = 10_000;
 // A failed load waits for the status check, so it must not hang either
 const STATUS_TIMEOUT_MS = 5_000;
 
+/**
+ * Ends a request after the given time. Browsers older than Safari 16 and
+ * Chrome 103 can't do that; there the request goes without a limit.
+ */
+const timeoutSignal = (ms: number): AbortSignal | undefined =>
+	AbortSignal.timeout?.(ms);
+
 // Rate limiting configuration
 const RATE_LIMIT_CONFIG = {
 	MAX_CONCURRENT_REQUESTS: 3,
@@ -124,7 +131,10 @@ async function makeRequestWithBackoff(
 
 		if (response.status === 429) {
 			if (retryCount >= RATE_LIMIT_CONFIG.RETRY_COUNT) {
-				throw new Error("Rate limit exceeded. Please try again later.");
+				throw Object.assign(
+					new Error("Rate limit exceeded. Please try again later."),
+					{ status: response.status },
+				);
 			}
 
 			const delayMs = Math.min(
@@ -241,7 +251,7 @@ async function fetchDigitrafficStatus(): Promise<ServiceStatusInfo> {
 	try {
 		const response = await fetch(ENDPOINTS.STATUS, {
 			headers: { Accept: "application/json" },
-			signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
+			signal: timeoutSignal(STATUS_TIMEOUT_MS),
 		});
 
 		if (!response.ok) {
@@ -622,7 +632,7 @@ async function fetchStationsFromApi(): Promise<Station[]> {
 				method: "POST",
 				headers: DEFAULT_HEADERS,
 				body: JSON.stringify({ query: STATION_QUERY }),
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				signal: timeoutSignal(REQUEST_TIMEOUT_MS),
 			}),
 		);
 
@@ -715,7 +725,8 @@ export async function fetchTrainsLeavingFromStation(
 		return cached;
 	}
 
-	return makeRateLimitedRequest(`destinations-${stationCode}`, async () => {
+	const key = `destinations-${stationCode}`;
+	const shortCodes = await makeRateLimitedRequest(key, async () => {
 		console.log(`[API] Fetching trains from station: ${stationCode}`);
 		const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}?arrived_trains=100&arriving_trains=100&departed_trains=100&departing_trains=100&include_nonstopping=false&train_categories=Commuter`;
 		console.log(`[API] Request URL: ${url}`);
@@ -723,7 +734,7 @@ export async function fetchTrainsLeavingFromStation(
 		const response = await makeRequestWithBackoff(() =>
 			fetch(url, {
 				headers: DEFAULT_HEADERS,
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				signal: timeoutSignal(REQUEST_TIMEOUT_MS),
 			}),
 		);
 
@@ -745,22 +756,8 @@ export async function fetchTrainsLeavingFromStation(
 			`[API] Received ${data.length} trains for station ${stationCode}`,
 		);
 
-		// Early return if no trains - no destinations to process
-		if (data.length === 0) {
-			console.log(
-				`[API] No trains found for ${stationCode}, returning empty destinations`,
-			);
-			const result: Station[] = [];
-			// Cache the empty result
-			destinationCache.set(stationCode, {
-				data: result,
-				timestamp: Date.now(),
-			});
-			return result;
-		}
-
 		// Extract unique station codes more efficiently, excluding current station
-		const shortCodes = new Set<string>();
+		const codes = new Set<string>();
 		for (const train of data) {
 			for (const row of train.timeTableRows) {
 				if (
@@ -768,55 +765,57 @@ export async function fetchTrainsLeavingFromStation(
 					row.trainStopping &&
 					row.stationShortCode !== stationCode
 				) {
-					shortCodes.add(row.stationShortCode);
+					codes.add(row.stationShortCode);
 				}
 			}
 		}
+		return codes;
+	});
 
+	console.log(
+		`[API] Found ${shortCodes.size} unique destination stations for ${stationCode}`,
+	);
+
+	// Early return if no destination codes found
+	if (shortCodes.size === 0) {
 		console.log(
-			`[API] Found ${shortCodes.size} unique destination stations for ${stationCode}`,
+			`[API] No destination codes found for ${stationCode}, returning empty destinations`,
 		);
-
-		// Early return if no destination codes found
-		if (shortCodes.size === 0) {
-			console.log(
-				`[API] No destination codes found for ${stationCode}, returning empty destinations`,
-			);
-			const result: Station[] = [];
-			destinationCache.set(stationCode, {
-				data: result,
-				timestamp: Date.now(),
-			});
-			return result;
-		}
-
-		// Reuse cached station data instead of fetching all stations again
-		console.log("[API] Fetching station details using cached data");
-		const allStations = await fetchStations();
-		console.log(
-			`[API] Received ${allStations.length} stations from cache/GraphQL`,
-		);
-
-		const filteredStations = allStations.filter((station: Station) =>
-			shortCodes.has(station.shortCode),
-		);
-
-		console.log(
-			`[API] Filtered to ${filteredStations.length} valid destination stations for ${stationCode}`,
-		);
-
-		// Stations are already in the correct format from fetchStations()
-		const result = filteredStations;
-
-		// Cache the result
+		const result: Station[] = [];
 		destinationCache.set(stationCode, {
 			data: result,
 			timestamp: Date.now(),
 		});
-		cleanupCache(destinationCache);
-
 		return result;
+	}
+
+	// After the request above, not inside it: this one may need a slot of its
+	// own, and three stations at once would wait for each other forever
+	console.log("[API] Fetching station details using cached data");
+	const allStations = await fetchStations();
+	console.log(
+		`[API] Received ${allStations.length} stations from cache/GraphQL`,
+	);
+
+	const filteredStations = allStations.filter((station: Station) =>
+		shortCodes.has(station.shortCode),
+	);
+
+	console.log(
+		`[API] Filtered to ${filteredStations.length} valid destination stations for ${stationCode}`,
+	);
+
+	// Stations are already in the correct format from fetchStations()
+	const result = filteredStations;
+
+	// Cache the result
+	destinationCache.set(stationCode, {
+		data: result,
+		timestamp: Date.now(),
 	});
+	cleanupCache(destinationCache);
+
+	return result;
 }
 
 export interface TrainsResult {
@@ -859,7 +858,7 @@ export async function fetchTrains(
 			const response = await makeRequestWithBackoff(() =>
 				fetch(url, {
 					headers: DEFAULT_HEADERS,
-					signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
 				}),
 			);
 
@@ -1197,7 +1196,7 @@ async function requestPassengerInfo(
 		const response = await makeRequestWithBackoff(() =>
 			fetch(url, {
 				headers: DEFAULT_HEADERS,
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				signal: timeoutSignal(REQUEST_TIMEOUT_MS),
 			}),
 		);
 		if (!response.ok) {

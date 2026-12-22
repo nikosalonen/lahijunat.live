@@ -17,6 +17,8 @@ interface Props {
 	onShowMore: () => void;
 	/** How many slow trains the reader has chosen not to see. */
 	hiddenSlowCount?: number;
+	/** Not the same as having trains: they include ones that have left. */
+	hasRows: boolean;
 	/** The rows, each an `<li>`. */
 	children: ComponentChildren;
 }
@@ -28,6 +30,7 @@ export default function BoardFrame({
 	hasMore,
 	onShowMore,
 	hiddenSlowCount = 0,
+	hasRows,
 	children,
 }: Props) {
 	if (live.error) {
@@ -46,6 +49,10 @@ export default function BoardFrame({
 		live.isOld && live.fetchedAt !== null
 			? formatTime(new Date(live.fetchedAt).toISOString())
 			: null;
+	const lacksRows = live.status === "ready" && !live.isOld && !hasRows;
+	// Once the trains of an older answer have left, only a new one can tell
+	// whether more are coming
+	const isLoading = live.status === "loading" || (lacksRows && !live.isRecent);
 
 	return (
 		<section class="bg-board text-board-ink">
@@ -89,14 +96,14 @@ export default function BoardFrame({
 				<span class="text-right">{t("boardLeavesIn")}</span>
 			</div>
 
-			{live.status === "loading" ? <BoardSkeleton /> : <ol>{children}</ol>}
+			{isLoading ? <BoardSkeleton /> : <ol>{children}</ol>}
 
 			{hiddenSlowCount > 0 && (
 				<p class="border-t border-board-line px-2.5 py-3 text-sm text-board-dim min-[360px]:px-3.5">
 					{tf("boardSlowHidden", { count: hiddenSlowCount })}
 				</p>
 			)}
-			{hasMore && (
+			{hasMore && !isLoading && (
 				<div class="border-t border-board-line p-3 text-center">
 					<button
 						type="button"

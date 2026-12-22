@@ -167,6 +167,7 @@ export default function RouteBoard({
 	const isEmpty =
 		live.status === "ready" &&
 		!live.isOld &&
+		live.isRecent &&
 		visible.length === 0 &&
 		hiddenSlowCount === 0;
 
@@ -178,6 +179,7 @@ export default function RouteBoard({
 				hasMore={visible.length > shown.length}
 				onShowMore={() => setShownCount((count) => count + TRAINS_PER_STEP)}
 				hiddenSlowCount={hiddenSlowCount}
+				hasRows={shown.length > 0}
 			>
 				{shown.map(({ train, row }) => (
 					<BoardRow
