@@ -33,6 +33,19 @@
 	--shadow-brand-medium: 0 4px 16px rgba(140, 71, 153, 0.12);
 	--shadow-brand-strong: 0 8px 32px rgba(140, 71, 153, 0.16);
 
+	/* Departure board, light values. The dark ones are under .dark below. */
+	--color-board: #ffffff;
+	--color-board-ink: #111827;
+	--color-board-dim: #5b6474;
+	--color-board-line: #dfe3ea;
+	--color-board-open: #f4f5f8;
+	--color-board-warn: #8a5a00;
+	--color-board-on-warn: #ffffff;
+	--color-board-bad: #b42318;
+	--color-board-fav: #f6eef8;
+	--color-board-fav-bar: #8c4799;
+
+	--animate-flip: flip 300ms ease-out;
 	--animate-scale-in: scale-in 0.2s ease-out;
 	--animate-bounce-subtle: bounce-subtle 0.6s ease-in-out;
 	--animate-time-update: time-update 0.6s ease-out;
@@ -41,6 +54,14 @@
 	--animate-announcement-arrive: track-flash 0.8s ease-out 2;
 	--animate-favorite-pop: favorite-pop 0.25s var(--ease-spring) both;
 
+	@keyframes flip {
+		from {
+			transform: rotateX(90deg);
+		}
+		to {
+			transform: none;
+		}
+	}
 	@keyframes scale-in {
 		from {
 			transform: scale(0.95);
@@ -149,6 +170,16 @@
 .dark {
 	/* Dark Mode Overrides */
 	--color-time-flash: #b388ff;
+	--color-board: #0b1220;
+	--color-board-ink: #ffffff;
+	--color-board-dim: #a9b4c9;
+	--color-board-line: #26314a;
+	--color-board-open: #141d30;
+	--color-board-warn: #ffd34d;
+	--color-board-on-warn: #0b1220;
+	--color-board-bad: #ff8f8f;
+	--color-board-fav: #2a1830;
+	--color-board-fav-bar: #b388ff;
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
