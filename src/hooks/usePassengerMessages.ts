@@ -32,6 +32,7 @@ export const getMessageKey = (train: Train) =>
 export function usePassengerMessages({
 	stationCodes,
 	trains,
+	hasTrains,
 	stations,
 	now,
 	isPageVisible,
@@ -39,6 +40,8 @@ export function usePassengerMessages({
 	stationCodes: string[];
 	/** The trains on screen. */
 	trains: Train[];
+	/** Whether any train runs, also when the reader has hidden it. */
+	hasTrains: boolean;
 	stations: Station[];
 	now: Date;
 	isPageVisible: boolean;
@@ -52,7 +55,6 @@ export function usePassengerMessages({
 		}),
 		[trains],
 	);
-	const hasNoTrains = trains.length === 0;
 
 	// As text, so that a new array with the same content does not load again
 	const stationList = stationCodes.join(",");
@@ -95,7 +97,7 @@ export function usePassengerMessages({
 		const poll = async () => {
 			await loadMessages();
 			if (!cancelled) {
-				timeoutId = setTimeout(poll, hasNoTrains ? IDLE_POLL_MS : POLL_MS);
+				timeoutId = setTimeout(poll, hasTrains ? POLL_MS : IDLE_POLL_MS);
 			}
 		};
 		void poll();
@@ -104,7 +106,7 @@ export function usePassengerMessages({
 			cancelled = true;
 			clearTimeout(timeoutId);
 		};
-	}, [stationList, dateList, isPageVisible, hasNoTrains]);
+	}, [stationList, dateList, isPageVisible, hasTrains]);
 
 	const messageStations = useMemo(
 		() => messages.flatMap((message) => message.stations),
@@ -121,10 +123,10 @@ export function usePassengerMessages({
 				language,
 				trainKeys,
 				(code) => getLocalizedStationName(getStationName(code), code),
-				// With nothing to show, a closure notice is the whole story: keep it
+				// When no train runs, a closure notice is the whole story: keep it
 				// visible even outside the hours the station screens would show it
-				{ ignoreDeliveryWindow: hasNoTrains },
+				{ ignoreDeliveryWindow: !hasTrains },
 			),
-		[messages, now, language, trainKeys, getStationName, hasNoTrains],
+		[messages, now, language, trainKeys, getStationName, hasTrains],
 	);
 }

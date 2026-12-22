@@ -807,6 +807,36 @@ describe("notices", () => {
 		expect(openButton("2")).toHaveAccessibleName(/junan tiedotteet$/);
 	});
 
+	it("a notice outside its hours stays away while only hidden slow trains are left", async () => {
+		const nightNotice = notice("night", "Asema on suljettu yöllä.");
+		if (nightNotice.video) {
+			nightNotice.video.deliveryRules = {
+				startDateTime: nightNotice.startValidity,
+				endDateTime: nightNotice.endValidity,
+				startTime: "1:00",
+				endTime: "2:00",
+				weekDays: [],
+				deliveryType: "WHEN",
+			};
+		}
+		vi.mocked(fetchActivePassengerMessages).mockResolvedValue([nightNotice]);
+		answerWith(
+			train("1", 1),
+			train("2", 1),
+			train("3", 1),
+			train("4", 20, { duration: 45 }),
+		);
+		const { getByText, queryByText, trainNumbers } = await renderBoard({
+			hideSlowTrains: true,
+		});
+
+		await advance(2 * MINUTE);
+
+		expect(trainNumbers()).toEqual([]);
+		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
+		expect(queryByText("Asema on suljettu yöllä.")).not.toBeInTheDocument();
+	});
+
 	it("asks for notices only once the trains are there", async () => {
 		let answer = () => {};
 		vi.mocked(fetchTrains).mockReturnValue(
