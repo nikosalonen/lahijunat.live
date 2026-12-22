@@ -48,7 +48,7 @@ const statusIsFine: Answer = async () => Response.json({ systems: [] });
 // Answers the live-train requests with `liveTrains`, the status page with `status`
 const serve = (liveTrains: Answer, status = statusIsFine) => {
 	fetchMock.mockImplementation((url, init) =>
-		String(url).startsWith("https://status.digitraffic.fi")
+		String(url).startsWith("https://status.digitraffic.fi/")
 			? status(init)
 			: liveTrains(init),
 	);
