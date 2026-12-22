@@ -86,7 +86,7 @@ export interface StationStats {
 	lastDeparture: string;
 }
 
-/** Build-time facts for the info row under the station picker. */
+/** Build-time facts for the info row under the trains. */
 export interface RouteInfoData {
 	route: RouteStats | null;
 	station: StationStats | null;

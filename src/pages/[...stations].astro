@@ -114,7 +114,7 @@ const generateBreadcrumbs = () => {
 	return breadcrumbs;
 };
 
-// Feeds the route info row under the station picker and the meta
+// Feeds the route info row under the trains and the meta
 // description's numbers. StationManager finds the station objects in its own
 // list, so only the figures travel in the island's props.
 const routeInfo = buildRouteInfo(validFromStation, validToStation, stations);
@@ -134,7 +134,7 @@ const breadcrumbs = generateBreadcrumbs();
 ---
 
 <Layout title={pageTitle} description={pageDescription} breadcrumbs={breadcrumbs} stations={stations} robots={robots} apiPreconnect="always">
-	<div class="py-4 sm:py-8">
+	<div class="sm:py-8">
 		<StationManager
 			client:load
 			stations={stations}

@@ -11,7 +11,7 @@ const stations = await fetchStations();
   stations={stations}
   apiPreconnect="returning"
 >
-  <div class="py-4 sm:py-8">
+  <div class="sm:py-8">
     <StationManager client:load stations={stations} />
   </div>
 </Layout>

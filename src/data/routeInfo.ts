@@ -6,7 +6,7 @@ import { getStationPlace, getTicket } from "./stationInfo";
 
 /**
  * Server-only, like routeStats.ts: the facts for the info row under the
- * station picker, for a route, or for a single station when `to` is null.
+ * trains, for a route, or for a single station when `to` is null.
  */
 export const buildRouteInfo = (
 	from: string | null,
