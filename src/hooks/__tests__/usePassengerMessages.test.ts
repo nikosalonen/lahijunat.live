@@ -49,14 +49,19 @@ const advance = (ms: number) =>
 		await vi.advanceTimersByTimeAsync(ms);
 	});
 
-const setup = async (
-	initialProps: { trains?: Train[]; isPageVisible?: boolean } = {},
-) => {
+interface Props {
+	trains?: Train[];
+	hasTrains?: boolean;
+	isPageVisible?: boolean;
+}
+
+const setup = async (initialProps: Props = {}) => {
 	const hook = renderHook(
-		(props: { trains?: Train[]; isPageVisible?: boolean }) =>
+		(props: Props) =>
 			usePassengerMessages({
 				stationCodes: ["HKI", "KE"],
 				trains: [nightTrain],
+				hasTrains: true,
 				stations,
 				now,
 				isPageVisible: true,
@@ -123,7 +128,7 @@ describe("usePassengerMessages", () => {
 		await advance(MINUTE);
 		expect(fetchActivePassengerMessages).toHaveBeenCalled();
 
-		rerender({ trains: [] });
+		rerender({ trains: [], hasTrains: false });
 		await advance(0);
 		vi.mocked(fetchActivePassengerMessages).mockClear();
 		await advance(5 * MINUTE - 1);
@@ -159,7 +164,11 @@ describe("usePassengerMessages", () => {
 		const { result, rerender } = await setup();
 		expect(result.current.general).toEqual([]);
 
-		rerender({ trains: [] });
+		// The reader has hidden every train that still runs
+		rerender({ trains: [], hasTrains: true });
+		expect(result.current.general).toEqual([]);
+
+		rerender({ trains: [], hasTrains: false });
 		expect(result.current.general.map(({ id }) => id)).toEqual(["closure"]);
 	});
 

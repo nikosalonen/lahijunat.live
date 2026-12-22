@@ -194,6 +194,7 @@ export default function StationBoard({
 	const { general, perTrain } = usePassengerMessages({
 		stationCodes: [stationCode],
 		trains: entries.map(({ train }) => train),
+		hasTrains: entries.length > 0,
 		stations,
 		now,
 		// Requests share a few slots, so notices wait until the trains are here

@@ -79,6 +79,8 @@ export function useLiveTrains({ load, getInterval }: Args) {
 
 	// The request whose answer counts; null when none is running
 	const runningRef = useRef<symbol | null>(null);
+	// The reader asked for a refresh while another load was running
+	const isManualWaitingRef = useRef(false);
 	const getIntervalRef = useRef(getInterval);
 	getIntervalRef.current = getInterval;
 
@@ -86,18 +88,22 @@ export function useLiveTrains({ load, getInterval }: Args) {
 	useEffect(() => {
 		return () => {
 			runningRef.current = null;
+			isManualWaitingRef.current = false;
 		};
 	}, [load]);
 
 	const runLoad = useCallback(
-		async (options: LoadOptions) => {
+		async function runLoad(options: LoadOptions) {
 			if (runningRef.current) {
 				console.debug("[useLiveTrains] Skipping overlapping refresh");
+				if (options.isManual) isManualWaitingRef.current = true;
 				return;
 			}
 			const request = Symbol();
 			runningRef.current = request;
-			setRefreshStartedAt(Date.now());
+			const startedAt = Date.now();
+			let hasNewData = false;
+			setRefreshStartedAt(startedAt);
 			setIsRefreshing(true);
 
 			try {
@@ -109,6 +115,7 @@ export function useLiveTrains({ load, getInterval }: Args) {
 				} = await load(options);
 				if (runningRef.current !== request) return;
 
+				hasNewData = !isFallback && fetchedAt >= startedAt;
 				const answeredAt = new Date();
 				setNow(answeredAt);
 
@@ -146,6 +153,9 @@ export function useLiveTrains({ load, getInterval }: Args) {
 				if (runningRef.current === request) {
 					runningRef.current = null;
 					setIsRefreshing(false);
+					const isManualWaiting = isManualWaitingRef.current;
+					isManualWaitingRef.current = false;
+					if (isManualWaiting && !hasNewData) void runLoad({ isManual: true });
 				}
 			}
 		},
