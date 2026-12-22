@@ -196,9 +196,12 @@ describe("useLiveTrains", () => {
 		await refresh();
 		await refresh();
 
-		await advance(121_000);
-
+		await advance(120_000);
+		expect(result.current.isOld).toBe(false);
+		load.mockClear();
+		await advance(1000);
 		expect(result.current.isOld).toBe(true);
+		expect(load).not.toHaveBeenCalled();
 	});
 
 	it("keeps the trains when a later refresh throws", async () => {
