@@ -50,6 +50,9 @@ export const getDepartureDate = (row: Train["timeTableRows"][0]): Date => {
 	return new Date(row.actualTime ?? row.liveEstimateTime ?? row.scheduledTime);
 };
 
+/** How long past its departure time a train counts as gone, so that one with no actualTime does not flicker. */
+export const DEPARTED_HYSTERESIS_MS = 2_000;
+
 /**
  * Resolve a timetable row into an arrival moment using live estimates when available.
  */

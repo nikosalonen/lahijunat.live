@@ -2,7 +2,7 @@
 import type { Station, Train } from "../types";
 import { parseLiveTrainsResponse } from "./liveTrainsResponse";
 import type { PassengerInformationMessage } from "./passengerInfo";
-import { getDepartureDate } from "./trainUtils";
+import { DEPARTED_HYSTERESIS_MS, getDepartureDate } from "./trainUtils";
 
 /**
  * Resolve the app version from environment variables or package.json as a fallback.
@@ -916,8 +916,6 @@ export async function fetchTrains(
 /**
  * Normalise and filter raw API train data so downstream consumers only see valid journeys.
  */
-const DEPARTED_HYSTERESIS_MS = 2_000; // 2 seconds to avoid flicker when no actualTime
-
 function processTrainData(
 	data: Train[],
 	stationCode: string,
