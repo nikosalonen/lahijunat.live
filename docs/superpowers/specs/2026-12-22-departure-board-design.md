@@ -103,7 +103,9 @@ pickers always open above it.
   in red across the last two columns.
 - **Favourite:** pinned to the top as today, with a purple tint, a bar on the left
   edge and a heart.
-- **Departed:** fades out as today.
+- **Departed:** a train past its time stays, with 0 minutes left, until Digitraffic
+  reports that it has left. Then it fades out as today. Without a report it goes after
+  2 minutes, or after 2 hours when it is late by an unknown time.
 - **Announcement for one train:** a warning icon on the second line. The text is in
   the opened row. A new one still pulses, and still shows a toast for a favourite.
 

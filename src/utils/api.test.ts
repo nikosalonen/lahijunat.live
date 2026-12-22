@@ -128,6 +128,18 @@ describe("fetchTrains", () => {
 		expect(liveTrainCalls()).toHaveLength(1);
 	});
 
+	it("reuses a copy for only 30 seconds while a train's departure is not reported", async () => {
+		await load();
+		vi.setSystemTime(new Date("2026-12-22T10:30:30Z"));
+		await load();
+		const calls = liveTrainCalls().length;
+
+		// `load` ends a minute after the answer
+		await fetchTrains("HKI", "KE");
+
+		expect(liveTrainCalls()).toHaveLength(calls + 1);
+	});
+
 	it("asks the server when told to skip a fresh copy", async () => {
 		const first = await load();
 

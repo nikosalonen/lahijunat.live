@@ -94,7 +94,6 @@ const train = (
 	cancelled: false,
 	commuterLineID: "K",
 	trainNumber,
-	isDeparted: false,
 	timeTableRows: [
 		stop("HKI", "DEPARTURE", minutes, departure),
 		stop("KE", "ARRIVAL", minutes + duration),
@@ -417,21 +416,48 @@ describe("departed trains", () => {
 		expect(trainNumbers()).toEqual(["2"]);
 	});
 
-	it("keeps a train that has just left for a moment, then removes it", async () => {
+	it("keeps a train at the platform until its departure is reported, then fades it out", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers } = await renderBoard();
 
-		await advance(MINUTE + 3000);
+		await advance(MINUTE + 50_000);
+		expect(row("1")).not.toHaveClass("grayscale");
+		expect(row("1")).toHaveTextContent("0 min");
+
+		answerWith(
+			train("1", 1, { departure: { actualTime: at(1.8) } }),
+			train("2", 20),
+		);
+		// The next poll brings the report
+		await advance(16_000);
+		expect(trainNumbers()).toEqual(["2"]);
+	});
+
+	it("fades a train out after 2 minutes when no report comes", async () => {
+		answerWith(train("1", 1), train("2", 20));
+		const { row, trainNumbers } = await renderBoard();
+
+		await advance(3 * MINUTE + 1000);
 		expect(row("1")).toHaveClass("grayscale");
 
 		await advance(4000);
 		expect(trainNumbers()).toEqual(["2"]);
 	});
 
+	it("keeps a train that is late by an unknown time", async () => {
+		answerWith(
+			train("1", -72, { departure: { unknownDelay: true } }),
+			train("2", 20),
+		);
+		const { row, trainNumbers } = await renderBoard();
+		expect(trainNumbers()).toEqual(["1", "2"]);
+		expect(row("1")).toHaveTextContent("Myöhässä");
+	});
+
 	it("a second message that the same row has faded changes nothing", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers } = await renderBoard();
-		await advance(MINUTE + 5000);
+		await advance(3 * MINUTE + 3000);
 		const faded = row("1") as HTMLElement;
 
 		act(() => {
@@ -445,12 +471,12 @@ describe("departed trains", () => {
 	it("shows a train again when new data says it has not left", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers, update } = await renderBoard();
-		await advance(MINUTE + 8000);
+		await advance(3 * MINUTE + 8000);
 		expect(trainNumbers()).toEqual(["2"]);
 
 		answerWith(
 			train("1", 1, {
-				departure: { liveEstimateTime: at(4), differenceInMinutes: 3 },
+				departure: { liveEstimateTime: at(5), differenceInMinutes: 4 },
 			}),
 			train("2", 20),
 		);
@@ -458,7 +484,7 @@ describe("departed trains", () => {
 		expect(trainNumbers()).toEqual(["1", "2"]);
 
 		// It fades out again when it does leave, instead of disappearing
-		await advance(3 * MINUTE - 5000);
+		await advance(4 * MINUTE - 7000);
 		expect(row("1")).toHaveClass("grayscale");
 	});
 });
@@ -550,7 +576,7 @@ describe("slow trains", () => {
 		answerWith(...usual, slow("4", 1), slow("5", 25));
 		const { getByText } = await renderBoard({ hideSlowTrains: true });
 
-		await advance(MINUTE + 5000);
+		await advance(3 * MINUTE + 1000);
 
 		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
 	});
@@ -658,7 +684,7 @@ describe("without trains", () => {
 		const { getByText, queryByText } = await renderBoard();
 		expect(queryByText(emptyText)).not.toBeInTheDocument();
 
-		await advance(MINUTE + 8000);
+		await advance(3 * MINUTE + 8000);
 
 		expect(getByText(emptyText)).toBeInTheDocument();
 	});
@@ -830,7 +856,7 @@ describe("notices", () => {
 			hideSlowTrains: true,
 		});
 
-		await advance(2 * MINUTE);
+		await advance(4 * MINUTE);
 
 		expect(trainNumbers()).toEqual([]);
 		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();

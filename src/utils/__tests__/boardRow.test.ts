@@ -156,7 +156,7 @@ describe("buildBoardRow", () => {
 		[30, 0],
 		[1830, 30],
 		[1860, null],
-		[-1, null],
+		[-1, 0],
 	])("counts %i seconds to departure as %s minutes", (seconds, minutes) => {
 		const model = build(train({ scheduledTime: at(seconds) }));
 		expect(model.minutesLeft).toBe(minutes);
@@ -257,22 +257,49 @@ describe("buildBoardRow", () => {
 		expect(model.arrivalTime).toBe(at(1800));
 	});
 
-	it("is not departed 1 second past the departure", () => {
-		expect(build(train({ scheduledTime: at(-1) })).departed).toBe(false);
+	it("a train past its time stays, with 0 minutes left, until its departure is reported", () => {
+		expect(build(train({ scheduledTime: at(-90) }))).toMatchObject({
+			departed: false,
+			minutesLeft: 0,
+			leavingSoon: true,
+		});
+		expect(
+			build(train({ scheduledTime: at(-90), actualTime: at(-20) })),
+		).toMatchObject({ departed: true, minutesLeft: null, leavingSoon: false });
 	});
 
-	it("marks a train departed from the clock alone", () => {
+	it("a report from a later stop also means that the train has left", () => {
 		const model = build(
-			train({ scheduledTime: at(-2) }, {}, { isDeparted: false }),
+			train({ scheduledTime: at(-90) }, { actualTime: at(-10) }),
 		);
 		expect(model.departed).toBe(true);
-		expect(model.minutesLeft).toBeNull();
 	});
 
-	it("marks a train departed when the API layer says so", () => {
-		const model = build(train({}, {}, { isDeparted: true }));
-		expect(model.departed).toBe(true);
-		expect(model.minutesLeft).toBeNull();
+	it("gives up waiting for the report after 2 minutes", () => {
+		expect(build(train({ scheduledTime: at(-119) })).departed).toBe(false);
+		expect(build(train({ scheduledTime: at(-120) })).departed).toBe(true);
+	});
+
+	describe("a train that is late by an unknown time", () => {
+		const late = (departure: Partial<TimeTableRow>) =>
+			build(train({ unknownDelay: true, ...departure }));
+
+		it("stays for 2 hours, without minutes left", () => {
+			expect(late({ scheduledTime: at(-72 * 60) })).toMatchObject({
+				departed: false,
+				unknownDelay: true,
+				minutesLeft: null,
+			});
+			expect(late({ scheduledTime: at(-120 * 60) }).departed).toBe(true);
+		});
+
+		it("waits only 2 minutes when it has an estimate or is cancelled", () => {
+			const scheduledTime = at(-600);
+			expect(late({ scheduledTime, liveEstimateTime: at(-120) }).departed).toBe(
+				true,
+			);
+			expect(late({ scheduledTime, cancelled: true }).departed).toBe(true);
+		});
 	});
 
 	it("calls a trip slow from its scheduled length", () => {

@@ -1,4 +1,4 @@
-import type { Duration, Train } from "../types";
+import type { Duration, TimeTableRow, Train } from "../types";
 
 /**
  * Format an ISO date string as a Finnish time in Helsinki time, whatever
@@ -50,8 +50,46 @@ export const getDepartureDate = (row: Train["timeTableRows"][0]): Date => {
 	return new Date(row.actualTime ?? row.liveEstimateTime ?? row.scheduledTime);
 };
 
-/** How long past its departure time a train counts as gone, so that one with no actualTime does not flicker. */
-export const DEPARTED_HYSTERESIS_MS = 2_000;
+/** How long past its time a train waits for the report that it has left. */
+export const DEPARTURE_REPORT_LIMIT_MS = 2 * 60_000;
+/** The same for a train that is late by an unknown time. */
+const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
+
+/** A train past its time that may still be at the platform. */
+export const isWaitingForReport = (
+	departure: TimeTableRow,
+	now: number,
+): boolean => {
+	const lateBy = now - getDepartureDate(departure).getTime();
+	return (
+		!departure.actualTime && lateBy >= 0 && lateBy < DEPARTURE_REPORT_LIMIT_MS
+	);
+};
+
+/** Whether the train has no departure time to go by, not even an estimate. */
+export const isDepartureTimeUnknown = (departure: TimeTableRow): boolean =>
+	departure.unknownDelay === true &&
+	!departure.liveEstimateTime &&
+	!departure.cancelled;
+
+/**
+ * Whether a train has left. `rows` starts from the departure.
+ *
+ * Most trains leave some seconds after their time, and Digitraffic reports it
+ * about half a minute later. Until then the train is taken to be at the
+ * platform. The limits are for reports that never come, or can't reach a phone
+ * without a signal.
+ */
+export function hasDeparted(rows: TimeTableRow[], now: number): boolean {
+	// A later stop's report will do, in case this station's went missing
+	if (rows.some(({ actualTime }) => actualTime)) return true;
+
+	const [departure] = rows;
+	const limit = isDepartureTimeUnknown(departure)
+		? UNKNOWN_DELAY_LIMIT_MS
+		: DEPARTURE_REPORT_LIMIT_MS;
+	return now - getDepartureDate(departure).getTime() >= limit;
+}
 
 /**
  * Resolve a timetable row into an arrival moment using live estimates when available.

@@ -16,7 +16,10 @@ import {
 } from "../utils/boardRow";
 import { hapticLight } from "../utils/haptics";
 import { getAdaptiveRefreshInterval } from "../utils/refreshInterval";
-import { getDepartureDate } from "../utils/trainUtils";
+import {
+	DEPARTURE_REPORT_LIMIT_MS,
+	getDepartureDate,
+} from "../utils/trainUtils";
 import { t } from "../utils/translations";
 import BoardFrame from "./BoardFrame";
 import { BoardRow } from "./BoardRow";
@@ -38,8 +41,11 @@ interface Entry {
 }
 
 const TRAINS_PER_STEP = 15;
-/** How long a train that has left may stay on the board. */
-const DEPARTED_GRACE_MS = 2 * 60_000;
+/**
+ * How long past its time a train that has left may still be fading out. Longer
+ * than the wait for its report, so that a train without one fades too.
+ */
+const FADE_LIMIT_MS = DEPARTURE_REPORT_LIMIT_MS + 10_000;
 
 /** The trains from one station to another. Give it a `key` with the route. */
 export default function RouteBoard({
@@ -98,10 +104,7 @@ export default function RouteBoard({
 						stationShortCode === stationCode && type === "DEPARTURE",
 				);
 				if (!departure) return [];
-				// Judged by the clock, so it also works while the data is old
 				const departsAt = getDepartureDate(departure).getTime();
-				if (now.getTime() - departsAt > DEPARTED_GRACE_MS) return [];
-
 				const row = buildBoardRow(
 					train,
 					stationCode,
@@ -109,7 +112,10 @@ export default function RouteBoard({
 					now,
 					routeDurations,
 				);
-				return row ? [{ train, row, departsAt }] : [];
+				if (!row) return [];
+				const isLongGone =
+					row.departed && now.getTime() - departsAt > FADE_LIMIT_MS;
+				return isLongGone ? [] : [{ train, row, departsAt }];
 			}),
 		[trains, now, stationCode, destinationCode, routeDurations],
 	);
