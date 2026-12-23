@@ -1,11 +1,9 @@
 import type { Train } from "../types";
 import { getFinalStop } from "./boardRow";
-import { getDepartureDate } from "./trainUtils";
+import { getDepartureDate, hasDeparted } from "./trainUtils";
 
 /** How many departures a station board asks for at a time. */
 export const STATION_BATCH = 30;
-
-const PAST_LIMIT_MS = 2 * 60_000;
 
 /**
  * True when the answer was cut off at `limit`, so more trains are to come.
@@ -58,7 +56,7 @@ export function expandDepartures(
 				};
 				return { entry, time };
 			})
-			.filter(({ time }) => now - time <= PAST_LIMIT_MS),
+			.filter(({ entry }) => !hasDeparted(entry.timeTableRows, now)),
 	);
 
 	// A full answer was cut off somewhere. Past the last train's first departure,
