@@ -83,8 +83,9 @@ const RATE_LIMIT_CONFIG = {
 	BASE_DELAY: 1000, // 1 second base delay
 	MAX_DELAY: 30000, // 30 seconds max delay
 	RETRY_COUNT: 3,
-	// Two waits of 20 seconds end in an error no later than four of 10 did
-	BOARD_TIMEOUT_RETRY_COUNT: 1,
+	// How many tries for a board may take longer than other requests get. More
+	// would keep a request slot busy for over a minute.
+	BOARD_SLOW_TRY_LIMIT: 2,
 } as const;
 
 // Route requests sent within this time have the same address, so Digitraffic's
@@ -134,67 +135,46 @@ async function makeRateLimitedRequest<T>(
 	return requestPromise;
 }
 
-/** Some browsers report a time limit as an AbortError. */
-const isTimeout = (error: unknown) =>
-	error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
-
 /**
- * Retry a request with exponential backoff when the API responds with 429 or transient failures.
+ * Try a request again, after a growing delay, when Digitraffic refuses it with
+ * a 429 or no answer comes.
  */
 async function makeRequestWithBackoff(
 	requestFn: () => Promise<Response>,
-	timeoutRetryCount: number = RATE_LIMIT_CONFIG.RETRY_COUNT,
-	retryCount = 0,
+	slowTryLimit = Number.POSITIVE_INFINITY,
 ): Promise<Response> {
-	try {
-		const response = await requestFn();
-
-		if (response.status === 429) {
-			if (retryCount >= RATE_LIMIT_CONFIG.RETRY_COUNT) {
-				throw Object.assign(
-					new Error("Rate limit exceeded. Please try again later."),
-					{ status: response.status },
-				);
-			}
-
-			const delayMs = Math.min(
-				RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
-				RATE_LIMIT_CONFIG.MAX_DELAY,
+	let slowTries = 0;
+	for (let retryCount = 0; ; retryCount++) {
+		const startedAt = Date.now();
+		let failure: unknown;
+		try {
+			const response = await requestFn();
+			if (response.status !== 429) return response;
+			failure = Object.assign(
+				new Error("Rate limit exceeded. Please try again later."),
+				{ status: response.status },
 			);
-
-			console.log(
-				`[API] Rate limited, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
-			);
-			await delay(delayMs);
-
-			return makeRequestWithBackoff(
-				requestFn,
-				timeoutRetryCount,
-				retryCount + 1,
-			);
+		} catch (error) {
+			failure = error;
 		}
 
-		return response;
-	} catch (error) {
-		const maxRetries = isTimeout(error)
-			? timeoutRetryCount
-			: RATE_LIMIT_CONFIG.RETRY_COUNT;
-		if (retryCount < maxRetries) {
-			const delayMs = Math.min(
-				RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
-				RATE_LIMIT_CONFIG.MAX_DELAY,
-			);
-			console.log(
-				`[API] Request failed, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
-			);
-			await delay(delayMs);
-			return makeRequestWithBackoff(
-				requestFn,
-				timeoutRetryCount,
-				retryCount + 1,
-			);
+		if (Date.now() - startedAt > REQUEST_TIMEOUT_MS) slowTries++;
+		if (
+			retryCount >= RATE_LIMIT_CONFIG.RETRY_COUNT ||
+			slowTries >= slowTryLimit
+		) {
+			throw failure;
 		}
-		throw error;
+
+		const delayMs = Math.min(
+			RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
+			RATE_LIMIT_CONFIG.MAX_DELAY,
+		);
+		console.log(
+			`[API] Request failed, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
+			failure,
+		);
+		await delay(delayMs);
 	}
 }
 
@@ -206,7 +186,7 @@ const requestBoard = (url: string) =>
 				headers: DEFAULT_HEADERS,
 				signal: timeoutSignal(BOARD_TIMEOUT_MS),
 			}),
-		RATE_LIMIT_CONFIG.BOARD_TIMEOUT_RETRY_COUNT,
+		RATE_LIMIT_CONFIG.BOARD_SLOW_TRY_LIMIT,
 	);
 
 interface CacheEntry<T> {

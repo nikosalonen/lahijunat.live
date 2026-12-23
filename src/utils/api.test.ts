@@ -54,6 +54,29 @@ const serve = (liveTrains: Answer, status = statusIsFine) => {
 	);
 };
 
+const giveTrains: Answer = async () => Response.json(trains);
+const loseConnection: Answer = () =>
+	Promise.reject(new TypeError("Failed to fetch"));
+const refuseTooMany: Answer = async () =>
+	new Response("slow down", { status: 429 });
+
+// Gives `answer` late, unless the request's own time limit ends it first
+const late =
+	(ms: number, answer: Answer): Answer =>
+	(init) =>
+		Promise.race([
+			new Promise((resolve) => setTimeout(resolve, ms)).then(() =>
+				answer(init),
+			),
+			hang(init),
+		]);
+
+// One answer for each try; the last one repeats
+const inTurn = (...answers: Answer[]): Answer => {
+	let tries = 0;
+	return (init) => answers[Math.min(tries++, answers.length - 1)](init);
+};
+
 const callsTo = (part: string) =>
 	fetchMock.mock.calls.filter(([url]) => String(url).includes(part));
 const liveTrainCalls = () => callsTo("live-trains");
@@ -240,27 +263,36 @@ describe("fetchTrains", () => {
 	});
 
 	it("waits for a slow answer instead of asking again", async () => {
-		serve((init) => {
-			const slowAnswer = new Promise<Response>((resolve) => {
-				setTimeout(() => resolve(Response.json(trains)), 19_000);
-			});
-			return Promise.race([slowAnswer, hang(init)]);
-		});
+		serve(late(19_000, giveTrains));
 
 		await expect(load()).resolves.toMatchObject({ isFallback: false });
 		expect(liveTrainCalls()).toHaveLength(1);
 	});
 
-	// Some browsers report a time limit as an AbortError
 	it.each([
-		["TimeoutError", 2],
-		["AbortError", 2],
-		["NetworkError", 4],
-	])("on %s, asks for a route %i times in all", async (name, attempts) => {
-		serve(() => Promise.reject(new DOMException("failed", name)));
+		["a lost connection", loseConnection],
+		["too many requests", refuseTooMany],
+	])(
+		"after %s, still tries again when a route request hangs",
+		async (_, failure) => {
+			serve(inTurn(failure, hang, giveTrains));
 
-		await expect(load()).rejects.toMatchObject({ name });
-		expect(liveTrainCalls()).toHaveLength(attempts);
+			await expect(load()).resolves.toMatchObject({ isFallback: false });
+			expect(liveTrainCalls()).toHaveLength(3);
+		},
+	);
+
+	it.each([
+		["a lost connection and two hangs", inTurn(loseConnection, hang), 3],
+		["two connections lost after 15 seconds", late(15_000, loseConnection), 2],
+		["two refusals after 15 seconds", late(15_000, refuseTooMany), 2],
+		["four connections lost at once", loseConnection, 4],
+		["four refusals at once", refuseTooMany, 4],
+	])("gives a route up after %s", async (_, answer, tries) => {
+		serve(answer);
+
+		await expect(load()).rejects.toThrow();
+		expect(liveTrainCalls()).toHaveLength(tries);
 	});
 
 	it("gives up a hanging destination request too", async () => {
