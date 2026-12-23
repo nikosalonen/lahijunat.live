@@ -182,6 +182,20 @@ describe("expandDepartures", () => {
 		]);
 	});
 
+	it("keeps a later call that is late past the end of a full feed", () => {
+		const ring = train("8656", "P", [
+			row("PSL", "DEPARTURE", "09:07"),
+			row("PSL", "DEPARTURE", "09:36", { liveEstimateTime: at("09:50") }),
+			row("HKI", "ARRIVAL", "09:42"),
+		]);
+
+		expect(departures(expand([kTrain("09:39"), ring], 2))).toEqual([
+			["P", at("09:07")],
+			["K", at("09:39")],
+			["P", at("09:36")],
+		]);
+	});
+
 	it("never cuts a train's first departure, however late", () => {
 		const late = kTrain("09:10", { liveEstimateTime: at("09:40") });
 
