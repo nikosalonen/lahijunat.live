@@ -35,7 +35,7 @@ const messages: ActiveMessage[] = [
 	},
 ];
 
-const renderArrival = (isFavorite: boolean) =>
+const renderArrival = (isFavorite?: boolean) =>
 	renderHook(() =>
 		useAnnouncementArrival({
 			train,
@@ -70,6 +70,16 @@ describe("useAnnouncementArrival", () => {
 		renderArrival(false);
 
 		expect(showToast).not.toHaveBeenCalled();
+	});
+
+	it("still toasts when the station board showed the announcement first", () => {
+		const station = renderArrival();
+		expect(station.result.current.justArrived).toBe(true);
+		station.unmount();
+
+		renderArrival(true);
+
+		expect(showToast).toHaveBeenCalledTimes(1);
 	});
 
 	it("justArrived turns false after 2000 ms", () => {

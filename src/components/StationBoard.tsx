@@ -87,14 +87,13 @@ const StationRow = memo(
 			// The same key as on the route board, so both know about a change
 			journeyKey: `${train.trainNumber}-${stationCode}-${row.scheduledTime}`,
 			track: row.track,
+			version: train.version,
 			line: row.line,
-			isFavorite: false,
 		});
 		const { justArrived } = useAnnouncementArrival({
 			train,
 			stationCode,
 			messages,
-			isFavorite: false,
 		});
 
 		const handleClick = (event: MouseEvent) => {
