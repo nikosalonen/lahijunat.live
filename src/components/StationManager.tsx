@@ -1,7 +1,15 @@
 /** @format */
 
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "preact/hooks";
 import EmptyState from "@/components/EmptyState";
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useHideSlowTrains } from "../hooks/useHideSlowTrains";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { RouteInfoData, Station } from "../types";
@@ -24,6 +32,7 @@ import BoardHeader from "./BoardHeader";
 import ErrorState from "./ErrorState";
 import RouteBoard from "./RouteBoard";
 import RouteInfo from "./RouteInfo";
+import StationBoard from "./StationBoard";
 import StationList from "./StationList";
 
 interface Props {
@@ -103,18 +112,23 @@ export default function StationManager({
 	const lastSwapTimeRef = useRef(0);
 
 	// Mobile accordion state
-	// Expanded by default if either origin or destination is missing
-	// On mobile: accordion auto-closes only when "to" station is selected
+	// Expanded by default only without an origin, because then there is no board
+	// On mobile: accordion auto-closes when "to" station is selected, not "from"
 	// On desktop: accordion is always open via sm:collapse-open
 	const [isStationSelectorExpanded, setIsStationSelectorExpanded] = useState(
-		!initialFromStation || !initialToStation,
+		!initialFromStation,
 	);
 
+	const headingRef = useRef<HTMLHeadingElement>(null);
+	// The last move to another view; a new object each time runs the effect below
+	const [move, setMove] = useState<{ isTrainChosen: boolean } | null>(null);
 	const toInputRef = useRef<HTMLInputElement>(null);
 	const prevDestinationRef = useRef<string | null>(null);
 	const isFirstRunRef = useRef(true);
+	const isFirstUrlRunRef = useRef(true);
 
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 	const { hideSlowTrains, toggleHideSlowTrains } = useHideSlowTrains();
 	// Counts taps on the clock; each new number refreshes the board
 	const [refreshSignal, setRefreshSignal] = useState(0);
@@ -130,36 +144,21 @@ export default function StationManager({
 		// Ignore transient swaps to avoid flicker
 		if (isSwapping) return;
 
-		// On mobile: only auto-collapse when TO station is newly selected
-		// On desktop: accordion is always open, so this doesn't matter
-		if (
+		// On desktop the accordion is always open, so this matters on mobile only
+		if (!selectedOrigin) {
+			// Without an origin there is no board to make room for
+			setIsStationSelectorExpanded(true);
+		} else if (
 			selectedDestination &&
 			prevDestinationRef.current !== selectedDestination
 		) {
 			// Only close accordion when TO station is newly selected
 			setIsStationSelectorExpanded(false);
 		}
-		// Auto-expand if no stations are selected
-		else if (!selectedOrigin && !selectedDestination) {
-			setIsStationSelectorExpanded(true);
-		}
 
-		// Update the previous destination reference
-		prevDestinationRef.current = selectedDestination;
+		// A destination chosen before the origin counts as new once there is one
+		prevDestinationRef.current = selectedOrigin ? selectedDestination : null;
 	}, [selectedOrigin, selectedDestination, isSwapping]);
-
-	// Auto-focus "to" input when "from" is selected and "to" is empty
-	useEffect(() => {
-		if (selectedOrigin && !selectedDestination) {
-			setOpenList("to");
-			// Ensure accordion is expanded when user needs to select destination
-			setIsStationSelectorExpanded(true);
-			// Use setTimeout to ensure the input is rendered before focusing
-			setTimeout(() => {
-				toInputRef.current?.focus();
-			}, 0);
-		}
-	}, [selectedOrigin, selectedDestination]);
 
 	// Ensure dropdown opens when input is focused
 	const handleInputFocus = useCallback(
@@ -185,7 +184,8 @@ export default function StationManager({
 
 			if (savedOrigin) {
 				setSelectedOrigin(savedOrigin);
-				if (savedDestination) {
+				setIsStationSelectorExpanded(false);
+				if (savedDestination && savedDestination !== savedOrigin) {
 					setSelectedDestination(savedDestination);
 					// Update URL to match the restored route
 					window.history.replaceState(
@@ -213,6 +213,7 @@ export default function StationManager({
 			setSelectedDestination(
 				savedDestination === savedOrigin ? null : savedDestination,
 			);
+			setIsStationSelectorExpanded(!savedOrigin);
 		}
 
 		if (isLocalStorageAvailable()) {
@@ -227,6 +228,10 @@ export default function StationManager({
 			if (!selectedOrigin) {
 				setSelectedOrigin(nearestStation.station.shortCode);
 				setStoredValue("selectedOrigin", nearestStation.station.shortCode);
+				// A destination can be chosen first; it must not equal the origin
+				setSelectedDestination((current) =>
+					current === nearestStation.station.shortCode ? null : current,
+				);
 			} else if (nearestStation.station.shortCode === selectedDestination) {
 				const tempOrigin = selectedOrigin;
 				setSelectedOrigin(selectedDestination);
@@ -237,8 +242,11 @@ export default function StationManager({
 				setSelectedOrigin(nearestStation.station.shortCode);
 				setStoredValue("selectedOrigin", nearestStation.station.shortCode);
 			}
+			// Make room for the board of the station that was found
+			setOpenList(null);
+			setIsStationSelectorExpanded(false);
 		},
-		[selectedOrigin, selectedDestination],
+		[selectedOrigin, selectedDestination, setOpenList],
 	);
 
 	// Memoize stations filter and reduce operations
@@ -276,40 +284,25 @@ export default function StationManager({
 		const fetchDestinations = async () => {
 			if (selectedOrigin) {
 				setIsLoadingDestinations(true);
+				// Only an unknown code is dropped. A station can be missing from the
+				// list below and still have trains: the list comes from the trains
+				// nearest in time. The board says when no train runs.
+				if (
+					selectedDestination &&
+					!stations.some((s) => s.shortCode === selectedDestination)
+				) {
+					setSelectedDestination(null);
+					localStorage.removeItem("selectedDestination");
+				}
 				try {
 					const destinations =
 						await fetchTrainsLeavingFromStation(selectedOrigin);
 					if (cancelled) return;
 					setAvailableDestinations(destinations);
-
-					// Only clear and focus if the current destination is not available in the new list
-					if (
-						selectedDestination &&
-						!destinations.some((s) => s.shortCode === selectedDestination)
-					) {
-						setSelectedDestination(null);
-						localStorage.removeItem("selectedDestination");
-						setOpenList("to");
-						setTimeout(() => {
-							toInputRef.current?.focus();
-						}, 0);
-					}
 				} catch (error) {
 					if (cancelled) return;
 					console.error("Error fetching destinations:", error);
 					setAvailableDestinations(stations);
-					// Also check availability against all stations if fetch fails
-					if (
-						selectedDestination &&
-						!stations.some((s) => s.shortCode === selectedDestination)
-					) {
-						setSelectedDestination(null);
-						localStorage.removeItem("selectedDestination");
-						setOpenList("to");
-						setTimeout(() => {
-							toInputRef.current?.focus();
-						}, 0);
-					}
 				} finally {
 					if (!cancelled) {
 						setIsLoadingDestinations(false);
@@ -330,12 +323,49 @@ export default function StationManager({
 		};
 	}, [selectedOrigin, stations]);
 
-	const handleDestinationSelect = (station: Station) => {
-		setSelectedDestination(station.shortCode);
-		setStoredValue("selectedDestination", station.shortCode);
-		// Close the dropdown after selection
-		setOpenList(null);
+	const destinationOptions = useMemo(() => {
+		// The list has every station when the destinations could not be loaded
+		const options = availableDestinations.filter(
+			({ shortCode }) => shortCode !== selectedOrigin,
+		);
+		// The picker shows the name of the chosen station only when it is an option
+		const isChosen = ({ shortCode }: Station) =>
+			shortCode === selectedDestination;
+		return options.some(isChosen)
+			? options
+			: [...stations.filter(isChosen), ...options];
+	}, [availableDestinations, stations, selectedOrigin, selectedDestination]);
+
+	const selectDestination = useCallback(
+		/** null for all trains of the departure station */
+		(code: string | null) => {
+			// The board of the new route starts from the top. iOS has scrolled the
+			// page to make room for its keyboard, or the reader has scrolled down to
+			// a train. The browser saves the scroll position when the address
+			// changes. Going to the top before that makes Back return to the top as
+			// well, not to a place in a list that has not loaded yet.
+			window.scrollTo({ top: 0, behavior: "instant" });
+			setSelectedDestination(code);
+			// Close the dropdown after selection
+			setOpenList(null);
+		},
+		[setOpenList],
+	);
+
+	const handleDestinationClear = () => {
+		selectDestination(null);
+		// Make room for the board of the departure station
+		setIsStationSelectorExpanded(!selectedOrigin);
+		setMove({ isTrainChosen: false });
 	};
+
+	const handleTrainSelect = useCallback(
+		(finalStop: string) => {
+			selectDestination(finalStop);
+			setMove({ isTrainChosen: true });
+		},
+		[selectDestination],
+	);
 
 	const handleLocationRequest = async () => {
 		// Prevent multiple requests while locating
@@ -440,6 +470,15 @@ export default function StationManager({
 	useEffect(() => {
 		if (typeof window === "undefined") return;
 
+		// The page starts with the stations of its own address. After a launch from
+		// the installed app the address is already that of the saved stations, but
+		// the selection follows only in the next render: updating now would add an
+		// empty page to the history.
+		if (isFirstUrlRunRef.current) {
+			isFirstUrlRunRef.current = false;
+			return;
+		}
+
 		const urlParams = new URLSearchParams(window.location.search);
 		const isPwaLaunch =
 			urlParams.get("source") === "pwa" ||
@@ -483,25 +522,60 @@ export default function StationManager({
 				setSelectedDestination(null);
 				localStorage.removeItem("selectedDestination");
 			}
+
+			// The same as when the page is loaded
+			setOpenList(null);
+			setIsStationSelectorExpanded(!originCode);
+			setMove({ isTrainChosen: false });
 		};
 
 		window.addEventListener("popstate", handlePopState);
 		return () => window.removeEventListener("popstate", handlePopState);
-	}, [stations]);
+	}, [stations, setOpenList]);
+
+	// An element that goes away with the old view takes the focus with it. On the
+	// heading, the focus makes a screen reader say where the reader is now. No
+	// focus at all counts too: Safari gives none to a link or button that is
+	// tapped.
+	useLayoutEffect(() => {
+		if (!move) return;
+		const focused = document.activeElement;
+		// The fields are still there at this point, but about to be hidden. From
+		// sm up the picker never closes.
+		const isInClosedPicker =
+			!isStationSelectorExpanded &&
+			!window.matchMedia("(min-width: 40rem)").matches &&
+			focused?.closest("#station-selector");
+		if (
+			move.isTrainChosen ||
+			!focused ||
+			focused === document.body ||
+			isInClosedPicker
+		) {
+			headingRef.current?.focus({ preventScroll: true });
+		}
+	}, [move]);
 
 	const handleOriginSelect = useCallback(
 		(station: Station) => {
 			setSelectedOrigin(station.shortCode);
 			setStoredValue("selectedOrigin", station.shortCode);
-			// Clear a destination that just became the origin
-			setSelectedDestination((current) =>
-				current === station.shortCode ? null : current,
-			);
-			setOpenList("to");
 			// Destinations for the new origin are fetched by the
 			// selectedOrigin effect above.
+			if (selectedDestination && selectedDestination !== station.shortCode) {
+				return;
+			}
+
+			// Clear a destination that just became the origin, and ask for a new one
+			setSelectedDestination(null);
+			setOpenList("to");
+			setIsStationSelectorExpanded(true);
+			// Later, because the list that was just used takes the focus off its input
+			setTimeout(() => {
+				toInputRef.current?.focus();
+			}, 0);
 		},
-		[setOpenList],
+		[selectedDestination, setOpenList],
 	);
 
 	const handleSwap = useCallback(async () => {
@@ -654,9 +728,10 @@ export default function StationManager({
 		<div className="flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8">
 			<BoardHeader
 				{...heading}
+				headingRef={headingRef}
 				isPickerOpen={isStationSelectorExpanded}
 				onTogglePicker={handleTogglePicker}
-				onRefresh={hasRoute ? handleRefresh : undefined}
+				onRefresh={selectedOrigin ? handleRefresh : undefined}
 				onSwap={hasRoute ? handleSwap : undefined}
 				isSwapping={isSwapping}
 				swapRotation={swapRotation}
@@ -709,8 +784,8 @@ export default function StationManager({
 									touch-manipulation select-none tooltip tooltip-bottom sm:tooltip-top
 									shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200
 									${isLocating ? "animate-pulse" : ""}`}
-									aria-label={t("locate")}
-									data-tip={t("locate")}
+									aria-label={t("locate", attributeLang)}
+									data-tip={t("locate", attributeLang)}
 								>
 									<svg
 										className="w-7 h-7"
@@ -750,8 +825,12 @@ export default function StationManager({
 								<div className="flex-grow">
 									<div className="h-full">
 										<StationList
-											stations={availableDestinations}
-											onStationSelect={handleDestinationSelect}
+											stations={destinationOptions}
+											onStationSelect={(station) =>
+												selectDestination(station.shortCode)
+											}
+											onClear={handleDestinationClear}
+											emptyChoice={selectedOrigin ? t("allTrains") : undefined}
 											selectedValue={selectedDestination}
 											isOpen={openList === "to" && !isSwapping}
 											onOpenChange={(isOpen) => {
@@ -777,8 +856,8 @@ export default function StationManager({
 												localStorage.setItem("hideDestinationHint", "true");
 											}
 										}}
-										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
-										aria-label={t("closeHint")}
+										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 mr-[7px] p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
+										aria-label={t("closeHint", attributeLang)}
 									>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
@@ -833,7 +912,12 @@ export default function StationManager({
 				</div>
 			</div>
 
-			{selectedOrigin && selectedDestination ? (
+			{!selectedOrigin ? (
+				<EmptyState
+					onLocate={handleLocationRequest}
+					isLocating={!!isLocating}
+				/>
+			) : selectedDestination ? (
 				<RouteBoard
 					stationCode={selectedOrigin}
 					destinationCode={selectedDestination}
@@ -843,10 +927,12 @@ export default function StationManager({
 					key={`${selectedOrigin}-${selectedDestination}`}
 				/>
 			) : (
-				<EmptyState
-					hasOrigin={!!selectedOrigin}
-					onLocate={handleLocationRequest}
-					isLocating={!!isLocating}
+				<StationBoard
+					stationCode={selectedOrigin}
+					stations={stations}
+					refreshSignal={refreshSignal}
+					onSelectDestination={handleTrainSelect}
+					key={selectedOrigin}
 				/>
 			)}
 

@@ -20,8 +20,9 @@ import FlipText from "./FlipText";
 export const BOARD_COLUMNS =
 	"grid grid-cols-[44px_28px_minmax(0,1fr)_35px_52px] items-center gap-x-[5px] px-2.5 min-[360px]:grid-cols-[50px_32px_minmax(0,1fr)_34px_50px] min-[360px]:gap-x-2.5 min-[360px]:px-3.5";
 export const ROUTE_ROW_HEIGHT = "min-h-[58px]";
+export const STATION_ROW_HEIGHT = "min-h-[50px]";
 
-const FOCUS_RING =
+export const FOCUS_RING =
 	"focus-visible:outline-2 focus-visible:outline-board-ink cursor-pointer";
 
 export interface RouteRowProps {
@@ -55,8 +56,10 @@ const hasSameMessages = (a: ActiveMessage[] = [], b: ActiveMessage[] = []) =>
  * True when a row need not be drawn again. The board builds new `row` and
  * `messages` objects every second, so those two are compared by content.
  */
-export function areRowPropsEqual(a: RouteRowProps, b: RouteRowProps): boolean {
-	const names = Object.keys({ ...a, ...b }) as (keyof RouteRowProps)[];
+export function areRowPropsEqual<
+	Props extends Pick<RouteRowProps, "row" | "messages">,
+>(a: Props, b: Props): boolean {
+	const names = Object.keys({ ...a, ...b }) as (keyof Props)[];
 	return names.every((name) => {
 		if (name === "row") return isSameRow(a.row, b.row);
 		if (name === "messages") return hasSameMessages(a.messages, b.messages);
@@ -361,6 +364,7 @@ export const BoardRow = memo(function BoardRow({
 	const { previousTrack } = useTrackChange({
 		journeyKey: `${train.trainNumber}-${stationCode}-${row.scheduledTime}`,
 		track: row.track,
+		version: train.version,
 		line: row.line,
 		isFavorite,
 	});

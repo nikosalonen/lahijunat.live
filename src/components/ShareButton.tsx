@@ -1,6 +1,7 @@
 /** @format */
 
 import { useEffect, useRef, useState } from "preact/hooks";
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import { hapticLight } from "../utils/haptics";
 import { showToast } from "../utils/toast";
@@ -39,6 +40,7 @@ export default function ShareButton() {
 	);
 	const dialogRef = useRef<HTMLDivElement>(null);
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 
 	const hasRoute = isOnRoute();
 	const shareUrl = target === "current" ? getCurrentUrl() : getBaseUrl();
@@ -112,7 +114,7 @@ export default function ShareButton() {
 			<button
 				type="button"
 				onClick={open}
-				aria-label={t("shareButtonLabel")}
+				aria-label={t("shareButtonLabel", attributeLang)}
 				aria-haspopup="dialog"
 				// `after` stretches the 40 px button's tap area to 44 px on phones
 				className="relative after:absolute after:-inset-0.5 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer transition-colors"

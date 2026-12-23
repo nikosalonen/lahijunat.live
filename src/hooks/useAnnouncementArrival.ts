@@ -28,17 +28,19 @@ export function useAnnouncementArrival({
 	train: Train;
 	stationCode: string;
 	messages?: ActiveMessage[];
-	isFavorite: boolean;
+	/** Left out on the station board, which can't tell. */
+	isFavorite?: boolean;
 }) {
 	// An announcement that goes live while the app is open, often only minutes
 	// before departure, is easy to miss. Pulse the icon, and on a favorite
 	// train also show a toast.
+	const board = isFavorite === undefined ? "station" : "route";
 	const [arrivedMessages, setArrivedMessages] = useState<ActiveMessage[]>([]);
 	useEffect(() => {
 		if (!messages || messages.length === 0) return;
-		const arrivals = takeNewArrivals(messages);
+		const arrivals = takeNewArrivals(messages, board);
 		if (arrivals.length > 0) setArrivedMessages(arrivals);
-	}, [messages]);
+	}, [messages, board]);
 
 	useEffect(() => {
 		if (arrivedMessages.length === 0) return;

@@ -2,6 +2,11 @@
 import type { Station, Train } from "../types";
 import { parseLiveTrainsResponse } from "./liveTrainsResponse";
 import type { PassengerInformationMessage } from "./passengerInfo";
+import {
+	expandDepartures,
+	isFullAnswer,
+	STATION_BATCH,
+} from "./stationDepartures";
 import { getDepartureDate, isWaitingForReport } from "./trainUtils";
 
 /**
@@ -346,6 +351,17 @@ function getCachedStatus(): ServiceStatusInfo | null {
 
 // Cache for train data
 const trainCache = new Map<string, CacheEntry<Train[]>>();
+
+// The last good departures of each station
+const stationDepartureCache = new Map<
+	string,
+	CacheEntry<Train[]> & {
+		isFull: boolean;
+		limit: number;
+		requestNumber: number;
+	}
+>();
+let departureRequestCount = 0;
 
 // Cache for destination data
 const destinationCache = new Map<string, CacheEntry<Station[]>>();
@@ -810,6 +826,24 @@ export interface TrainsResult {
 	fetchedAt: number;
 	/** The saved copy, returned because the request failed */
 	isFallback: boolean;
+	/** Station departures only: the answer was cut off, so there are more */
+	isFull?: boolean;
+}
+
+/** The error to throw while Digitraffic says it is down, otherwise null. */
+async function getServiceDownError() {
+	const status = await checkDigitrafficStatus();
+	if (!status.isDown) return null;
+
+	console.log("Digitraffic service is down:", status);
+	const issueMessages = status.issues
+		.map((i) => i.title || JSON.stringify(i))
+		.join(", ");
+	const serviceError = new Error(
+		`Digitraffic service is experiencing issues: ${issueMessages || "Service unavailable"}`,
+	) as Error & { serviceStatus?: ServiceStatusInfo };
+	serviceError.serviceStatus = status;
+	return serviceError;
 }
 
 /**
@@ -891,19 +925,8 @@ export async function fetchTrains(
 	).catch(async (error) => {
 		console.error("Error fetching trains:", error);
 
-		// Check Digitraffic service status
-		const status = await checkDigitrafficStatus();
-		if (status.isDown) {
-			console.log("Digitraffic service is down:", status);
-			const issueMessages = status.issues
-				.map((i) => i.title || JSON.stringify(i))
-				.join(", ");
-			const serviceError = new Error(
-				`Digitraffic service is experiencing issues: ${issueMessages || "Service unavailable"}`,
-			) as Error & { serviceStatus?: ServiceStatusInfo };
-			serviceError.serviceStatus = status;
-			throw serviceError;
-		}
+		const serviceError = await getServiceDownError();
+		if (serviceError) throw serviceError;
 
 		// If we have cached data, return it even if it's expired
 		const cachedFallback = getSavedTrains(stationCode, destinationCode);
@@ -912,6 +935,81 @@ export async function fetchTrains(
 			return cachedFallback;
 		}
 		throw error;
+	});
+}
+
+/**
+ * The last departures this station had, however old, and how many were asked
+ * for: something to show while a request runs or when it fails.
+ */
+export function getSavedDepartures(
+	stationCode: string,
+): (TrainsResult & { limit: number }) | null {
+	const saved = stationDepartureCache.get(stationCode);
+	if (!saved) return null;
+	return {
+		trains: saved.data,
+		fetchedAt: saved.timestamp,
+		isFallback: true,
+		isFull: saved.isFull,
+		limit: saved.limit,
+	};
+}
+
+/**
+ * Fetch the next departures from one station, to any destination. Every call
+ * asks the server.
+ */
+export async function fetchStationDepartures(
+	stationCode: string,
+	limit = STATION_BATCH,
+): Promise<TrainsResult> {
+	return makeRateLimitedRequest(
+		`departures-${stationCode}-${limit}`,
+		async () => {
+			const requestNumber = ++departureRequestCount;
+			const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}?arrived_trains=0&arriving_trains=0&departed_trains=0&departing_trains=${limit}&include_nonstopping=false&train_categories=Commuter`;
+
+			const response = await makeRequestWithBackoff(() =>
+				fetch(url, {
+					headers: DEFAULT_HEADERS,
+					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
+				}),
+			);
+
+			if (!response.ok) {
+				throw new Error(
+					`Failed to fetch departures: ${response.status} ${response.statusText}`,
+				);
+			}
+
+			const data = parseLiveTrainsResponse<Train>(await response.json());
+			const fetchedAt = Date.now();
+			const trains = expandDepartures(data, stationCode, fetchedAt, limit);
+			const isFull = isFullAnswer(data, stationCode, limit);
+
+			// Requests with different limits run side by side, and an older one
+			// can answer last
+			const newest = stationDepartureCache.get(stationCode)?.requestNumber ?? 0;
+			if (requestNumber > newest) {
+				stationDepartureCache.set(stationCode, {
+					data: trains,
+					timestamp: fetchedAt,
+					isFull,
+					limit,
+					requestNumber,
+				});
+				cleanupCache(stationDepartureCache);
+			}
+
+			return { trains, fetchedAt, isFallback: false, isFull };
+		},
+	).catch(async (error) => {
+		console.error("Error fetching departures:", error);
+
+		const saved = getSavedDepartures(stationCode);
+		if (saved) return saved;
+		throw (await getServiceDownError()) ?? error;
 	});
 }
 

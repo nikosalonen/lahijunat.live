@@ -74,6 +74,7 @@ export function useLiveTrains({
 			fetchedAt: saved?.fetchedAt ?? null,
 			answeredAt: saved?.fetchedAt ?? null,
 			lastRefreshFailed: false,
+			isFull: saved?.isFull ?? false,
 		};
 	});
 	const [now, setNow] = useState(new Date());
@@ -124,7 +125,12 @@ export function useLiveTrains({
 			setIsRefreshing(true);
 
 			try {
-				const { trains, fetchedAt, isFallback } = await load(options);
+				const {
+					trains,
+					fetchedAt,
+					isFallback,
+					isFull = false,
+				} = await load(options);
 				if (runningRef.current !== request) return;
 
 				hasNewData = !isFallback && fetchedAt >= startedAt;
@@ -151,6 +157,7 @@ export function useLiveTrains({
 					lastRefreshFailed:
 						isFallback ||
 						(prev.lastRefreshFailed && fetchedAt <= (prev.fetchedAt ?? 0)),
+					isFull,
 				}));
 			} catch (err) {
 				if (runningRef.current !== request) return;
@@ -245,7 +252,7 @@ export function useLiveTrains({
 		};
 	}, [isPageVisible]);
 
-	const { trains, status, error, fetchedAt, lastRefreshFailed } = data;
+	const { trains, status, error, fetchedAt, lastRefreshFailed, isFull } = data;
 	const isSlowRefresh =
 		isRefreshing && now.getTime() - refreshStartedAt > SLOW_REFRESH_MS;
 	const isOld =
@@ -269,6 +276,8 @@ export function useLiveTrains({
 		isOld,
 		/** False when the app comes back after a while, until the next answer. */
 		isRecent,
+		/** The last answer was cut off, so there are more trains to ask for. */
+		isFull,
 		refreshStartedAt,
 		intervalMs,
 		isPageVisible,

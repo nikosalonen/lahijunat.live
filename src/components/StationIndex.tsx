@@ -95,8 +95,8 @@ export default function StationIndex({ stations, lines, popular }: Props) {
 				<input
 					type="search"
 					class="grow"
-					placeholder={t("filterStations")}
-					aria-label={t("filterStations")}
+					placeholder={t("filterStations", lang)}
+					aria-label={t("filterStations", lang)}
 					value={query}
 					onInput={(event) =>
 						setQuery((event.currentTarget as HTMLInputElement).value)
@@ -136,7 +136,7 @@ export default function StationIndex({ stations, lines, popular }: Props) {
 													<a
 														key={line}
 														href={`/linja/${line.toLowerCase()}/`}
-														aria-label={tf("lineHeading", { line })}
+														aria-label={tf("lineHeading", { line }, lang)}
 														class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md bg-primary text-primary-content text-xs font-bold hover:opacity-80 transition-opacity"
 													>
 														{line}

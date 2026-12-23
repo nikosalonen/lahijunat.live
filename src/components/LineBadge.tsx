@@ -1,5 +1,6 @@
 /** @format */
 
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { tf } from "../utils/translations";
 
 interface Props {
@@ -19,13 +20,14 @@ interface Props {
  * of at least 8 px (`gap-2`) to keep those areas apart.
  */
 export default function LineBadge({ line, tall = false }: Props) {
+	const attributeLang = useAttributeLanguage();
 	const tapArea = tall
 		? "after:-inset-x-1 after:-inset-y-2.5"
 		: "after:-inset-1";
 	return (
 		<a
 			href={`/linja/${line.toLowerCase()}/`}
-			aria-label={tf("lineHeading", { line })}
+			aria-label={tf("lineHeading", { line }, attributeLang)}
 			class={`relative after:absolute ${tapArea} inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md bg-primary text-primary-content text-xs font-bold hover:opacity-80 transition-opacity`}
 		>
 			{line}

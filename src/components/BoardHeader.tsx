@@ -1,3 +1,4 @@
+import type { RefObject } from "preact";
 import { t } from "../utils/translations";
 import BoardClock from "./BoardClock";
 
@@ -5,6 +6,8 @@ interface Props {
 	/** Small text above the title. Empty when the title says it all. */
 	prefix: string;
 	title: string;
+	/** For moving the focus to the heading. */
+	headingRef?: RefObject<HTMLHeadingElement | null>;
 	isPickerOpen: boolean;
 	onTogglePicker: () => void;
 	/** Leave out when there is no board to refresh. */
@@ -26,6 +29,7 @@ interface Props {
 export default function BoardHeader({
 	prefix,
 	title,
+	headingRef,
 	isPickerOpen,
 	onTogglePicker,
 	onRefresh,
@@ -41,7 +45,11 @@ export default function BoardHeader({
 			}`}
 		>
 			<div class="relative flex min-h-11 min-w-0 flex-1 items-center">
-				<h1 class="min-w-0 pr-[18px] text-[17px] leading-[1.2] wrap-anywhere min-[360px]:text-xl sm:pr-0 sm:text-2xl">
+				<h1
+					ref={headingRef}
+					tabIndex={-1}
+					class="min-w-0 pr-[18px] outline-none text-[17px] leading-[1.2] wrap-anywhere min-[360px]:text-xl sm:pr-0 sm:text-2xl"
+				>
 					{prefix && (
 						<>
 							<small class="block text-xs">{prefix}</small>{" "}

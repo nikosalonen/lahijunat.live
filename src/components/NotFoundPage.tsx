@@ -1,5 +1,6 @@
 /** @format */
 
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import { t } from "../utils/translations";
 
@@ -11,6 +12,7 @@ import { t } from "../utils/translations";
  */
 export default function NotFoundPage() {
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 
 	return (
 		<div class="text-center dark:text-white">
@@ -27,7 +29,7 @@ export default function NotFoundPage() {
 				{t("notFoundPageMessage")}
 			</p>
 			<nav
-				aria-label={t("notFoundPageTitle")}
+				aria-label={t("notFoundPageTitle", attributeLang)}
 				class="flex flex-wrap justify-center gap-3"
 			>
 				<a href="/" class="btn btn-primary">

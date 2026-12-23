@@ -173,14 +173,6 @@ export default function RouteBoard({
 	const findName = (code: string) =>
 		stations.find(({ shortCode }) => shortCode === code)?.name;
 
-	// Not judged by `trains`: they include trains that have already left
-	const isEmpty =
-		live.status === "ready" &&
-		!live.isOld &&
-		live.isRecent &&
-		visible.length === 0 &&
-		hiddenSlowCount === 0;
-
 	return (
 		<div ref={listRef}>
 			<BoardFrame
@@ -190,6 +182,7 @@ export default function RouteBoard({
 				onShowMore={() => setShownCount((count) => count + TRAINS_PER_STEP)}
 				hiddenSlowCount={hiddenSlowCount}
 				hasRows={shown.length > 0}
+				emptyText={t("noTrainsInWindow")}
 			>
 				{shown.map(({ train, row }) => (
 					<BoardRow
@@ -209,16 +202,6 @@ export default function RouteBoard({
 					/>
 				))}
 			</BoardFrame>
-			{/* Always rendered, so a screen reader notices when the text is added */}
-			<p
-				role="status"
-				data-testid="no-trains"
-				class={
-					isEmpty ? "bg-board px-4 py-10 text-center text-board-dim" : undefined
-				}
-			>
-				{isEmpty && t("noTrainsInWindow")}
-			</p>
 		</div>
 	);
 }
