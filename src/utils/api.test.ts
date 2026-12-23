@@ -60,8 +60,8 @@ const loseConnection: Answer = () =>
 const refuseTooMany: Answer = async () =>
 	new Response("slow down", { status: 429 });
 
-// Gives `answer` late, unless the request's own time limit ends it first
-const late =
+// Answers after `ms`, unless the request's own time limit ends it first
+const answerAfter =
 	(ms: number, answer: Answer): Answer =>
 	(init) =>
 		Promise.race([
@@ -75,6 +75,14 @@ const late =
 const inTurn = (...answers: Answer[]): Answer => {
 	let tries = 0;
 	return (init) => answers[Math.min(tries++, answers.length - 1)](init);
+};
+
+const setVisibility = (state: DocumentVisibilityState) => {
+	Object.defineProperty(document, "visibilityState", {
+		configurable: true,
+		value: state,
+	});
+	document.dispatchEvent(new Event("visibilitychange"));
 };
 
 const callsTo = (part: string) =>
@@ -133,6 +141,7 @@ describe("fetchTrains", () => {
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
 		vi.restoreAllMocks();
+		Reflect.deleteProperty(document, "visibilityState");
 	});
 
 	it("returns the trains with the time of the answer", async () => {
@@ -263,7 +272,7 @@ describe("fetchTrains", () => {
 	});
 
 	it("waits for a slow answer instead of asking again", async () => {
-		serve(late(19_000, giveTrains));
+		serve(answerAfter(19_000, giveTrains));
 
 		await expect(load()).resolves.toMatchObject({ isFallback: false });
 		expect(liveTrainCalls()).toHaveLength(1);
@@ -284,8 +293,22 @@ describe("fetchTrains", () => {
 
 	it.each([
 		["a lost connection and two hangs", inTurn(loseConnection, hang), 3],
-		["two connections lost after 15 seconds", late(15_000, loseConnection), 2],
-		["two refusals after 15 seconds", late(15_000, refuseTooMany), 2],
+		[
+			"a hang, a lost connection and a hang",
+			inTurn(hang, loseConnection, hang),
+			3,
+		],
+		[
+			"two connections lost after 15 seconds",
+			answerAfter(15_000, loseConnection),
+			2,
+		],
+		["two refusals after 15 seconds", answerAfter(15_000, refuseTooMany), 2],
+		[
+			"four connections lost after 10 seconds",
+			answerAfter(10_000, loseConnection),
+			4,
+		],
 		["four connections lost at once", loseConnection, 4],
 		["four refusals at once", refuseTooMany, 4],
 	])("gives a route up after %s", async (_, answer, tries) => {
@@ -293,6 +316,77 @@ describe("fetchTrains", () => {
 
 		await expect(load()).rejects.toThrow();
 		expect(liveTrainCalls()).toHaveLength(tries);
+	});
+
+	it("waits 1, 2 and 4 seconds between tries", async () => {
+		const triedAt: number[] = [];
+		serve((init) => {
+			triedAt.push(Date.now());
+			return loseConnection(init);
+		});
+
+		await expect(load()).rejects.toThrow();
+		const [first] = triedAt;
+		expect(triedAt.map((time) => time - first)).toEqual([0, 1000, 3000, 7000]);
+	});
+
+	it("asks for a route with new times on every try", async () => {
+		serve(inTurn(hang, giveTrains));
+
+		await load();
+
+		const startDates = liveTrainCalls().map(([url]) =>
+			new URL(String(url)).searchParams.get("startDate"),
+		);
+		expect(startDates).toEqual([
+			"2026-12-22T08:00:00.000Z",
+			"2026-12-22T08:00:15.000Z",
+		]);
+	});
+
+	it.each([
+		["shortly, and the page shows first", 8_000, true],
+		["for long, and the request fails first", 180_000, false],
+	])(
+		"tries again when the phone was locked %s",
+		async (_, lockedMs, showsFirst) => {
+			let dropConnection = () => {};
+			const waitForDrop: Answer = () =>
+				new Promise((_resolve, reject) => {
+					dropConnection = () => reject(new TypeError("Load failed"));
+				});
+			serve(inTurn(hang, waitForDrop, giveTrains));
+			const request = fetchTrains("HKI", "KE");
+			request.catch(() => {});
+			// The second try starts after 21 seconds
+			await vi.advanceTimersByTimeAsync(25_000);
+
+			setVisibility("hidden");
+			// The clock moves on while the phone sleeps, but no timer runs
+			vi.setSystemTime(Date.now() + lockedMs);
+			const wakeUp = [() => setVisibility("visible"), () => dropConnection()];
+			for (const step of showsFirst ? wakeUp : wakeUp.reverse()) {
+				step();
+				await vi.advanceTimersByTimeAsync(0);
+			}
+			await vi.advanceTimersByTimeAsync(5_000);
+
+			await expect(request).resolves.toMatchObject({ isFallback: false });
+			expect(liveTrainCalls()).toHaveLength(3);
+		},
+	);
+
+	it("tries other requests four times, however slow each try is", async () => {
+		// Without a time limit of its own, a request can fail this late
+		vi.stubGlobal("AbortSignal", {});
+		serve(answerAfter(15_000, loseConnection));
+
+		const request = fetchDestinations("HKI");
+		const outcome = expect(request).rejects.toThrow("Failed to fetch");
+		await vi.advanceTimersByTimeAsync(70_000);
+
+		await outcome;
+		expect(liveTrainCalls()).toHaveLength(4);
 	});
 
 	it("gives up a hanging destination request too", async () => {
