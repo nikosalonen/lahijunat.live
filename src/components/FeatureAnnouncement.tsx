@@ -4,7 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 import { featureAnnouncementConfig } from "../config/featureAnnouncement";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import { hapticLight } from "../utils/haptics";
-import { t } from "../utils/translations";
+import { t, tf } from "../utils/translations";
 
 const STORAGE_KEY_PREFIX = "featureAnnouncement_";
 
@@ -14,6 +14,8 @@ export default function FeatureAnnouncement() {
 
 	const { enabled, version, showDelay, features } = featureAnnouncementConfig;
 	const storageKey = `${STORAGE_KEY_PREFIX}${version}`;
+	// "2.0.0" → "2.0"
+	const shortVersion = version.split(".").slice(0, 2).join(".");
 
 	useEffect(() => {
 		// Don't show if disabled in config
@@ -54,7 +56,9 @@ export default function FeatureAnnouncement() {
 			    the close button is the only way to dismiss it. From sm up the
 			    "Got it" button is shown under the list as well. */}
 			<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center sm:items-start gap-x-2 sm:gap-x-3 bg-primary text-primary-content rounded-xl shadow-xl p-3 sm:p-4">
-				<h3 className="min-w-0 font-bold text-base">{t("newFeaturesTitle")}</h3>
+				<h3 className="min-w-0 font-bold text-base">
+					{tf("newFeaturesTitle", { version: shortVersion })}
+				</h3>
 				<button
 					type="button"
 					onClick={handleDismiss}
