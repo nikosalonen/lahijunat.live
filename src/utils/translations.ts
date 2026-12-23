@@ -134,7 +134,7 @@ export const translations = {
 		issueStarted: "Alkanut",
 		viewStatusPage: "Näytä tilannesivu",
 		// Feature announcement
-		newFeaturesTitle: "Uutta sovelluksessa",
+		newFeaturesTitle: "Uutta versiossa {version}",
 		newFeaturesCardLayout: "Junakortin asettelu siistitty",
 		newFeaturesShare: "Jaa sivusto kaverille QR-koodilla",
 		newFeaturesLinePages: "Oma sivu jokaiselle lähijunalinjalle",
@@ -145,6 +145,9 @@ export const translations = {
 		newFeaturesRouteInfo: "Matka-aika, lippu ja aseman osoite junien alla",
 		newFeaturesFinnishTime:
 			"Kellonajat ilmoitetaan aina Suomen ajassa, myös ulkomailla",
+		newFeaturesBoard: "Junat kuin aseman näyttötaululla",
+		newFeaturesStationBoard: "Näet myös aseman kaikki lähijunat",
+		newFeaturesFavoriteRow: "Lisää suosikki avaamalla junan rivi",
 		newFeaturesDismiss: "Selvä!",
 		// Accessibility
 		skipToContent: "Siirry sisältöön",
@@ -325,7 +328,7 @@ export const translations = {
 		issueStarted: "Started",
 		viewStatusPage: "View status page",
 		// Feature announcement
-		newFeaturesTitle: "What's new",
+		newFeaturesTitle: "What's new in version {version}",
 		newFeaturesCardLayout: "Tidier train card layout",
 		newFeaturesShare: "Share the site with a friend via QR code",
 		newFeaturesLinePages: "A page of its own for every commuter line",
@@ -338,6 +341,9 @@ export const translations = {
 			"Trip time, ticket and station address under the trains",
 		newFeaturesFinnishTime:
 			"Times are always shown in Finnish time, even abroad",
+		newFeaturesBoard: "Trains on a station-style board",
+		newFeaturesStationBoard: "All commuter trains from a station",
+		newFeaturesFavoriteRow: "Open a train to add it to favorites",
 		newFeaturesDismiss: "Got it!",
 		// Accessibility
 		skipToContent: "Skip to content",
@@ -520,7 +526,7 @@ export const translations = {
 		issueStarted: "Började",
 		viewStatusPage: "Visa statussida",
 		// Feature announcement
-		newFeaturesTitle: "Nyheter",
+		newFeaturesTitle: "Nyheter i version {version}",
 		newFeaturesCardLayout: "Snyggare layout för tågkortet",
 		newFeaturesShare: "Dela webbplatsen med en vän via QR-kod",
 		newFeaturesLinePages: "En egen sida för varje lokaltågslinje",
@@ -530,6 +536,9 @@ export const translations = {
 			"En avisering när ett favorittåg får ett nytt meddelande",
 		newFeaturesRouteInfo: "Restid, biljett och stationens adress under tågen",
 		newFeaturesFinnishTime: "Tiderna visas alltid i finsk tid, även utomlands",
+		newFeaturesBoard: "Tågen som på stationens avgångstavla",
+		newFeaturesStationBoard: "Alla lokaltåg från en station",
+		newFeaturesFavoriteRow: "Lägg till favorit: öppna tågets rad",
 		newFeaturesDismiss: "Uppfattat!",
 		// Accessibility
 		skipToContent: "Hoppa till innehåll",

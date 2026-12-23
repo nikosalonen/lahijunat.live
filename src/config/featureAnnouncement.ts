@@ -41,8 +41,9 @@ export const featureAnnouncementConfig = {
 	 * changes a rider would notice; leave out general "fixes and polish".
 	 */
 	features: [
-		{ translationKey: "newFeaturesRouteInfo" },
-		{ translationKey: "newFeaturesFinnishTime" },
+		{ translationKey: "newFeaturesBoard" },
+		{ translationKey: "newFeaturesStationBoard" },
+		{ translationKey: "newFeaturesFavoriteRow" },
 	] as FeatureConfig[],
 };
 
