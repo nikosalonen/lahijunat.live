@@ -147,10 +147,11 @@ export default function StationList({
 
 	// null is the choice of no station. A search is for a station's name.
 	const hasEmptyChoice = Boolean(emptyChoice) && !searchTerm;
-	const options = useMemo(
-		() => (hasEmptyChoice ? [null, ...filteredStations] : filteredStations),
-		[hasEmptyChoice, filteredStations],
-	);
+	const options = useMemo(() => {
+		// While loading, the stations are still the previous ones
+		const shownStations = isLoading ? [] : filteredStations;
+		return hasEmptyChoice ? [null, ...shownStations] : shownStations;
+	}, [hasEmptyChoice, isLoading, filteredStations]);
 
 	const selectedStation = useMemo(
 		() => stations.find((s) => s.shortCode === selectedValue),
@@ -194,7 +195,11 @@ export default function StationList({
 				e.preventDefault();
 				if (isHighlighting) {
 					handleSelect(options[highlightedIndex]);
-				} else if (filteredStations.length === 1 && highlightedIndex === -1) {
+				} else if (
+					!isLoading &&
+					filteredStations.length === 1 &&
+					highlightedIndex === -1
+				) {
 					handleSelect(filteredStations[0]);
 				}
 				break;
@@ -259,7 +264,8 @@ export default function StationList({
 					onFocus?.();
 				}}
 				onInput={(e) => {
-					setSearchTerm(e.currentTarget.value);
+					// The closed field shows the choice, which is not part of a search
+					setSearchTerm(isOpen ? e.currentTarget.value : (e.data ?? ""));
 					if (!isOpen) {
 						onOpenChange(true);
 					}
@@ -310,18 +316,16 @@ export default function StationList({
 						overscrollBehavior: "contain",
 					}}
 				>
-					{(isLoading ? options.filter((option) => !option) : options).map(
-						(station, index) => (
-							<StationOption
-								key={station?.shortCode ?? "empty-choice"}
-								label={station ? getStationLabel(station) : (emptyChoice ?? "")}
-								index={index}
-								isSelected={selectedStation?.shortCode === station?.shortCode}
-								isHighlighted={index === highlightedIndex}
-								onSelect={() => handleSelect(station)}
-							/>
-						),
-					)}
+					{options.map((station, index) => (
+						<StationOption
+							key={station?.shortCode ?? "empty-choice"}
+							label={station ? getStationLabel(station) : (emptyChoice ?? "")}
+							index={index}
+							isSelected={selectedStation?.shortCode === station?.shortCode}
+							isHighlighted={index === highlightedIndex}
+							onSelect={() => handleSelect(station)}
+						/>
+					))}
 					{isLoading && <StationListSkeleton />}
 				</div>
 			)}

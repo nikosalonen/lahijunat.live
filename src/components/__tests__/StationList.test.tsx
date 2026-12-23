@@ -1,6 +1,7 @@
 /** @format */
 
 import { fireEvent, render, screen } from "@testing-library/preact";
+import { useState } from "preact/hooks";
 import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import type { Station } from "../../types";
 import StationList from "../StationList";
@@ -350,8 +351,43 @@ describe("StationList", () => {
 
 		it("doesn't wait for the stations to load", () => {
 			renderList({ isLoading: true });
+			const input = screen.getByRole("combobox");
 
 			expect(optionNames()).toEqual(["All trains"]);
+
+			// The stations are not in the list yet, so the keys can't reach them
+			fireEvent.keyDown(input, { key: "ArrowDown" });
+			fireEvent.keyDown(input, { key: "ArrowDown" });
+			expect(input).toHaveAttribute(
+				"aria-activedescendant",
+				screen.getByText("All trains").id,
+			);
+			fireEvent.keyDown(input, { key: "Enter" });
+			expect(onClear).toHaveBeenCalledOnce();
+			expect(defaultProps.onStationSelect).not.toHaveBeenCalled();
+		});
+
+		it("doesn't hide the last station from the arrow up key", () => {
+			renderList();
+			const input = screen.getByRole("combobox");
+
+			fireEvent.keyDown(input, { key: "ArrowUp" });
+			fireEvent.keyDown(input, { key: "Enter" });
+
+			expect(defaultProps.onStationSelect).toHaveBeenCalledExactlyOnceWith(
+				mockStations[1],
+			);
+		});
+
+		it("lets Enter choose the only station", () => {
+			renderList({ stations: [mockStations[0]] });
+
+			fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+
+			expect(defaultProps.onStationSelect).toHaveBeenCalledExactlyOnceWith(
+				mockStations[0],
+			);
+			expect(onClear).not.toHaveBeenCalled();
 		});
 
 		it("shows as chosen when there is no station", () => {
@@ -372,6 +408,56 @@ describe("StationList", () => {
 			);
 			expect(screen.getByRole("combobox")).toHaveValue("All trains");
 		});
+	});
+
+	it("Enter doesn't choose a station that is still loading", () => {
+		render(
+			<StationList
+				{...defaultProps}
+				stations={[mockStations[0]]}
+				isOpen={true}
+				isLoading={true}
+			/>,
+		);
+
+		fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+
+		expect(defaultProps.onStationSelect).not.toHaveBeenCalled();
+	});
+
+	describe("typing in the closed field", () => {
+		function Field({ selected }: { selected: string | null }) {
+			const [isOpen, setIsOpen] = useState(true);
+			return (
+				<StationList
+					{...defaultProps}
+					selectedValue={selected}
+					emptyChoice="All trains"
+					isOpen={isOpen}
+					onOpenChange={setIsOpen}
+				/>
+			);
+		}
+
+		it.each([
+			["a letter", null, "All trainst", "t", "t", 1],
+			["a letter in the middle", null, "All ttrains", "t", "t", 1],
+			["a letter after a station", "HKI", "Helsinki (HKI)t", "t", "t", 1],
+			["a backspace", null, "All train", null, "", 3],
+		])(
+			"searches for only what was typed: %s",
+			(_, selected, value, data, search, found) => {
+				render(<Field selected={selected} />);
+				const input = screen.getByRole("combobox");
+				fireEvent.keyDown(input, { key: "Escape" });
+				expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+				fireEvent.input(input, { target: { value }, data });
+
+				expect(input).toHaveValue(search);
+				expect(screen.getAllByRole("option")).toHaveLength(found);
+			},
+		);
 	});
 
 	describe("accessibility", () => {
