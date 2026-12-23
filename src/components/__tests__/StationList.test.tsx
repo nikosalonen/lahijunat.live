@@ -361,10 +361,7 @@ describe("StationList", () => {
 				"true",
 			);
 			// The open field is for searching
-			expect(screen.getByRole("combobox")).toHaveAttribute(
-				"placeholder",
-				"Hae asemaa",
-			);
+			expect(screen.getByRole("combobox")).toHaveValue("");
 
 			rerender(
 				<StationList
@@ -373,10 +370,7 @@ describe("StationList", () => {
 					emptyChoice="All trains"
 				/>,
 			);
-			expect(screen.getByRole("combobox")).toHaveAttribute(
-				"placeholder",
-				"All trains",
-			);
+			expect(screen.getByRole("combobox")).toHaveValue("All trains");
 		});
 	});
 

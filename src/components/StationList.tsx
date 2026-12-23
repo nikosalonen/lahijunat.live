@@ -249,7 +249,7 @@ export default function StationList({
 						? searchTerm
 						: selectedStation
 							? getStationLabel(selectedStation)
-							: ""
+							: (emptyChoice ?? "")
 				}
 				onClick={handleInputClick}
 				onFocus={() => {
@@ -265,7 +265,7 @@ export default function StationList({
 					}
 				}}
 				onKeyDown={handleKeyDown}
-				placeholder={(!isOpen && emptyChoice) || t("placeholder")}
+				placeholder={t("placeholder")}
 				className={`input input-bordered w-full h-12 dark:text-white touch-manipulation shadow-lg text-base ${canClear ? "pr-12" : ""}`}
 			/>
 			{canClear && (
