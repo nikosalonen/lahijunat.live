@@ -97,8 +97,8 @@ function findSegment(
 
 /** Moves removeAfter when the train's departure time changes. */
 function followLiveEstimate(record: AlertRecord, departure: TrainRow): void {
-	// A cancelled stop is back at its timetable time. For a late train that has
-	// passed, and the record would expire before the cancellation is sent.
+	// When a train that is late by an unknown time is cancelled, it can get an
+	// earlier time again. The record would then expire before the push is sent.
 	if (departure.cancelled) return;
 	const target = getRemoveAfter(departure).getTime();
 	if (Number.isNaN(target)) return;

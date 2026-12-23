@@ -63,28 +63,32 @@ export const getDepartureDate = (row: DepartureTimes): Date => {
 export const DEPARTURE_REPORT_LIMIT_MS = 2 * 60_000;
 /** The same for a train that is late by an unknown time. */
 export const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
+/**
+ * How long past its time a cancelled train stays on the board. Late trains are
+ * often cancelled 10 to 30 minutes after their time, when people still wait for
+ * them. Much longer would fill the board on a day with many cancellations.
+ */
+const CANCELLED_LIMIT_MS = 30 * 60_000;
 
 /** Whether the train has no departure time to go by, not even an estimate. */
 export const isDepartureTimeUnknown = (departure: DepartureTimes): boolean =>
 	departure.unknownDelay === true &&
 	!departure.actualTime &&
-	!departure.liveEstimateTime &&
-	!departure.cancelled;
+	!departure.liveEstimateTime;
 
-const getReportLimit = (departure: DepartureTimes): number =>
-	isDepartureTimeUnknown(departure)
-		? UNKNOWN_DELAY_LIMIT_MS
-		: DEPARTURE_REPORT_LIMIT_MS;
+const getReportLimit = (departure: DepartureTimes): number => {
+	if (isDepartureTimeUnknown(departure)) return UNKNOWN_DELAY_LIMIT_MS;
+	return departure.cancelled ? CANCELLED_LIMIT_MS : DEPARTURE_REPORT_LIMIT_MS;
+};
 
 /** A train past its time that may not have left yet. */
 export const isWaitingForReport = (
 	departure: DepartureTimes,
 	now: number,
 ): boolean => {
+	if (departure.actualTime || departure.cancelled) return false;
 	const lateBy = now - getDepartureDate(departure).getTime();
-	return (
-		!departure.actualTime && lateBy >= 0 && lateBy < getReportLimit(departure)
-	);
+	return lateBy >= 0 && lateBy < getReportLimit(departure);
 };
 
 /**

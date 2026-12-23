@@ -293,12 +293,40 @@ describe("buildBoardRow", () => {
 			expect(late({ scheduledTime: at(-120 * 60) }).departed).toBe(true);
 		});
 
-		it("waits only 2 minutes when it has an estimate or is cancelled", () => {
+		it("waits only 2 minutes when it has an estimate", () => {
 			const scheduledTime = at(-600);
 			expect(late({ scheduledTime, liveEstimateTime: at(-120) }).departed).toBe(
 				true,
 			);
-			expect(late({ scheduledTime, cancelled: true }).departed).toBe(true);
+		});
+	});
+
+	describe("a cancelled train", () => {
+		const cancelled = (departure: Partial<TimeTableRow>) =>
+			build(train({ cancelled: true, ...departure }));
+
+		it("stays for 30 minutes past its time", () => {
+			expect(cancelled({ scheduledTime: at(-29 * 60) })).toMatchObject({
+				cancelled: true,
+				departed: false,
+				minutesLeft: null,
+			});
+			expect(cancelled({ scheduledTime: at(-30 * 60) }).departed).toBe(true);
+		});
+
+		it("counts from the estimate it had", () => {
+			const scheduledTime = at(-60 * 60);
+			const liveEstimateTime = at(-29 * 60);
+			expect(cancelled({ scheduledTime, liveEstimateTime }).departed).toBe(
+				false,
+			);
+		});
+
+		it("stays as long as before when it was late by an unknown time", () => {
+			const scheduledTime = at(-72 * 60);
+			expect(cancelled({ scheduledTime, unknownDelay: true }).departed).toBe(
+				false,
+			);
 		});
 	});
 

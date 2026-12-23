@@ -73,6 +73,14 @@ describe("getAdaptiveRefreshInterval", () => {
 		);
 	});
 
+	it("does not wait for a cancelled train to leave", () => {
+		const cancelled = trainDepartingIn(-1);
+		cancelled.timeTableRows[0].cancelled = true;
+		expect(
+			getAdaptiveRefreshInterval([cancelled, trainDepartingIn(60)], now),
+		).toBe(REFRESH_INTERVALS.LOW);
+	});
+
 	it("polls often for a late train within half an hour", () => {
 		expect(getAdaptiveRefreshInterval([trainDepartingIn(25, 4)], now)).toBe(
 			REFRESH_INTERVALS.HIGH,
