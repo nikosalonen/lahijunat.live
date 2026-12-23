@@ -1,21 +1,19 @@
 /** @format */
 
-import type { Station } from "../types";
 import { hapticSelection } from "../utils/haptics";
-import { getLocalizedStationName } from "../utils/stationNames";
 
 function StationOption({
-	station,
+	label,
 	index,
 	isSelected,
 	isHighlighted,
 	onSelect,
 }: {
-	station: Station;
+	label: string;
 	index: number;
 	isSelected: boolean;
 	isHighlighted: boolean;
-	onSelect: (station: Station) => void;
+	onSelect: () => void;
 }) {
 	// Rely on native keyboard activation for <button> elements
 
@@ -25,7 +23,7 @@ function StationOption({
 			id={`option-${index}`}
 			onClick={() => {
 				hapticSelection();
-				onSelect(station);
+				onSelect();
 			}}
 			tabIndex={0}
 			role="option"
@@ -34,8 +32,7 @@ function StationOption({
 				isHighlighted ? "bg-blue-100 dark:bg-blue-900/40 animate-scale-in" : ""
 			}`}
 		>
-			{getLocalizedStationName(station.name, station.shortCode)} (
-			{station.shortCode})
+			{label}
 		</button>
 	);
 }
