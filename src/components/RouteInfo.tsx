@@ -1,6 +1,7 @@
 /** @format */
 
 import { useId, useState } from "preact/hooks";
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type {
 	RouteStats,
@@ -64,6 +65,7 @@ export default function RouteInfo({
 	ticket,
 }: Props) {
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 	const [isOpen, setIsOpen] = useState(false);
 	const panelId = useId();
 
@@ -111,7 +113,7 @@ export default function RouteInfo({
 					hapticLight();
 					setIsOpen(true);
 				}}
-				aria-label={t("showAllLines")}
+				aria-label={t("showAllLines", attributeLang)}
 				aria-controls={panelId}
 				// Same tap area as a tall LineBadge. The offsets are 1 px larger
 				// because `after` is placed from inside the border.
@@ -126,7 +128,10 @@ export default function RouteInfo({
 		<section class="rounded-2xl border border-base-300 dark:text-white">
 			<div class="flex items-center gap-2 min-h-11 pl-3 pr-1 py-1">
 				{lines.length > 0 && (
-					<ul aria-label={t("allLines")} class="flex flex-wrap gap-2 min-w-0">
+					<ul
+						aria-label={t("allLines", attributeLang)}
+						class="flex flex-wrap gap-2 min-w-0"
+					>
 						{lines.map((line, index) => (
 							<li key={line} class={badgeClass(index)}>
 								<LineBadge line={line} tall />
@@ -191,7 +196,7 @@ export default function RouteInfo({
 			>
 				{panelLinesClass && (
 					<ul
-						aria-label={t("allLines")}
+						aria-label={t("allLines", attributeLang)}
 						class={`${panelLinesClass} flex flex-wrap gap-2`}
 					>
 						{lines.map((line) => (
