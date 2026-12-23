@@ -403,13 +403,18 @@ describe("StationManager", () => {
 		describe("scrolled down the page", () => {
 			// jsdom has no layout. On a phone the bar is 68 px down the page and
 			// 52 px high, sticks to the top, and has the picker right under it.
-			const scrollPage = (scrollY: number, pickerHeight = 0) =>
+			const scrollPage = (scrollY: number, pickerHeight = 0, barTop = 0) =>
 				vi
 					.spyOn(Element.prototype, "getBoundingClientRect")
 					.mockImplementation(function (this: Element) {
-						return this.matches(".collapse")
-							? new DOMRect(0, 120 - scrollY, 390, pickerHeight)
-							: new DOMRect(0, Math.max(68 - scrollY, 0), 390, 52);
+						if (this.matches(".collapse")) {
+							return new DOMRect(0, 120 - scrollY, 390, pickerHeight);
+						}
+						const isBar =
+							this.querySelector("h1") && !this.querySelector(".collapse");
+						return isBar
+							? new DOMRect(0, Math.max(68 - scrollY, barTop), 390, 52)
+							: new DOMRect();
 					});
 			const swapButton = () =>
 				screen.getByRole("button", { name: "Vaihda suuntaa" });
@@ -450,7 +455,30 @@ describe("StationManager", () => {
 				});
 			});
 
-			it("an open picker that is partly in view closes", () => {
+			it("a picker right behind the bar counts as out of sight", () => {
+				renderRoute();
+				fireEvent.click(pickerButton());
+				// It ends 30 px from the top of the screen, and the bar at 52 px
+				scrollPage(340, 250);
+
+				fireEvent.click(pickerButton());
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+			});
+
+			it("the picker opens below a bar that sticks under the status bar", () => {
+				renderRoute();
+				scrollPage(300, 0, 71);
+
+				fireEvent.click(pickerButton());
+
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -303,
+					behavior: "instant",
+				});
+			});
+
+			it("closing a picker that is partly in view shows the board from its start", () => {
 				renderRoute();
 				fireEvent.click(pickerButton());
 				scrollPage(200, 250);
@@ -458,7 +486,73 @@ describe("StationManager", () => {
 				fireEvent.click(pickerButton());
 
 				expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
-				expect(window.scrollBy).not.toHaveBeenCalled();
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -132,
+					behavior: "instant",
+				});
+			});
+
+			it("locating shows the new board from its start", async () => {
+				Object.defineProperty(navigator, "geolocation", {
+					configurable: true,
+					writable: true,
+					value: {
+						getCurrentPosition: (success: PositionCallback) =>
+							success({
+								coords: { latitude: 60.4518, longitude: 22.2666 },
+							} as GeolocationPosition),
+					},
+				});
+				const { container } = renderRoute();
+				fireEvent.click(pickerButton());
+				scrollPage(110, 250);
+				const pushState = vi.spyOn(window.history, "pushState");
+
+				fireEvent.click(screen.getByRole("button", { name: "Paikanna" }));
+
+				await waitFor(() =>
+					expect(container.querySelector("h1")?.textContent).toBe(
+						"h1Trains Turku → Tampere",
+					),
+				);
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -42,
+					behavior: "instant",
+				});
+				await waitFor(() => expect(pushState).toHaveBeenCalled());
+				expect(
+					vi.mocked(window.scrollBy).mock.invocationCallOrder[0],
+				).toBeLessThan(pushState.mock.invocationCallOrder[0]);
+			});
+
+			it("the browser may move the rows only while the picker opens or closes", async () => {
+				const { container } = renderRoute();
+				const page = container.firstElementChild;
+				const isAnchoringOff = "max-sm:[overflow-anchor:none]";
+				expect(page).not.toHaveClass(isAnchoringOff);
+
+				fireEvent.click(pickerButton());
+
+				expect(page).toHaveClass(isAnchoringOff);
+				// Later, a train that leaves must not move the rows under it
+				await waitFor(() => expect(page).not.toHaveClass(isAnchoringOff));
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+			});
+
+			it("the bar sticks on phones, and any board leaves room to scroll to it", () => {
+				const { container, unmount } = renderRoute();
+				expect(
+					container.querySelector("h1")?.closest('[class~="max-sm:sticky"]'),
+				).toBeInTheDocument();
+				expect(container.firstElementChild).toHaveClass("max-sm:min-h-lvh");
+				unmount();
+
+				// The home page without a saved route has no board
+				localStorageMock.clear();
+				const home = render(<StationManager stations={mockStations} />);
+				expect(home.container.firstElementChild).not.toHaveClass(
+					"max-sm:min-h-lvh",
+				);
 			});
 
 			it("the page stays still when the bar is in its own place", () => {

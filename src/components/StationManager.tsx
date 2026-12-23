@@ -119,6 +119,19 @@ export default function StationManager({
 		!initialFromStation,
 	);
 
+	// Follows once the picker has finished opening or closing, which takes 0.2 s
+	const [wasExpandedAtRest, setWasExpandedAtRest] = useState(
+		isStationSelectorExpanded,
+	);
+	const isPickerMoving = isStationSelectorExpanded !== wasExpandedAtRest;
+	useEffect(() => {
+		const timer = setTimeout(
+			() => setWasExpandedAtRest(isStationSelectorExpanded),
+			300,
+		);
+		return () => clearTimeout(timer);
+	}, [isStationSelectorExpanded]);
+
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const barRef = useRef<HTMLDivElement>(null);
 	const pickerRef = useRef<HTMLDivElement>(null);
@@ -223,8 +236,26 @@ export default function StationManager({
 		}
 	}, [initialFromStation, initialToStation]);
 
+	// The bar stays at the top of a phone's screen while the rest scrolls away
+	// under it. This scrolls the picker, or the board when the picker is closed,
+	// back to right below the bar. Any further would move the bar, and a second
+	// tap in the same place would hit the site's top menu.
+	const scrollToBar = useCallback(() => {
+		// From sm up the bar does not stick, and the picker is above it
+		if (window.matchMedia("(min-width: 40rem)").matches) return;
+		if (!barRef.current || !pickerRef.current) return;
+		const hiddenHeight =
+			barRef.current.getBoundingClientRect().bottom -
+			pickerRef.current.getBoundingClientRect().top;
+		if (hiddenHeight > 0) {
+			window.scrollBy({ top: -hiddenHeight, behavior: "instant" });
+		}
+	}, []);
+
 	const handleNearestStation = useCallback(
 		(nearestStation: { station: Station }) => {
+			// The new board starts right under the bar
+			scrollToBar();
 			if (!selectedOrigin) {
 				setSelectedOrigin(nearestStation.station.shortCode);
 				setStoredValue("selectedOrigin", nearestStation.station.shortCode);
@@ -246,7 +277,7 @@ export default function StationManager({
 			setOpenList(null);
 			setIsStationSelectorExpanded(false);
 		},
-		[selectedOrigin, selectedDestination, setOpenList],
+		[selectedOrigin, selectedDestination, setOpenList, scrollToBar],
 	);
 
 	// Memoize stations filter and reduce operations
@@ -578,21 +609,6 @@ export default function StationManager({
 		[selectedDestination, setOpenList],
 	);
 
-	// The bar stays at the top of a phone's screen while the rest scrolls away
-	// under it. This brings back what belongs right below it, without moving the
-	// bar: a second tap in the same place must not hit the menu above it.
-	const scrollToBar = useCallback(() => {
-		// From sm up the bar does not stick, and the picker is above it
-		if (window.matchMedia("(min-width: 40rem)").matches) return;
-		if (!barRef.current || !pickerRef.current) return;
-		const hiddenHeight =
-			barRef.current.getBoundingClientRect().bottom -
-			pickerRef.current.getBoundingClientRect().top;
-		if (hiddenHeight > 0) {
-			window.scrollBy({ top: -hiddenHeight, behavior: "instant" });
-		}
-	}, []);
-
 	const handleSwap = useCallback(async () => {
 		if (!selectedOrigin || !selectedDestination) return;
 
@@ -608,8 +624,8 @@ export default function StationManager({
 		setTimeout(() => {
 			const temp = selectedOrigin;
 
-			// Before the address changes, for the same reason as in
-			// selectDestination
+			// Before the address changes: the browser saves the scroll position
+			// then, and Back returns to the start of this board
 			scrollToBar();
 			setSelectedOrigin(selectedDestination);
 			setSelectedDestination(temp);
@@ -666,17 +682,16 @@ export default function StationManager({
 
 	const handleTogglePicker = () => {
 		hapticLight();
-		const isScrolledAway =
+		const isScrolledAway = Boolean(
 			barRef.current &&
-			pickerRef.current &&
-			pickerRef.current.getBoundingClientRect().bottom <
-				barRef.current.getBoundingClientRect().bottom;
-		if (isStationSelectorExpanded && !isScrolledAway) {
-			setIsStationSelectorExpanded(false);
-			return;
-		}
+				pickerRef.current &&
+				pickerRef.current.getBoundingClientRect().bottom <
+					barRef.current.getBoundingClientRect().bottom,
+		);
+		// When the picker closes, this leaves the board's first trains in view
 		scrollToBar();
-		setIsStationSelectorExpanded(true);
+		// An open picker that is out of sight comes back instead of closing
+		setIsStationSelectorExpanded(!isStationSelectorExpanded || isScrolledAway);
 	};
 
 	const selectedOriginStation = stations.find(
@@ -749,13 +764,22 @@ export default function StationManager({
 
 	return (
 		<div
-			className={`flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8 ${
-				// Android keeps the rows in place when something above them grows.
-				// That would push the opening picker off the screen.
-				isStationSelectorExpanded ? "max-sm:[overflow-anchor:none]" : ""
-			}`}
+			className={[
+				"flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8",
+				// A full screen high on phones, also with few trains. On a shorter
+				// page, the bar would move from under the finger that just tapped it.
+				selectedOrigin && "max-sm:min-h-lvh",
+				// Browsers with scroll anchoring, such as Chrome on Android, keep the
+				// rows in place when something above them grows. That would push the
+				// opening picker off the screen. The rest of the time it is wanted:
+				// the rows stay under the finger when the first train leaves.
+				isPickerMoving && "max-sm:[overflow-anchor:none]",
+			]
+				.filter(Boolean)
+				.join(" ")}
 		>
-			{/* Above the picker's z-50, which scrolls under the bar with a list open */}
+			{/* z-60: the picker has z-50 while a list is open, and must still scroll
+			    under the bar */}
 			<div
 				ref={barRef}
 				className="max-sm:sticky max-sm:top-(--status-bar-space) max-sm:z-[60]"
