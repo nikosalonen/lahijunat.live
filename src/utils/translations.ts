@@ -145,8 +145,8 @@ export const translations = {
 		newFeaturesRouteInfo: "Matka-aika, lippu ja aseman osoite junien alla",
 		newFeaturesFinnishTime:
 			"Kellonajat ilmoitetaan aina Suomen ajassa, myös ulkomailla",
-		newFeaturesBoard: "Junat kuin aseman näyttötaululla",
-		newFeaturesStationBoard: "Näet myös aseman kaikki lähijunat",
+		newFeaturesBoard: "Uusi ulkoasu asemanäyttöjen tyyliin",
+		newFeaturesStationBoard: "Ilman määränpäätä näet aseman kaikki junat",
 		newFeaturesFavoriteRow: "Lisää suosikki avaamalla junan rivi",
 		newFeaturesDismiss: "Selvä!",
 		// Accessibility
@@ -341,8 +341,8 @@ export const translations = {
 			"Trip time, ticket and station address under the trains",
 		newFeaturesFinnishTime:
 			"Times are always shown in Finnish time, even abroad",
-		newFeaturesBoard: "Trains on a station-style board",
-		newFeaturesStationBoard: "All commuter trains from a station",
+		newFeaturesBoard: "New look, like a departure board",
+		newFeaturesStationBoard: "Skip the destination to see all departures",
 		newFeaturesFavoriteRow: "Open a train to add it to favorites",
 		newFeaturesDismiss: "Got it!",
 		// Accessibility
@@ -536,8 +536,8 @@ export const translations = {
 			"En avisering när ett favorittåg får ett nytt meddelande",
 		newFeaturesRouteInfo: "Restid, biljett och stationens adress under tågen",
 		newFeaturesFinnishTime: "Tiderna visas alltid i finsk tid, även utomlands",
-		newFeaturesBoard: "Tågen som på stationens avgångstavla",
-		newFeaturesStationBoard: "Alla lokaltåg från en station",
+		newFeaturesBoard: "Nytt utseende, som en avgångstavla",
+		newFeaturesStationBoard: "Utan destination visas alla avgångar",
 		newFeaturesFavoriteRow: "Lägg till favorit: öppna tågets rad",
 		newFeaturesDismiss: "Uppfattat!",
 		// Accessibility
