@@ -1,5 +1,11 @@
 import { memo } from "preact/compat";
-import { useCallback, useMemo, useState } from "preact/hooks";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "preact/hooks";
 import { useAnnouncementArrival } from "../hooks/useAnnouncementArrival";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import { useLiveTrains } from "../hooks/useLiveTrains";
@@ -21,6 +27,7 @@ import type { ActiveMessage } from "../utils/passengerInfo";
 import { STATION_BATCH } from "../utils/stationDepartures";
 import { getLocalizedStationName } from "../utils/stationNames";
 import { buildRoutePath } from "../utils/stationRoute";
+import { showToast } from "../utils/toast";
 import { t } from "../utils/translations";
 import BoardFrame from "./BoardFrame";
 import {
@@ -183,13 +190,22 @@ export default function StationBoard({
 
 	// Every refresh asks for the whole list again, so the list only grows after
 	// the server has answered. Taps without a connection must not add up.
+	const isMoreAskedRef = useRef(false);
 	const handleShowMore = () => {
 		if (state === "answered") {
+			isMoreAskedRef.current = true;
 			setStep({ limit: limit + STATION_BATCH, state: "pending" });
 		} else {
 			void live.refresh();
 		}
 	};
+	// The shown trains stay, so without this the tap would seem to do nothing.
+	// After a failure the next tap is a refresh, which tells about its own.
+	useEffect(() => {
+		if (state === "pending" || !isMoreAskedRef.current) return;
+		isMoreAskedRef.current = false;
+		if (state === "failed") showToast(t("refreshFailed"), "warning");
+	}, [state]);
 	const { trains, now } = live;
 
 	const entries = trains.flatMap((train) => {

@@ -57,6 +57,61 @@ describe("storage on the localStorage fallback", () => {
 	});
 });
 
+describe("storage when localStorage refuses to write", () => {
+	const favorite = { highlighted: true, journeyKey: "9638-RI-HKI" };
+
+	beforeEach(() => {
+		window.localStorage.clear();
+		vi.resetModules();
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	/** Only the favorites are too big. The small write that tests it works. */
+	const refuseFavorites = () => {
+		const setItem = Storage.prototype.setItem;
+		vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+			this: Storage,
+			key,
+			value,
+		) {
+			if (key === "highlightedTrains") {
+				throw new DOMException("full", "QuotaExceededError");
+			}
+			setItem.call(this, key, value);
+		});
+	};
+
+	it("a favorite that can't be saved is not a favorite", async () => {
+		const storage = await import("../storage");
+		refuseFavorites();
+
+		await expect(storage.setFavorite("9638", favorite)).rejects.toThrow("full");
+
+		expect(storage.getStorageType()).toBe("localstorage");
+		expect(storage.getFavoritesSync()).toEqual({});
+	});
+
+	it("an old favorite that can't be dropped at the start doesn't cost the others", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		window.localStorage.setItem(
+			"highlightedTrains",
+			JSON.stringify({
+				"1": { highlighted: true, removeAfter: "2020-01-01T00:00:00.000Z" },
+				"9638": favorite,
+			}),
+		);
+		const storage = await import("../storage");
+		refuseFavorites();
+
+		await storage.initStorage();
+
+		expect(Object.keys(storage.getFavoritesSync())).toEqual(["9638"]);
+	});
+});
+
 describe("storage in a database that refuses to write", () => {
 	const favorite = { highlighted: true, journeyKey: "9638-RI-HKI" };
 	const onChange = vi.fn();

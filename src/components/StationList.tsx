@@ -28,6 +28,8 @@ const normalizeKey = (s: string) =>
 interface Props {
 	stations: Station[];
 	onStationSelect: (station: Station) => void;
+	/** Adds a button that removes the chosen destination. */
+	onClear?: () => void;
 	selectedValue?: string | null;
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
@@ -42,6 +44,7 @@ const CONTAINER_CLASS = "station-list-container";
 export default function StationList({
 	stations,
 	onStationSelect,
+	onClear,
 	selectedValue,
 	isOpen,
 	onOpenChange,
@@ -210,6 +213,7 @@ export default function StationList({
 	}, [filteredStations.length, isOpen, searchTerm, langToken]);
 
 	const filteredCount = filteredStations.length;
+	const canClear = Boolean(onClear && selectedStation);
 
 	return (
 		<div className="relative station-list-container">
@@ -246,8 +250,32 @@ export default function StationList({
 				}}
 				onKeyDown={handleKeyDown}
 				placeholder={t("placeholder")}
-				className="input input-bordered w-full h-12 dark:text-white touch-manipulation shadow-lg text-base"
+				className={`input input-bordered w-full h-12 dark:text-white touch-manipulation shadow-lg text-base ${canClear ? "pr-12" : ""}`}
 			/>
+			{canClear && (
+				<button
+					type="button"
+					onClick={() => {
+						hapticSelection();
+						onClear?.();
+					}}
+					aria-label={t("clearDestination")}
+					// Above the input, which DaisyUI lifts while it has the focus
+					className="btn btn-ghost btn-square absolute right-0 top-0 z-10 h-12 w-12 text-base-content/70"
+				>
+					<svg
+						className="size-5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2"
+						strokeLinecap="round"
+						aria-hidden="true"
+					>
+						<path d="M18 6 6 18M6 6l12 12" />
+					</svg>
+				</button>
+			)}
 			<output className="sr-only" aria-live="polite">
 				{announcement}
 			</output>

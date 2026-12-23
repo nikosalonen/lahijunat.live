@@ -38,7 +38,7 @@ export function getAdaptiveRefreshInterval(
 		if (!departureRow) continue;
 
 		const departureTime = getDepartureDate(departureRow).getTime();
-		const minutesToDeparture = Math.round((departureTime - now) / (1000 * 60));
+		const minutesToDeparture = (departureTime - now) / (1000 * 60);
 
 		// Check if train is late
 		const isLate = (departureRow.differenceInMinutes ?? 0) > 1;
@@ -75,7 +75,7 @@ export function getAdaptiveRefreshInterval(
 		);
 		if (!departureRow) return false;
 		const departureTime = getDepartureDate(departureRow).getTime();
-		const minutesToDeparture = Math.round((departureTime - now) / (1000 * 60));
+		const minutesToDeparture = (departureTime - now) / (1000 * 60);
 		return (
 			minutesToDeparture > 0 && minutesToDeparture <= URGENCY_THRESHOLDS.NEARBY
 		);

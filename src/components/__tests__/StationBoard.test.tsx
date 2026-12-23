@@ -14,6 +14,7 @@ import {
 	getSavedDepartures,
 } from "@/utils/api";
 import type { PassengerInformationMessage } from "@/utils/passengerInfo";
+import { TOAST_EVENT } from "@/utils/toast";
 import type { Station, TimeTableRow, Train } from "../../types";
 import FlipText from "../FlipText";
 import StationBoard from "../StationBoard";
@@ -513,6 +514,34 @@ describe("show more", () => {
 			tap();
 			await settle();
 			expect(askedLimits().slice(5)).toEqual([60, 90]);
+		});
+
+		it("says so once when more trains can't be loaded", async () => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			const onToast = vi.fn();
+			window.addEventListener(TOAST_EVENT, onToast);
+			vi.mocked(fetchStationDepartures).mockRejectedValue(
+				new Error("Failed to fetch"),
+			);
+
+			tap();
+			await settle();
+
+			expect(onToast).toHaveBeenCalledOnce();
+			expect(onToast.mock.calls[0][0].detail).toMatchObject({
+				message: "Päivitys ei onnistunut. Yritä hetken päästä uudelleen.",
+				type: "warning",
+			});
+
+			// The reader has not asked for the refreshes that follow
+			await advance(2 * MINUTE);
+			expect(askedLimits().length).toBeGreaterThan(3);
+			expect(onToast).toHaveBeenCalledOnce();
+
+			tap();
+			await settle();
+			expect(onToast).toHaveBeenCalledTimes(2);
+			window.removeEventListener(TOAST_EVENT, onToast);
 		});
 
 		it("a failed refresh does not hold back the next step", async () => {

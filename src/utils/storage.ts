@@ -283,14 +283,10 @@ function loadFromLocalStorage(): FavoritesMap {
 }
 
 /**
- * Save favorites to localStorage.
+ * Save favorites to localStorage. Throws when it is full.
  */
 function saveToLocalStorage(data: FavoritesMap): void {
-	try {
-		localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(data));
-	} catch {
-		// Ignore quota errors in private mode
-	}
+	localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(data));
 }
 
 /**

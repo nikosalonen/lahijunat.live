@@ -153,6 +153,7 @@ describe("fetchTrainStatuses", () => {
 									scheduledTime: "2026-10-27T06:25:00.000Z",
 									liveEstimateTime: null,
 									actualTime: "2026-10-27T06:24:58.000Z",
+									unknownDelay: true,
 									station: { shortCode: "RI" },
 								},
 							],
@@ -174,10 +175,12 @@ describe("fetchTrainStatuses", () => {
 			scheduledTime: "2026-10-27T06:25:00.000Z",
 			liveEstimateTime: null,
 			actualTime: "2026-10-27T06:24:58.000Z",
+			unknownDelay: true,
 		});
 		expect(result[1].rows).toEqual([]);
 		const [url, init] = fetchImpl.mock.calls[0];
 		expect(url).toBe("https://rata.digitraffic.fi/api/v2/graphql/graphql");
+		expect(init?.body).toContain("unknownDelay");
 		expect(init?.method).toBe("POST");
 		expect(init?.headers).toMatchObject({
 			...DIGITRAFFIC_HEADERS,
