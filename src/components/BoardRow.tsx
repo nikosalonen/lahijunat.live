@@ -404,6 +404,7 @@ export const BoardRow = memo(function BoardRow({
 	const { previousTrack } = useTrackChange({
 		journeyKey: `${train.trainNumber}-${stationCode}-${row.scheduledTime}`,
 		track: row.track,
+		version: train.version,
 		line: row.line,
 		isFavorite,
 	});

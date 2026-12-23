@@ -11,7 +11,10 @@ const RENEW_AFTER_MS = 10 * 60 * 1000;
 const TOAST_WAIT_MS = 2000;
 
 interface TrackEntry {
+	/** The last track the route board has seen, or else the first one seen. */
 	track: string;
+	/** The train's version when this was saved. */
+	version?: number;
 	/** When the journey was last seen. */
 	timestamp: number;
 	originalTrack?: string;
@@ -55,13 +58,16 @@ function writeTrackMemory(memory: Record<string, TrackEntry>) {
 export function useTrackChange({
 	journeyKey,
 	track,
+	version,
 	line,
 	isFavorite,
 }: {
 	journeyKey: string;
 	track: string | undefined;
+	version?: number;
 	line: string;
-	isFavorite: boolean;
+	/** Left out on the station board, which can't tell. */
+	isFavorite?: boolean;
 }): { previousTrack: string | null } {
 	const seenRef = useRef<{
 		journeyKey: string;
@@ -69,6 +75,7 @@ export function useTrackChange({
 		originalTrack: string;
 		savedAt: number;
 	} | null>(null);
+	const canWarn = isFavorite !== undefined;
 	const [original, setOriginal] = useState<{
 		journeyKey: string;
 		track: string;
@@ -89,11 +96,20 @@ export function useTrackChange({
 
 		const memory = readTrackMemory(now);
 		const stored = memory[journeyKey];
+		// Saved trains can be older than what another board has seen since
+		const isOldCopy =
+			version !== undefined && version < (stored?.version ?? version);
+		if (isOldCopy) return;
+
 		const lastTrack = seen?.track ?? stored?.track;
 		const originalTrack =
 			seen?.originalTrack ?? stored?.originalTrack ?? stored?.track ?? track;
 
-		memory[journeyKey] = { track, originalTrack, timestamp: now };
+		// The station board leaves a change for the route board to find
+		memory[journeyKey] =
+			stored && !canWarn
+				? { ...stored, originalTrack, timestamp: now }
+				: { track, version, originalTrack, timestamp: now };
 		writeTrackMemory(memory);
 		seenRef.current = { journeyKey, track, originalTrack, savedAt: now };
 

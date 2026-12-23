@@ -243,6 +243,34 @@ describe("useTrackChange", () => {
 		expect(showToast).not.toHaveBeenCalled();
 	});
 
+	it("leaves the warning to the route board when the station board sees the change first", () => {
+		const route = renderTrack({ isFavorite: true });
+		route.unmount();
+
+		const station = renderTrack({ track: "2", isFavorite: undefined });
+		expect(station.result.current.previousTrack).toBe("1");
+		station.unmount();
+		expect(showToast).not.toHaveBeenCalled();
+
+		renderTrack({ track: "2", isFavorite: true });
+		expect(showToast).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not take an older copy of the train for a change", () => {
+		const newer = renderTrack({ track: "2", version: 20, isFavorite: true });
+		newer.unmount();
+
+		// A route shows its saved trains until the new ones arrive
+		const { update } = renderTrack({
+			track: "1",
+			version: 10,
+			isFavorite: true,
+		});
+		update({ track: "2", version: 21 });
+
+		expect(showToast).not.toHaveBeenCalled();
+	});
+
 	it("no toast for an old change when a train is hearted later", () => {
 		const { update } = renderTrack();
 		update({ track: "4" });

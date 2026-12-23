@@ -72,7 +72,10 @@ export function expandDepartures(
 
 	return departuresByTrain
 		.flatMap((departures) =>
-			departures.filter(({ time }, call) => call === 0 || time <= end),
+			departures.filter(
+				({ entry }, call) =>
+					call === 0 || Date.parse(entry.timeTableRows[0].scheduledTime) <= end,
+			),
 		)
 		.filter(({ entry }) => getFinalStop(entry.timeTableRows) !== null)
 		.sort((a, b) => a.time - b.time)
