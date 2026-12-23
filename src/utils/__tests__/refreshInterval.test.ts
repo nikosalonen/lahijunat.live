@@ -56,6 +56,23 @@ describe("getAdaptiveRefreshInterval", () => {
 		).toBe(REFRESH_INTERVALS.LOW);
 	});
 
+	it("polls fastest until the train's time comes", () => {
+		for (const seconds of [29, 1, 0]) {
+			const leaving = trainDepartingIn(seconds / 60);
+			expect(
+				getAdaptiveRefreshInterval([leaving, trainDepartingIn(60)], now),
+			).toBe(REFRESH_INTERVALS.URGENT);
+		}
+	});
+
+	it("polls fastest while a train is late by an unknown time", () => {
+		const late = trainDepartingIn(-30);
+		late.timeTableRows[0].unknownDelay = true;
+		expect(getAdaptiveRefreshInterval([late, trainDepartingIn(60)], now)).toBe(
+			REFRESH_INTERVALS.URGENT,
+		);
+	});
+
 	it("polls often for a late train within half an hour", () => {
 		expect(getAdaptiveRefreshInterval([trainDepartingIn(25, 4)], now)).toBe(
 			REFRESH_INTERVALS.HIGH,

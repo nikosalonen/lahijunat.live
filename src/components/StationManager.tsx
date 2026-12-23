@@ -329,7 +329,8 @@ export default function StationManager({
 	}, [availableDestinations, stations, selectedDestination]);
 
 	const selectDestination = useCallback(
-		(code: string) => {
+		/** null for all trains of the departure station */
+		(code: string | null) => {
 			// The board of the new route starts from the top. iOS has scrolled the
 			// page to make room for its keyboard, or the reader has scrolled down to
 			// a train. The browser saves the scroll position when the address
@@ -337,12 +338,18 @@ export default function StationManager({
 			// well, not to a place in a list that has not loaded yet.
 			window.scrollTo({ top: 0, behavior: "instant" });
 			setSelectedDestination(code);
-			setStoredValue("selectedDestination", code);
 			// Close the dropdown after selection
 			setOpenList(null);
 		},
 		[setOpenList],
 	);
+
+	const handleDestinationClear = () => {
+		selectDestination(null);
+		// Make room for the board of the departure station
+		setIsStationSelectorExpanded(!selectedOrigin);
+		setMove({ isTrainChosen: false });
+	};
 
 	const handleTrainSelect = useCallback(
 		(finalStop: string) => {
@@ -809,6 +816,7 @@ export default function StationManager({
 											onStationSelect={(station) =>
 												selectDestination(station.shortCode)
 											}
+											onClear={handleDestinationClear}
 											selectedValue={selectedDestination}
 											isOpen={openList === "to" && !isSwapping}
 											onOpenChange={(isOpen) => {

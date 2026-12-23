@@ -69,6 +69,7 @@ export const translations = {
 		swapDirection: "Vaihda suunta",
 		hint: "Listalla näkyvät vain asemat, joihin pääsee valitulta lähtöasemalta suoralla junalla.",
 		closeHint: "Sulje vihje",
+		clearDestination: "Poista määränpää",
 		unknownDelay: "Myöhässä",
 		departure: "Lähtöaika",
 		train: "Juna",
@@ -92,6 +93,7 @@ export const translations = {
 		hideSlowTrains: "Piilota hitaat junat",
 		favorite: "Lisää suosikiksi",
 		unfavorite: "Poista suosikeista",
+		favoriteFailed: "Suosikit eivät päivittyneet. Yritä uudelleen.",
 		// Departure board
 		boardDeparts: "Lähtö",
 		boardDestination: "Määränpää",
@@ -265,6 +267,7 @@ export const translations = {
 		swapDirection: "Swap direction",
 		hint: "Only stations with a direct train from the selected departure station are listed.",
 		closeHint: "Close hint",
+		clearDestination: "Clear destination",
 		unknownDelay: "Late",
 		departure: "Departure time",
 		train: "Train",
@@ -288,6 +291,7 @@ export const translations = {
 		hideSlowTrains: "Hide slow trains",
 		favorite: "Add to favorites",
 		unfavorite: "Remove from favorites",
+		favoriteFailed: "Your favorites weren't updated. Try again.",
 		// Departure board
 		boardDeparts: "Time",
 		boardDestination: "Destination",
@@ -461,6 +465,7 @@ export const translations = {
 		swapDirection: "Byt riktning",
 		hint: "Listan visar bara stationer som har direkt tåg från den valda avgångsstationen.",
 		closeHint: "Stäng tips",
+		clearDestination: "Ta bort destinationen",
 		unknownDelay: "Försenad",
 		departure: "Avgångstid",
 		train: "Tåg",
@@ -484,6 +489,7 @@ export const translations = {
 		hideSlowTrains: "Dölj långsamma tåg",
 		favorite: "Lägg till som favorit",
 		unfavorite: "Ta bort från favoriter",
+		favoriteFailed: "Favoriterna uppdaterades inte. Försök igen.",
 		// Departure board
 		boardDeparts: "Tid",
 		boardDestination: "Destination",

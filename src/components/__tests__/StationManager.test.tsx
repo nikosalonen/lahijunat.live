@@ -445,6 +445,78 @@ describe("StationManager", () => {
 			});
 		});
 
+		const clearButton = () =>
+			screen.queryByRole("button", { name: "clearDestination" });
+
+		it("clearing the destination shows all trains of the station", async () => {
+			setUrl("/hki/tpe/");
+			const { container } = render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
+			);
+			fireEvent.click(pickerButton());
+			clearButton()?.focus();
+
+			fireEvent.click(clearButton() as HTMLElement);
+
+			expect(await departure()).toBeInTheDocument();
+			expect(window.location.pathname).toBe("/hki/");
+			expect(localStorage.getItem("selectedDestination")).toBeNull();
+			expect(listInput("Mihin")).toHaveValue("");
+			expect(clearButton()).not.toBeInTheDocument();
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+			// The board is what the reader wants to see now
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			// The button is gone, so the focus moves to the name of the new view
+			expect(container.querySelector("h1")).toHaveFocus();
+			expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+				top: 0,
+				behavior: "instant",
+			});
+		});
+
+		it("clearing works while the destination list is open", async () => {
+			setUrl("/hki/tpe/");
+			render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
+			);
+			fireEvent.click(listInput("Mihin"));
+			await screen.findByTestId("station-listbox");
+
+			fireEvent.mouseDown(clearButton() as HTMLElement);
+			fireEvent.click(clearButton() as HTMLElement);
+
+			await waitFor(() => expect(window.location.pathname).toBe("/hki/"));
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		it("the picker stays open when the destination is cleared without a departure station", async () => {
+			setUrl("/");
+			localStorageMock.setItem("selectedDestination", "TPE");
+			render(<StationManager stations={mockStations} />);
+			await waitFor(() => expect(clearButton()).toBeInTheDocument());
+
+			fireEvent.click(clearButton() as HTMLElement);
+
+			await waitFor(() => expect(listInput("Mihin")).toHaveValue(""));
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+		});
+
+		it("there is nothing to clear without a destination", () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+
+			expect(clearButton()).not.toBeInTheDocument();
+		});
+
 		it("a new departure station keeps the destination, and no list opens", async () => {
 			setUrl("/hki/tpe/");
 			render(

@@ -58,7 +58,9 @@ export default function PushAlerts() {
 		if (subscribed === "error") showToast(t("alertsFailed"), "warning");
 		// Favorites saved before alerts were on need registering too. Skip it
 		// when the server is full or down, since each try would fail the same way.
-		if (subscribed === "ok") await resyncAlerts();
+		if (subscribed === "ok" && !(await resyncAlerts())) {
+			showToast(t("alertsFailed"), "warning");
+		}
 	};
 
 	const handleNotNow = () => {
