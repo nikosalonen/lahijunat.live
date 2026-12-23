@@ -352,10 +352,14 @@ function getCachedStatus(): ServiceStatusInfo | null {
 // Cache for train data
 const trainCache = new Map<string, CacheEntry<Train[]>>();
 
-// The last good departures of each station, only for when a request fails
+// The last good departures of each station
 const stationDepartureCache = new Map<
 	string,
-	CacheEntry<Train[]> & { isFull: boolean; requestNumber: number }
+	CacheEntry<Train[]> & {
+		isFull: boolean;
+		limit: number;
+		requestNumber: number;
+	}
 >();
 let departureRequestCount = 0;
 
@@ -935,8 +939,26 @@ export async function fetchTrains(
 }
 
 /**
+ * The last departures this station had, however old, and how many were asked
+ * for: something to show while a request runs or when it fails.
+ */
+export function getSavedDepartures(
+	stationCode: string,
+): (TrainsResult & { limit: number }) | null {
+	const saved = stationDepartureCache.get(stationCode);
+	if (!saved) return null;
+	return {
+		trains: saved.data,
+		fetchedAt: saved.timestamp,
+		isFallback: true,
+		isFull: saved.isFull,
+		limit: saved.limit,
+	};
+}
+
+/**
  * Fetch the next departures from one station, to any destination. Every call
- * asks the server; the saved answer is only for when that fails.
+ * asks the server.
  */
 export async function fetchStationDepartures(
 	stationCode: string,
@@ -974,6 +996,7 @@ export async function fetchStationDepartures(
 					data: trains,
 					timestamp: fetchedAt,
 					isFull,
+					limit,
 					requestNumber,
 				});
 				cleanupCache(stationDepartureCache);
@@ -984,15 +1007,8 @@ export async function fetchStationDepartures(
 	).catch(async (error) => {
 		console.error("Error fetching departures:", error);
 
-		const saved = stationDepartureCache.get(stationCode);
-		if (saved) {
-			return {
-				trains: saved.data,
-				fetchedAt: saved.timestamp,
-				isFallback: true,
-				isFull: saved.isFull,
-			};
-		}
+		const saved = getSavedDepartures(stationCode);
+		if (saved) return saved;
 		throw (await getServiceDownError()) ?? error;
 	});
 }

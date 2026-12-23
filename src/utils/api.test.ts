@@ -466,6 +466,21 @@ describe("fetchStationDepartures", () => {
 		expect(result.fetchedAt).toBe(askedAt);
 	});
 
+	it("gives the saved departures, however old, and how many were asked for", async () => {
+		const { getSavedDepartures } = await import("./api");
+		expect(getSavedDepartures("HKI")).toBeNull();
+		const { fetchedAt } = await load("HKI", 60);
+		await vi.advanceTimersByTimeAsync(60 * 60_000);
+
+		expect(getSavedDepartures("HKI")).toMatchObject({
+			trains: [{ trainNumber: 1 }],
+			fetchedAt,
+			isFull: false,
+			limit: 60,
+		});
+		expect(getSavedDepartures("KE")).toBeNull();
+	});
+
 	it("asks the server every time", async () => {
 		await load();
 		await load();
@@ -501,7 +516,7 @@ describe("fetchStationDepartures", () => {
 
 		const second = await load("HKI", 60);
 
-		expect(second).toEqual({ ...first, isFallback: true });
+		expect(second).toEqual({ ...first, isFallback: true, limit: 30 });
 	});
 
 	it("falls back after an error response", async () => {
@@ -531,7 +546,7 @@ describe("fetchStationDepartures", () => {
 
 		const saved = await load();
 
-		expect(saved).toEqual({ ...second, isFallback: true });
+		expect(saved).toEqual({ ...second, isFallback: true, limit: 60 });
 	});
 
 	it("keeps the answers of different stations apart", async () => {

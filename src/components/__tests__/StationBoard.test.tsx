@@ -11,6 +11,7 @@ import {
 	fetchActivePassengerMessages,
 	fetchAllStationNames,
 	fetchStationDepartures,
+	getSavedDepartures,
 } from "@/utils/api";
 import type { PassengerInformationMessage } from "@/utils/passengerInfo";
 import type { Station, TimeTableRow, Train } from "../../types";
@@ -21,6 +22,7 @@ vi.mock("@/utils/api", () => ({
 	fetchStationDepartures: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(),
 	fetchAllStationNames: vi.fn(),
+	getSavedDepartures: vi.fn(() => null),
 }));
 
 // The real component, wrapped so a test can count how often rows are drawn
@@ -405,6 +407,21 @@ describe("show more", () => {
 		await settle();
 
 		expect(rows()).toEqual(shown);
+	});
+
+	it("shows the saved list at once when the board opens again, and asks for as many", async () => {
+		vi.mocked(getSavedDepartures).mockReturnValueOnce({
+			...answer(many(45), true),
+			isFallback: true,
+			limit: 60,
+		});
+		vi.mocked(fetchStationDepartures).mockReturnValue(new Promise(() => {}));
+
+		await renderBoard();
+
+		expect(getSavedDepartures).toHaveBeenCalledWith("HKI");
+		expect(rows()).toHaveLength(45);
+		expect(fetchStationDepartures).toHaveBeenCalledExactlyOnceWith("HKI", 60);
 	});
 
 	describe("one step at a time", () => {
