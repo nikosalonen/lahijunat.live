@@ -120,6 +120,8 @@ export default function StationManager({
 	);
 
 	const headingRef = useRef<HTMLHeadingElement>(null);
+	const barRef = useRef<HTMLDivElement>(null);
+	const pickerRef = useRef<HTMLDivElement>(null);
 	// The last move to another view; a new object each time runs the effect below
 	const [move, setMove] = useState<{ isTrainChosen: boolean } | null>(null);
 	const toInputRef = useRef<HTMLInputElement>(null);
@@ -576,6 +578,21 @@ export default function StationManager({
 		[selectedDestination, setOpenList],
 	);
 
+	// The bar stays at the top of a phone's screen while the rest scrolls away
+	// under it. This brings back what belongs right below it, without moving the
+	// bar: a second tap in the same place must not hit the menu above it.
+	const scrollToBar = useCallback(() => {
+		// From sm up the bar does not stick, and the picker is above it
+		if (window.matchMedia("(min-width: 40rem)").matches) return;
+		if (!barRef.current || !pickerRef.current) return;
+		const hiddenHeight =
+			barRef.current.getBoundingClientRect().bottom -
+			pickerRef.current.getBoundingClientRect().top;
+		if (hiddenHeight > 0) {
+			window.scrollBy({ top: -hiddenHeight, behavior: "instant" });
+		}
+	}, []);
+
 	const handleSwap = useCallback(async () => {
 		if (!selectedOrigin || !selectedDestination) return;
 
@@ -591,6 +608,9 @@ export default function StationManager({
 		setTimeout(() => {
 			const temp = selectedOrigin;
 
+			// Before the address changes, for the same reason as in
+			// selectDestination
+			scrollToBar();
 			setSelectedOrigin(selectedDestination);
 			setSelectedDestination(temp);
 			// Keep storage in sync for PWA restores
@@ -642,11 +662,21 @@ export default function StationManager({
 			setIsSwapping(false);
 			isSwappingRef.current = false;
 		}, 150);
-	}, [selectedOrigin, selectedDestination, stations]);
+	}, [selectedOrigin, selectedDestination, stations, scrollToBar]);
 
 	const handleTogglePicker = () => {
 		hapticLight();
-		setIsStationSelectorExpanded((isExpanded) => !isExpanded);
+		const isScrolledAway =
+			barRef.current &&
+			pickerRef.current &&
+			pickerRef.current.getBoundingClientRect().bottom <
+				barRef.current.getBoundingClientRect().bottom;
+		if (isStationSelectorExpanded && !isScrolledAway) {
+			setIsStationSelectorExpanded(false);
+			return;
+		}
+		scrollToBar();
+		setIsStationSelectorExpanded(true);
 	};
 
 	const selectedOriginStation = stations.find(
@@ -718,20 +748,33 @@ export default function StationManager({
 			: null;
 
 	return (
-		<div className="flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8">
-			<BoardHeader
-				{...heading}
-				headingRef={headingRef}
-				isPickerOpen={isStationSelectorExpanded}
-				onTogglePicker={handleTogglePicker}
-				hasBoard={Boolean(selectedOrigin)}
-				onSwap={hasRoute ? handleSwap : undefined}
-				isSwapping={isSwapping}
-				swapRotation={swapRotation}
-			/>
+		<div
+			className={`flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8 ${
+				// Android keeps the rows in place when something above them grows.
+				// That would push the opening picker off the screen.
+				isStationSelectorExpanded ? "max-sm:[overflow-anchor:none]" : ""
+			}`}
+		>
+			{/* Above the picker's z-50, which scrolls under the bar with a list open */}
+			<div
+				ref={barRef}
+				className="max-sm:sticky max-sm:top-(--status-bar-space) max-sm:z-[60]"
+			>
+				<BoardHeader
+					{...heading}
+					headingRef={headingRef}
+					isPickerOpen={isStationSelectorExpanded}
+					onTogglePicker={handleTogglePicker}
+					hasBoard={Boolean(selectedOrigin)}
+					onSwap={hasRoute ? handleSwap : undefined}
+					isSwapping={isSwapping}
+					swapRotation={swapRotation}
+				/>
+			</div>
 
 			{/* Station selector - collapsible on mobile, above the header from sm up */}
 			<div
+				ref={pickerRef}
 				className={[
 					"collapse sm:-order-1",
 					isStationSelectorExpanded ? "collapse-open" : "collapse-close",

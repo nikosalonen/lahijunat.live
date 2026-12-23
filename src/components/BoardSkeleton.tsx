@@ -15,7 +15,9 @@ export default function BoardSkeleton({
 	hasSecondLine?: boolean;
 }) {
 	return (
-		<output class="block bg-board" aria-busy="true">
+		// A full screen high on phones. On a shorter page, the station bar would
+		// move from under the finger that just tapped its swap button.
+		<output class="block bg-board max-sm:min-h-lvh" aria-busy="true">
 			{Array.from({ length: ROW_COUNT }, (_, index) => (
 				<div
 					key={`board-skeleton-row-${index}`}

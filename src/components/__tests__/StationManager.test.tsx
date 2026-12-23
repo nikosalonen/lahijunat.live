@@ -399,6 +399,118 @@ describe("StationManager", () => {
 				),
 			);
 		});
+
+		describe("scrolled down the page", () => {
+			// jsdom has no layout. On a phone the bar is 68 px down the page and
+			// 52 px high, sticks to the top, and has the picker right under it.
+			const scrollPage = (scrollY: number, pickerHeight = 0) =>
+				vi
+					.spyOn(Element.prototype, "getBoundingClientRect")
+					.mockImplementation(function (this: Element) {
+						return this.matches(".collapse")
+							? new DOMRect(0, 120 - scrollY, 390, pickerHeight)
+							: new DOMRect(0, Math.max(68 - scrollY, 0), 390, 52);
+					});
+			const swapButton = () =>
+				screen.getByRole("button", { name: "Vaihda suuntaa" });
+
+			beforeEach(() => {
+				window.scrollBy = vi.fn();
+			});
+
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it("opening the picker brings it into view under the bar", () => {
+				renderRoute();
+				scrollPage(300);
+
+				fireEvent.click(pickerButton());
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+				// To 68 px: the bar stays where it was tapped
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -232,
+					behavior: "instant",
+				});
+			});
+
+			it("a picker left open comes back into view instead of closing", () => {
+				renderRoute();
+				fireEvent.click(pickerButton());
+				scrollPage(500, 250);
+
+				fireEvent.click(pickerButton());
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -432,
+					behavior: "instant",
+				});
+			});
+
+			it("an open picker that is partly in view closes", () => {
+				renderRoute();
+				fireEvent.click(pickerButton());
+				scrollPage(200, 250);
+
+				fireEvent.click(pickerButton());
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+				expect(window.scrollBy).not.toHaveBeenCalled();
+			});
+
+			it("the page stays still when the bar is in its own place", () => {
+				renderRoute();
+				scrollPage(40);
+
+				fireEvent.click(pickerButton());
+
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+				expect(window.scrollBy).not.toHaveBeenCalled();
+			});
+
+			it("a swap shows the new board from its start, also after Back", async () => {
+				const { container } = renderRoute();
+				scrollPage(300);
+				const pushState = vi.spyOn(window.history, "pushState");
+
+				fireEvent.click(swapButton());
+
+				await waitFor(() =>
+					expect(container.querySelector("h1")?.textContent).toBe(
+						"h1Trains Tampere → Helsinki",
+					),
+				);
+				expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({
+					top: -232,
+					behavior: "instant",
+				});
+				// The browser saves the place when the address changes
+				expect(
+					vi.mocked(window.scrollBy).mock.invocationCallOrder[0],
+				).toBeLessThan(pushState.mock.invocationCallOrder[0]);
+			});
+
+			it("a swap does not scroll on a wide screen, where the bar does not stick", async () => {
+				vi.spyOn(window, "matchMedia").mockImplementation(
+					(query) =>
+						({ matches: query === "(min-width: 40rem)" }) as MediaQueryList,
+				);
+				const { container } = renderRoute();
+				scrollPage(300);
+
+				fireEvent.click(swapButton());
+
+				await waitFor(() =>
+					expect(container.querySelector("h1")?.textContent).toBe(
+						"h1Trains Tampere → Helsinki",
+					),
+				);
+				expect(window.scrollBy).not.toHaveBeenCalled();
+			});
+		});
 	});
 
 	describe("station board", () => {
