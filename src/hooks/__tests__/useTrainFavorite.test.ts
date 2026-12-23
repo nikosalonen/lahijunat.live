@@ -6,6 +6,7 @@ import {
 	unsubscribeTrainAlerts,
 } from "@/utils/pushAlerts";
 import { removeFavorite, setFavorite } from "@/utils/storage";
+import { showToast } from "@/utils/toast";
 import type { Train } from "../../types";
 import { useTrainFavorite } from "../useTrainFavorite";
 
@@ -32,6 +33,10 @@ vi.mock("@/utils/storage", () => ({
 		Object.assign(storage.favorites[trainNumber] ?? {}, changes);
 	}),
 }));
+
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn() }));
+
+vi.mock("@/utils/translations", () => ({ t: (key: string) => key }));
 
 const mockAlertTarget = vi.hoisted(() => ({
 	trainNumber: 123,
@@ -396,7 +401,7 @@ describe("useTrainFavorite", () => {
 		expect(unsubscribeTrainAlerts).not.toHaveBeenCalled();
 	});
 
-	it("reverts isFavorite when saving fails", async () => {
+	it("reverts isFavorite and says so when saving fails", async () => {
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		vi.mocked(setFavorite).mockRejectedValueOnce(new Error("quota"));
 		const { result } = renderFavorite();
@@ -406,6 +411,20 @@ describe("useTrainFavorite", () => {
 		expect(setFavorite).toHaveBeenCalled();
 		await waitFor(() => expect(result.current.isFavorite).toBe(false));
 		expect(onFavoriteAdded).not.toHaveBeenCalled();
+		expect(showToast).toHaveBeenCalledWith("favoriteFailed", "warning");
+	});
+
+	it("keeps the favorite and says so when removing fails", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		storage.favorites = { "123": { ...savedFavorite } };
+		vi.mocked(removeFavorite).mockRejectedValueOnce(new Error("quota"));
+		const { result } = renderFavorite();
+
+		await toggle(result.current.toggleFavorite);
+
+		await waitFor(() => expect(result.current.isFavorite).toBe(true));
+		expect(unsubscribeTrainAlerts).not.toHaveBeenCalled();
+		expect(showToast).toHaveBeenCalledWith("favoriteFailed", "warning");
 	});
 
 	it("drops an expired favorite", () => {

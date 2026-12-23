@@ -142,6 +142,19 @@ describe("PushAlerts", () => {
 		});
 	});
 
+	it("Yes says when an earlier favorite's alert can't be added", async () => {
+		vi.mocked(enableAlerts).mockResolvedValue("granted");
+		const { getByRole } = render(<PushAlerts />);
+		vi.mocked(resyncAlerts).mockResolvedValueOnce(false);
+		fireOptIn();
+		act(() => {
+			getByRole("button", { name: "alertsPromptYes" }).click();
+		});
+		await waitFor(() => {
+			expect(showToast).toHaveBeenCalledWith("alertsFailed", "warning");
+		});
+	});
+
 	it("Yes says when the phone can't turn alerts on", async () => {
 		vi.mocked(enableAlerts).mockResolvedValue("error");
 		const { getByRole } = render(<PushAlerts />);
