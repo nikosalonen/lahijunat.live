@@ -185,7 +185,7 @@ export default function StationManager({
 			if (savedOrigin) {
 				setSelectedOrigin(savedOrigin);
 				setIsStationSelectorExpanded(false);
-				if (savedDestination) {
+				if (savedDestination && savedDestination !== savedOrigin) {
 					setSelectedDestination(savedDestination);
 					// Update URL to match the restored route
 					window.history.replaceState(
@@ -323,14 +323,18 @@ export default function StationManager({
 		};
 	}, [selectedOrigin, stations]);
 
-	// The picker shows the name of the chosen station only when it is an option
 	const destinationOptions = useMemo(() => {
+		// The list has every station when the destinations could not be loaded
+		const options = availableDestinations.filter(
+			({ shortCode }) => shortCode !== selectedOrigin,
+		);
+		// The picker shows the name of the chosen station only when it is an option
 		const isChosen = ({ shortCode }: Station) =>
 			shortCode === selectedDestination;
-		return availableDestinations.some(isChosen)
-			? availableDestinations
-			: [...stations.filter(isChosen), ...availableDestinations];
-	}, [availableDestinations, stations, selectedDestination]);
+		return options.some(isChosen)
+			? options
+			: [...stations.filter(isChosen), ...options];
+	}, [availableDestinations, stations, selectedOrigin, selectedDestination]);
 
 	const selectDestination = useCallback(
 		/** null for all trains of the departure station */
