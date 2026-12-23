@@ -81,8 +81,8 @@ export function messagesForTrain(
 }
 
 /**
- * A message the train card could already show when the train was marked is
- * not pushed. The card shows a train's message only while it is valid, lists
+ * A message the train's row could already show when the train was marked is
+ * not pushed. The row shows a train's message only while it is valid, lists
  * the rider's `from` or `to` station, has video text and is inside its video
  * delivery window. Anything else the rider has not seen, so it is pushed.
  * The grace period covers the app's own polling lag.

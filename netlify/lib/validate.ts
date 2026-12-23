@@ -12,7 +12,7 @@ export interface SubscribeInput {
 	title: string;
 	lang: AlertLang;
 	removeAfter: string;
-	/** The card already showed the train or the rider's stop as cancelled. */
+	/** The board already showed the train or the rider's stop as cancelled. */
 	cancelled: boolean;
 }
 

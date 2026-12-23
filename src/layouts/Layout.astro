@@ -21,7 +21,6 @@ interface Props {
 
 import { Image } from "astro:assets";
 import "../styles/global.css";
-import DebugToggle from "../components/DebugToggle";
 import FeatureAnnouncement from "../components/FeatureAnnouncement";
 import Footer from "../components/Footer";
 import AlertsToggle from "../components/AlertsToggle";
@@ -278,7 +277,7 @@ const metaDescription = description || defaultDescription;
       {t("skipToContent")}
     </a>
     <div class="min-h-screen flex flex-col bg-base-100">
-      <nav class="py-3 sm:py-4 bg-[#8c4799] text-white w-full shadow-lg">
+      <nav class="py-3 sm:py-4 bg-[#8c4799] text-white w-full sm:shadow-lg">
         <div class="container mx-auto px-3 sm:px-4">
           <div class="flex items-center justify-between">
             <a
@@ -300,16 +299,16 @@ const metaDescription = description || defaultDescription;
               </div>
             </a>
             <div class="flex items-center gap-2 sm:gap-4">
-              {import.meta.env.DEV && <DebugToggle client:load />}
               <div class="relative z-10">
                 <LanguageSwitcher client:load />
               </div>
               <AlertsToggle client:idle />
               <ShareButton client:idle />
+              {/* `after` stretches the 40 px button's tap area to 44 px on phones */}
               <label
                 id="theme-toggle"
                 for="theme-toggle-input"
-                class="swap swap-rotate relative z-0 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
+                class="swap swap-rotate relative z-0 after:absolute after:-inset-0.5 min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-lg text-white hover:bg-white/10 active:bg-white/20 cursor-pointer"
               >
                 <input
                   id="theme-toggle-input"

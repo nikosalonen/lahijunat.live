@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { classifyDuration } from "../trainUtils";
 
-/** Sorted ascending, the way TrainList collects the route's journey times. */
+/** Sorted ascending, so that a test can name the middle one. */
 const sorted = (...durations: number[]) => [...durations].sort((a, b) => a - b);
 
 describe("classifyDuration", () => {
@@ -82,8 +82,8 @@ describe("classifyDuration", () => {
 	});
 
 	it("does not care what order the durations arrive in", () => {
-		// TrainList sorts before calling, but nothing forces it to. An
-		// unsorted array used to make the median an arbitrary element.
+		// Callers pass them in train order. An unsorted array used to make
+		// the median an arbitrary element.
 		// The 43 sitting on the middle index is the point: unsorted this reads
 		// a median of 43, sorted it reads 20
 		const unsorted = [43, 43, 20, 20, 20, 43, 20, 20, 20, 20];

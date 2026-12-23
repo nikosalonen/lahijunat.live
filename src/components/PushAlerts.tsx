@@ -52,11 +52,15 @@ export default function PushAlerts() {
 		// The browser won't ask again and this prompt won't open again, so say
 		// where to turn alerts back on.
 		if (result === "denied") showToast(t("alertsBlocked"), "warning");
+		if (result === "error") showToast(t("alertsFailed"), "warning");
 		if (result !== "granted") return;
 		const subscribed = await subscribeTrainAlerts(target, removeAfter);
+		if (subscribed === "error") showToast(t("alertsFailed"), "warning");
 		// Favorites saved before alerts were on need registering too. Skip it
 		// when the server is full or down, since each try would fail the same way.
-		if (subscribed === "ok") await resyncAlerts();
+		if (subscribed === "ok" && !(await resyncAlerts())) {
+			showToast(t("alertsFailed"), "warning");
+		}
 	};
 
 	const handleNotNow = () => {

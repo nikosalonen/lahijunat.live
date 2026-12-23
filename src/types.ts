@@ -15,10 +15,6 @@ export interface Train {
 	commuterLineID: string;
 	trainNumber: string;
 	timeTableRows: TimeTableRow[];
-	// Derived fields (computed in API layer)
-	isDeparted?: boolean;
-	/** ISO string when train is considered departed (actual or inferred) */
-	departedAt?: string;
 	/** ISO scheduled time of the train's true first origin, captured before timeTableRows is sliced to the selected station. */
 	originDepartureTime?: string;
 }
@@ -86,7 +82,7 @@ export interface StationStats {
 	lastDeparture: string;
 }
 
-/** Build-time facts for the info row under the station picker. */
+/** Build-time facts for the info row under the trains. */
 export interface RouteInfoData {
 	route: RouteStats | null;
 	station: StationStats | null;

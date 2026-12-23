@@ -107,7 +107,7 @@ async function subscribe(
 		const record: AlertRecord = {
 			...routeFields(input),
 			sent: {},
-			// The rider already saw the cancellation on the card, so don't push it.
+			// The rider already saw the cancellation on the board, so don't push it.
 			cancelSent: input.cancelled,
 			createdAt: now.toISOString(),
 		};

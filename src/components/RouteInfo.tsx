@@ -46,7 +46,7 @@ const shownLineCount = (
 
 /**
  * Facts about the page's route or station, folded into one row under the
- * station picker.
+ * trains.
  *
  * The closed row keeps what helps at a glance in view: the lines and the
  * fastest trip time. The facts and the links open below it. The panel
@@ -162,8 +162,9 @@ export default function RouteInfo({
 					onClick={toggle}
 					aria-expanded={isOpen}
 					aria-controls={panelId}
-					// `after` stretches the 32 px button's tap area to the row height
-					class="relative after:absolute after:inset-x-0 after:-inset-y-1.5 btn btn-ghost btn-sm ml-auto shrink-0 gap-1 px-2 font-medium"
+					// `after` stretches the 32 px button's tap area to 44 px. It is
+					// placed from inside the 1 px border.
+					class="relative after:absolute after:inset-x-0 after:-inset-y-[7px] btn btn-ghost btn-sm ml-auto shrink-0 gap-1 px-2 font-medium"
 				>
 					{to ? t("routeInfo") : t("stationInfo")}
 					<svg

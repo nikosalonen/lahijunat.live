@@ -1,3 +1,4 @@
+import { getRemoveAfter } from "../../src/utils/favorites";
 import { helsinkiParts } from "../../src/utils/helsinkiTime";
 import { cancelledText, doesNotStopText } from "./i18n";
 import {
@@ -25,7 +26,6 @@ export interface AlertDecision {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const REMOVE_AFTER_DELAY_MS = 10 * 60_000;
 const REMOVE_AFTER_DRIFT_MS = 60_000;
 const MIN_TTL_SECONDS = 60;
 
@@ -95,13 +95,12 @@ function findSegment(
 	return best;
 }
 
-/** Moves removeAfter to the live departure estimate plus 10 minutes. */
+/** Moves removeAfter when the train's departure time changes. */
 function followLiveEstimate(record: AlertRecord, departure: TrainRow): void {
-	const time =
-		departure.actualTime ??
-		departure.liveEstimateTime ??
-		departure.scheduledTime;
-	const target = Date.parse(time) + REMOVE_AFTER_DELAY_MS;
+	// When a train that is late by an unknown time is cancelled, it can get an
+	// earlier time again. The record would then expire before the push is sent.
+	if (departure.cancelled) return;
+	const target = getRemoveAfter(departure).getTime();
 	if (Number.isNaN(target)) return;
 	if (
 		Math.abs(target - Date.parse(record.removeAfter)) > REMOVE_AFTER_DRIFT_MS

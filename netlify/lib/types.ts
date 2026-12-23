@@ -52,6 +52,7 @@ export interface TrainRow {
 	scheduledTime: string;
 	liveEstimateTime: string | null;
 	actualTime: string | null;
+	unknownDelay: boolean | null;
 }
 
 export interface TrainStatus {

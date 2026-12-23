@@ -1,4 +1,4 @@
-import type { Duration, Train } from "../types";
+import type { Duration, TimeTableRow, Train } from "../types";
 
 /**
  * Format an ISO date string as a Finnish time in Helsinki time, whatever
@@ -43,12 +43,71 @@ export const formatDuration = ({ hours, minutes }: Duration): string => {
 	return `${hours} h ${minutes} min`;
 };
 
+/** What tells when a train leaves. The alert server has null for missing data. */
+export interface DepartureTimes {
+	scheduledTime: string;
+	liveEstimateTime?: string | null;
+	actualTime?: string | null;
+	unknownDelay?: boolean | null;
+	cancelled: boolean;
+}
+
 /**
  * Resolve a timetable row into an accurate departure moment prioritising realtime data.
  */
-export const getDepartureDate = (row: Train["timeTableRows"][0]): Date => {
+export const getDepartureDate = (row: DepartureTimes): Date => {
 	return new Date(row.actualTime ?? row.liveEstimateTime ?? row.scheduledTime);
 };
+
+/** How long past its time a train waits for the report that it has left. */
+export const DEPARTURE_REPORT_LIMIT_MS = 2 * 60_000;
+/** The same for a train that is late by an unknown time. */
+export const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
+/**
+ * How long past its time a cancelled train stays on the board. Late trains are
+ * often cancelled 10 to 30 minutes after their time, when people still wait for
+ * them. Much longer would fill the board on a day with many cancellations.
+ */
+const CANCELLED_LIMIT_MS = 30 * 60_000;
+
+/** Whether the train has no departure time to go by, not even an estimate. */
+export const isDepartureTimeUnknown = (departure: DepartureTimes): boolean =>
+	departure.unknownDelay === true &&
+	!departure.actualTime &&
+	!departure.liveEstimateTime;
+
+const getReportLimit = (departure: DepartureTimes): number => {
+	if (isDepartureTimeUnknown(departure)) return UNKNOWN_DELAY_LIMIT_MS;
+	return departure.cancelled ? CANCELLED_LIMIT_MS : DEPARTURE_REPORT_LIMIT_MS;
+};
+
+/** A train past its time that may not have left yet. */
+export const isWaitingForReport = (
+	departure: DepartureTimes,
+	now: number,
+): boolean => {
+	if (departure.actualTime || departure.cancelled) return false;
+	const lateBy = now - getDepartureDate(departure).getTime();
+	return lateBy >= 0 && lateBy < getReportLimit(departure);
+};
+
+/**
+ * Whether a train has left. `rows` starts from the departure.
+ *
+ * Most trains leave some seconds after their time, and Digitraffic reports it
+ * about half a minute later. Until then the train is taken to be at the
+ * platform. The limits are for reports that never come, or can't reach a phone
+ * without a signal.
+ */
+export function hasDeparted(rows: TimeTableRow[], now: number): boolean {
+	// A later stop's report will do, in case this station's went missing
+	if (rows.some(({ actualTime }) => actualTime)) return true;
+
+	const [departure] = rows;
+	return (
+		now - getDepartureDate(departure).getTime() >= getReportLimit(departure)
+	);
+}
 
 /**
  * Resolve a timetable row into an arrival moment using live estimates when available.

@@ -55,6 +55,7 @@ const row = (over: Partial<TrainRow> = {}): TrainRow => ({
 	scheduledTime: "2026-10-27T07:50:00Z",
 	liveEstimateTime: null,
 	actualTime: null,
+	unknownDelay: null,
 	...over,
 });
 
@@ -257,6 +258,41 @@ describe("decideAlerts removeAfter and expiry", () => {
 		});
 		const d = run([rec()], [], [t]);
 		expect(d.updates[0].record.removeAfter).toBe("2026-10-27T07:10:00.000Z");
+	});
+
+	it("keeps an alert while the delay is unknown", () => {
+		// The board shows such a train for 2 hours past its time
+		const late = [row({ unknownDelay: true }), arrivalRow()];
+		const at = new Date("2026-10-27T08:05:00Z");
+
+		const d = run([rec()], [], [train({ rows: late })], at);
+		expect(d.deletes).toHaveLength(0);
+		expect(d.updates[0].record.removeAfter).toBe("2026-10-27T10:00:00.000Z");
+	});
+
+	it.each([
+		["the train", { cancelled: true }, cancelledText("fi")],
+		["the rider's stop", {}, doesNotStopText("fi", "Riihimäki")],
+	])("tells when %s is cancelled long after its time", (_, status, body) => {
+		// The delay was unknown until now. That mark goes away with the
+		// cancellation, and only the timetable time is left.
+		const rows = [row({ cancelled: true }), arrivalRow({ cancelled: true })];
+		const late = rec({ removeAfter: "2026-10-27T10:00:00.000Z" });
+		const at = new Date("2026-10-27T08:20:00Z");
+
+		const d = run([late], [], [train({ ...status, rows })], at);
+
+		expect(d.deletes).toHaveLength(0);
+		expect(d.pushes.map((push) => push.body)).toEqual([body]);
+	});
+
+	it("stops waiting once a train with an unknown delay has left", () => {
+		const left = row({
+			unknownDelay: true,
+			actualTime: "2026-10-27T08:30:00Z",
+		});
+		const d = run([rec()], [], [train({ rows: [left, arrivalRow()] })]);
+		expect(d.updates[0].record.removeAfter).toBe("2026-10-27T08:40:00.000Z");
 	});
 
 	it("keeps removeAfter when drift is within 1 min", () => {

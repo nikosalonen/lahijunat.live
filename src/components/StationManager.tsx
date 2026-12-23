@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import EmptyState from "@/components/EmptyState";
+import { useHideSlowTrains } from "../hooks/useHideSlowTrains";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { RouteInfoData, Station } from "../types";
 import { fetchTrainsLeavingFromStation } from "../utils/api";
@@ -19,10 +20,11 @@ import {
 	resolveShortCode,
 } from "../utils/stationRoute";
 import { t } from "../utils/translations";
+import BoardHeader from "./BoardHeader";
 import ErrorState from "./ErrorState";
+import RouteBoard from "./RouteBoard";
 import RouteInfo from "./RouteInfo";
 import StationList from "./StationList";
-import TrainList from "./TrainList";
 
 interface Props {
 	stations: Station[];
@@ -30,7 +32,7 @@ interface Props {
 	initialToStation?: string | null;
 	/**
 	 * Build-time facts about the page's own route or station, shown in a row
-	 * under the picker. They describe only the initial selection; for any
+	 * under the trains. They describe only the initial selection; for any
 	 * other route the row fetches its facts instead.
 	 */
 	routeInfo?: RouteInfoData;
@@ -113,6 +115,9 @@ export default function StationManager({
 	const isFirstRunRef = useRef(true);
 
 	useLanguageChange();
+	const { hideSlowTrains, toggleHideSlowTrains } = useHideSlowTrains();
+	// Counts taps on the clock; each new number refreshes the board
+	const [refreshSignal, setRefreshSignal] = useState(0);
 
 	// Smart accordion toggle logic
 	useEffect(() => {
@@ -567,7 +572,16 @@ export default function StationManager({
 		}, 150);
 	}, [selectedOrigin, selectedDestination, stations]);
 
-	// Find selected stations for summary
+	const handleTogglePicker = () => {
+		hapticLight();
+		setIsStationSelectorExpanded((isExpanded) => !isExpanded);
+	};
+
+	const handleRefresh = () => {
+		hapticLight();
+		setRefreshSignal((count) => count + 1);
+	};
+
 	const selectedOriginStation = stations.find(
 		(s) => s.shortCode === selectedOrigin,
 	);
@@ -576,19 +590,29 @@ export default function StationManager({
 	);
 
 	// Name the route in the heading so each generated page has a heading of
-	// its own instead of the same generic one on all of them.
-	const originName = selectedOriginStation
-		? getLocalizedStationName(
+	// its own instead of the same generic one on all of them. A station without
+	// a name shows its code.
+	const originName =
+		(selectedOriginStation &&
+			getLocalizedStationName(
 				selectedOriginStation.name,
 				selectedOriginStation.shortCode,
-			)
-		: null;
-	const destinationName = selectedDestinationStation
-		? getLocalizedStationName(
+			)) ||
+		selectedOrigin;
+	const destinationName =
+		(selectedDestinationStation &&
+			getLocalizedStationName(
 				selectedDestinationStation.name,
 				selectedDestinationStation.shortCode,
-			)
-		: null;
+			)) ||
+		selectedDestination;
+	const heading = !originName
+		? { prefix: "", title: t("h1title") }
+		: destinationName
+			? { prefix: t("h1Trains"), title: `${originName} → ${destinationName}` }
+			: { prefix: t("h1DeparturesFrom"), title: originName };
+	const hasRoute = Boolean(selectedOrigin && selectedDestination);
+
 	// The selection changes without a page load, and routeInfo was built for
 	// the page's own route only. Any other route, such as one restored on the
 	// home page, gets its facts from the departure station's build-time file.
@@ -626,166 +650,33 @@ export default function StationManager({
 			? selectedRouteInfo
 			: null;
 
-	// The station names are one inline-block, so a heading too long for a
-	// phone breaks before them instead of leaving one name alone on a line.
-	const headingPrefix = destinationName ? t("h1Trains") : t("h1DeparturesFrom");
-	const heading = originName ? (
-		<>
-			{headingPrefix}{" "}
-			<span className="inline-block">
-				{destinationName ? `${originName} → ${destinationName}` : originName}
-			</span>
-		</>
-	) : (
-		t("h1title")
-	);
-
 	return (
-		<div className="w-full max-w-3xl mx-auto px-2 sm:px-6 md:px-8 lg:px-12 py-2 sm:py-6 md:py-8">
-			<h1 className="text-xl min-[390px]:text-2xl sm:text-3xl font-bold mb-6 text-center text-balance dark:text-white">
-				{heading}
-			</h1>
+		<div className="flex flex-col w-full max-w-3xl mx-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:px-8 lg:px-12 sm:py-6 md:py-8">
+			<BoardHeader
+				{...heading}
+				isPickerOpen={isStationSelectorExpanded}
+				onTogglePicker={handleTogglePicker}
+				onRefresh={hasRoute ? handleRefresh : undefined}
+				onSwap={hasRoute ? handleSwap : undefined}
+				isSwapping={isSwapping}
+				swapRotation={swapRotation}
+			/>
 
-			{/* Mobile compact header with toggle and action buttons */}
-			<div className="sm:hidden mb-4">
-				<div className="flex items-center gap-2 min-w-0">
-					<button
-						type="button"
-						onClick={() =>
-							setIsStationSelectorExpanded(!isStationSelectorExpanded)
-						}
-						className={`relative flex-grow normal-case justify-between p-4 min-h-[80px] min-w-0 rounded-lg border transition-all duration-200 ${
-							isStationSelectorExpanded
-								? "bg-base-100 border-base-300 shadow-sm"
-								: "bg-base-200 hover:bg-base-300 border-base-300 hover:border-base-400 shadow-brand-soft hover:shadow-brand-medium"
-						}`}
-						aria-expanded={isStationSelectorExpanded}
-						aria-controls="station-selector"
-					>
-						<div className="text-left flex-grow min-w-0 overflow-hidden">
-							{selectedOrigin && selectedDestination ? (
-								// Two names share one row on a 360 px phone, so they stay at
-								// 16 px beside a small arrow; larger, long pairs such as
-								// Malminkartano → Helsinki get cut off. Without a name, the
-								// code takes its place.
-								<div className="flex items-center gap-2 min-w-0">
-									<div className="flex-grow min-w-0">
-										<div className="font-bold text-base leading-tight truncate">
-											{originName || selectedOrigin}
-										</div>
-										{originName && (
-											<div className="text-sm opacity-70 leading-tight truncate">
-												{selectedOrigin}
-											</div>
-										)}
-									</div>
-									<svg
-										className="w-6 h-6 flex-shrink-0 opacity-60"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<title>Route direction</title>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											strokeWidth="2"
-											d="M17 8l4 4m0 0l-4 4m4-4H3"
-										/>
-									</svg>
-									<div className="flex-grow text-right min-w-0">
-										<div className="font-bold text-base leading-tight truncate">
-											{destinationName || selectedDestination}
-										</div>
-										{destinationName && (
-											<div className="text-sm opacity-70 leading-tight truncate">
-												{selectedDestination}
-											</div>
-										)}
-									</div>
-								</div>
-							) : (
-								<div className="font-medium text-base">
-									{t("selectStations")}
-								</div>
-							)}
-						</div>
-						{/* Center-bottom caret when collapsed (mobile) */}
-						{!isStationSelectorExpanded && (
-							<div className="absolute left-1/2 -translate-x-1/2 bottom-2 w-5 h-5 flex items-center justify-center sm:hidden pointer-events-none">
-								<svg
-									className="w-5 h-5"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-								>
-									<title>Toggle station selector</title>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth="2"
-										d="M19 9l-7 7-7-7"
-									/>
-								</svg>
-							</div>
-						)}
-					</button>
-
-					{/* Swap button on the same row */}
-					{selectedOrigin && selectedDestination && (
-						<button
-							type="button"
-							onClick={handleSwap}
-							disabled={!selectedOrigin || !selectedDestination || isSwapping}
-							className="btn w-12 h-12 p-1 flex-shrink-0 bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86]
-						disabled:opacity-50 disabled:cursor-not-allowed
-						touch-manipulation select-none tooltip tooltip-top
-						shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200"
-							data-tip={t("swapDirection")}
-							aria-label={t("swapDirection")}
-						>
-							<svg
-								className="w-6 h-6"
-								style={{
-									transform: `rotate(${swapRotation}deg)`,
-									transition: "transform 300ms var(--ease-spring)",
-								}}
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-								aria-hidden="true"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth="2"
-									d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-								/>
-							</svg>
-						</button>
-					)}
-				</div>
-			</div>
-
-			{/* Station selector - collapsible on mobile */}
+			{/* Station selector - collapsible on mobile, above the header from sm up */}
 			<div
 				className={[
-					"collapse",
+					"collapse sm:-order-1",
 					isStationSelectorExpanded ? "collapse-open" : "collapse-close",
 					"sm:collapse-open",
 					// DaisyUI's .collapse sets `isolation: isolate`, so the dropdown's
 					// own z-50 cannot escape this element. Lift the whole collapse
-					// while a list is open, otherwise the mobile refresh progress bar
-					// in TrainList (a later sibling) paints over the dropdown.
+					// while a list is open, otherwise the board's rows (a later
+					// sibling) paint over the dropdown.
 					openList !== null && "z-50",
-					!isStationSelectorExpanded &&
-						"bg-base-100 border border-base-300 rounded-lg shadow-sm sm:border-0 sm:bg-transparent",
 				]
 					.filter(Boolean)
 					.join(" ")}
 			>
-				{/* Upward caret when expanded (mobile) - clickable to close */}
-
 				{/* DaisyUI's .collapse-content sets `overflow: clip`, which cuts off
 				    the station dropdown; clipping ignores z-index, so the collapse's
 				    own z-50 cannot help. The selector is always open from sm up, and
@@ -794,14 +685,14 @@ export default function StationManager({
 				<div
 					id="station-selector"
 					className={[
-						"collapse-content px-0",
+						"collapse-content px-2 sm:px-0",
 						"sm:overflow-visible",
 						openList !== null && "overflow-visible",
 					]
 						.filter(Boolean)
 						.join(" ")}
 				>
-					<div className="space-y-4 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-6">
+					<div className="pt-3 space-y-4 sm:pt-0 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-6">
 						<div className="space-y-2">
 							<h2
 								id="label-from"
@@ -810,63 +701,26 @@ export default function StationManager({
 								{t("from")}
 							</h2>
 							<div className="flex flex-row-reverse items-start gap-2">
-								<div className="flex">
-									<button
-										type="button"
-										onClick={handleLocationRequest}
-										className={`btn w-12 h-12 p-1 bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86]
+								<button
+									type="button"
+									onClick={handleLocationRequest}
+									className={`btn w-12 h-12 p-1 bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86]
 									disabled:opacity-50 disabled:cursor-not-allowed
 									touch-manipulation select-none tooltip tooltip-bottom sm:tooltip-top
-									shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200 rounded-r-none
+									shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200
 									${isLocating ? "animate-pulse" : ""}`}
-										aria-label={t("locate")}
-										data-tip={t("locate")}
+									aria-label={t("locate")}
+									data-tip={t("locate")}
+								>
+									<svg
+										className="w-7 h-7"
+										fill="currentColor"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
 									>
-										<svg
-											className="w-7 h-7"
-											fill="currentColor"
-											viewBox="0 0 24 24"
-											aria-hidden="true"
-										>
-											<path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" />
-										</svg>
-									</button>
-									{/* Divider */}
-									<div className="hidden sm:block w-px h-12 bg-white/20" />
-									{/* Swap button hidden on mobile since it's available inline above */}
-									<button
-										type="button"
-										onClick={handleSwap}
-										disabled={
-											!selectedOrigin || !selectedDestination || isSwapping
-										}
-										className="hidden sm:flex btn w-12 h-12 p-1 items-center justify-center bg-[#8c4799] hover:bg-[#7a3f86] text-white border-[#8c4799] hover:border-[#7a3f86]
-						disabled:opacity-50 disabled:cursor-not-allowed
-						touch-manipulation select-none tooltip tooltip-bottom sm:tooltip-top
-						shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200 rounded-l-none"
-										data-tip={t("swapDirection")}
-										aria-label={t("swapDirection")}
-									>
-										<svg
-											className="w-6 h-6"
-											style={{
-												transform: `rotate(${swapRotation}deg)`,
-												transition: "transform 300ms var(--ease-spring)",
-											}}
-											fill="none"
-											stroke="currentColor"
-											viewBox="0 0 24 24"
-											aria-hidden="true"
-										>
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												strokeWidth="2"
-												d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-											/>
-										</svg>
-									</button>
-								</div>
+										<path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" />
+									</svg>
+								</button>
 								<div className="flex-grow">
 									<div className="h-full">
 										<StationList
@@ -923,7 +777,7 @@ export default function StationManager({
 												localStorage.setItem("hideDestinationHint", "true");
 											}
 										}}
-										className="relative after:absolute after:-inset-1.5 btn btn-ghost btn-sm ml-2 p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
+										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
 										aria-label={t("closeHint")}
 									>
 										<svg
@@ -946,6 +800,18 @@ export default function StationManager({
 							)}
 						</div>
 
+						{selectedDestination && (
+							<label className="flex w-fit min-h-11 cursor-pointer select-none items-center gap-3 sm:col-span-2 dark:text-white">
+								<input
+									type="checkbox"
+									className="checkbox checkbox-primary not-checked:border-base-content/60"
+									checked={hideSlowTrains}
+									onChange={toggleHideSlowTrains}
+								/>
+								{t("hideSlowTrains")}
+							</label>
+						)}
+
 						{locationError && (
 							<div className="sm:col-span-2 mt-4">
 								<ErrorState
@@ -964,41 +830,28 @@ export default function StationManager({
 							</div>
 						)}
 					</div>
-
-					{/* Center-bottom caret when expanded (mobile) - clickable to close */}
-					{isStationSelectorExpanded && (
-						<div className="sm:hidden flex justify-center mt-2">
-							<button
-								type="button"
-								onClick={() => {
-									hapticLight();
-									setIsStationSelectorExpanded(false);
-								}}
-								className="w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-all duration-200 touch-manipulation select-none"
-								aria-label={t("closeStationSelector")}
-							>
-								<svg
-									className="w-5 h-5 rotate-180"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-								>
-									<title>Close station selector</title>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth="2"
-										d="M19 9l-7 7-7-7"
-									/>
-								</svg>
-							</button>
-						</div>
-					)}
 				</div>
 			</div>
 
+			{selectedOrigin && selectedDestination ? (
+				<RouteBoard
+					stationCode={selectedOrigin}
+					destinationCode={selectedDestination}
+					stations={stations}
+					refreshSignal={refreshSignal}
+					hideSlowTrains={hideSlowTrains}
+					key={`${selectedOrigin}-${selectedDestination}`}
+				/>
+			) : (
+				<EmptyState
+					hasOrigin={!!selectedOrigin}
+					onLocate={handleLocationRequest}
+					isLocating={!!isLocating}
+				/>
+			)}
+
 			{shownRouteInfo && selectedOriginStation && (
-				<div className="mt-4">
+				<div className="mt-4 px-2 sm:px-0">
 					<RouteInfo
 						from={selectedOriginStation}
 						to={selectedDestinationStation}
@@ -1018,23 +871,6 @@ export default function StationManager({
 						}
 					/>
 				</div>
-			)}
-
-			{selectedOrigin && selectedDestination ? (
-				<div className="mt-6">
-					<TrainList
-						stationCode={selectedOrigin}
-						destinationCode={selectedDestination}
-						stations={stations}
-						key={`${selectedOrigin}-${selectedDestination}`}
-					/>
-				</div>
-			) : (
-				<EmptyState
-					hasOrigin={!!selectedOrigin}
-					onLocate={handleLocationRequest}
-					isLocating={!!isLocating}
-				/>
 			)}
 		</div>
 	);

@@ -37,16 +37,8 @@ describe("PassengerInfoBanner", () => {
 		expect(container.innerHTML).toBe("");
 	});
 
-	it("renders the title and message count when messages are present", () => {
-		const { container } = render(
-			<PassengerInfoBanner messages={[msg({ id: "a" }), msg({ id: "b" })]} />,
-		);
-		expect(container.textContent).toContain("passengerInfoBannerTitle");
-		expect(container.textContent).toContain("2");
-	});
-
-	it("previews the first message on one line while collapsed", () => {
-		const { getByText, queryByText } = render(
+	it("is one line with the first message and the count while closed", () => {
+		const { container, getByRole, getByText, queryByText } = render(
 			<PassengerInfoBanner
 				messages={[
 					msg({ id: "a", text: "Hello" }),
@@ -57,17 +49,31 @@ describe("PassengerInfoBanner", () => {
 
 		expect(getByText("Hello")).toHaveClass("truncate");
 		expect(queryByText("Second")).not.toBeInTheDocument();
+		expect(container).toHaveTextContent("2");
+		expect(getByRole("button", { expanded: false })).toHaveClass(
+			"min-h-11",
+			"text-board-warn",
+		);
 	});
 
-	it("expands to the full message panel when the header is clicked", () => {
+	it("leaves the count out when there is one message", () => {
+		const { container } = render(
+			<PassengerInfoBanner messages={[msg({ id: "a", text: "Hello" })]} />,
+		);
+		expect(container).not.toHaveTextContent("1");
+	});
+
+	it("opens to the full message panel when the line is clicked", () => {
 		const { getByText, getByRole, container } = render(
 			<PassengerInfoBanner messages={[msg({ id: "a", text: "Hello" })]} />,
 		);
 		act(() => {
-			getByText("passengerInfoBannerTitle").click();
+			getByText("Hello").click();
 		});
 
-		expect(getByRole("button", { expanded: true })).toBeInTheDocument();
+		expect(getByRole("button", { expanded: true })).toHaveTextContent(
+			"passengerInfoBannerTitle",
+		);
 		// The one-line preview gives way to the full text in the panel
 		expect(getByText("Hello")).not.toHaveClass("truncate");
 		expect(container.textContent?.match(/Hello/g)).toHaveLength(1);
@@ -130,7 +136,7 @@ describe("PassengerInfoBanner", () => {
 			act(() => {
 				getByText("passengerInfoConfirmCancel").click();
 			});
-			expect(container.textContent).toContain("passengerInfoBannerTitle");
+			expect(container).toHaveTextContent("Message a");
 			expect(window.localStorage.getItem(PREF_STORAGE_KEY)).toBeNull();
 		});
 
@@ -144,7 +150,7 @@ describe("PassengerInfoBanner", () => {
 			const { getByLabelText, queryByRole, container } = render(
 				<PassengerInfoBanner messages={[msg({ id: "a" })]} />,
 			);
-			expect(container.textContent).toContain("passengerInfoBannerTitle");
+			expect(container).toHaveTextContent("Message a");
 			act(() => {
 				getByLabelText("passengerInfoDismiss").click();
 			});
@@ -190,7 +196,7 @@ describe("PassengerInfoBanner", () => {
 			const { container } = render(
 				<PassengerInfoBanner messages={[msg({ id: "a" })]} />,
 			);
-			expect(container.textContent).toContain("passengerInfoBannerTitle");
+			expect(container).toHaveTextContent("Message a");
 		});
 	});
 
@@ -201,6 +207,6 @@ describe("PassengerInfoBanner", () => {
 		const { container } = render(
 			<PassengerInfoBanner messages={[msg({ id: "a" })]} />,
 		);
-		expect(container.textContent).toContain("passengerInfoBannerTitle");
+		expect(container).toHaveTextContent("Message a");
 	});
 });

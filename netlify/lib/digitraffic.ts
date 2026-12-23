@@ -67,7 +67,7 @@ export function buildTrainStatusQuery(trains: TrainRef[]): string {
 	trains.forEach((train, index) => {
 		if (!isValidRef(train)) return;
 		fields.push(
-			`t${index}: train(trainNumber: ${train.trainNumber}, departureDate: "${train.departureDate}") { trainNumber cancelled timeTableRows { type cancelled scheduledTime liveEstimateTime actualTime station { shortCode } } }`,
+			`t${index}: train(trainNumber: ${train.trainNumber}, departureDate: "${train.departureDate}") { trainNumber cancelled timeTableRows { type cancelled scheduledTime liveEstimateTime actualTime unknownDelay station { shortCode } } }`,
 		);
 	});
 	return fields.length === 0 ? "" : `{ ${fields.join(" ")} }`;
@@ -79,6 +79,7 @@ interface GraphqlRow {
 	scheduledTime: string;
 	liveEstimateTime: string | null;
 	actualTime: string | null;
+	unknownDelay: boolean | null;
 	station: { shortCode: string };
 }
 
@@ -131,6 +132,7 @@ export async function fetchTrainStatuses(
 				scheduledTime: row.scheduledTime,
 				liveEstimateTime: row.liveEstimateTime,
 				actualTime: row.actualTime,
+				unknownDelay: row.unknownDelay,
 			})),
 		});
 	});

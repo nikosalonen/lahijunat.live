@@ -12,7 +12,7 @@ import {
 	vi,
 } from "vitest";
 import type { Station } from "../../types";
-import { fetchTrainsLeavingFromStation } from "../../utils/api";
+import { fetchTrains, fetchTrainsLeavingFromStation } from "../../utils/api";
 import { fetchRouteInfo } from "../../utils/routeInfo";
 import type { Props } from "../StationManager";
 import StationManager from "../StationManager";
@@ -47,7 +47,14 @@ vi.mock("../hooks/useLanguageChange", () => ({
 // Mock fetchTrainsLeavingFromStation
 vi.mock("../../utils/api", () => ({
 	fetchTrainsLeavingFromStation: vi.fn(),
-	fetchTrains: vi.fn(),
+	fetchTrains: vi.fn(async () => ({
+		trains: [],
+		fetchedAt: Date.now(),
+		isFallback: false,
+	})),
+	fetchActivePassengerMessages: vi.fn(async () => []),
+	fetchAllStationNames: vi.fn(async () => new Map()),
+	getSavedTrains: vi.fn(() => null),
 }));
 
 vi.mock("../../utils/routeInfo", () => ({
@@ -163,44 +170,180 @@ describe("StationManager", () => {
 		});
 	});
 
-	describe("mobile route summary", () => {
-		// The collapsed station picker on phones: station name on top, code below
-		const summaryLines = (container: ParentNode) => {
-			const summary = container.querySelector(
-				'button[aria-controls="station-selector"]',
+	describe("board header", () => {
+		const renderRoute = (stations = mockStations) =>
+			render(
+				<StationManager
+					stations={stations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
 			);
-			const texts = (selector: string) =>
-				Array.from(summary?.querySelectorAll(selector) ?? []).map(
-					(element) => element.textContent,
-				);
-			return { names: texts(".font-bold"), codes: texts(".text-sm") };
-		};
+		const pickerButton = () =>
+			screen.getByRole("button", { name: /^selectStations/ });
 
-		it("shows each station's name with its code below", async () => {
-			localStorageMock.setItem("selectedOrigin", "HKI");
-			localStorageMock.setItem("selectedDestination", "TPE");
+		it("the header button opens and closes the picker", () => {
+			const { container } = renderRoute();
+			const picker = container.querySelector(".collapse");
 
-			const { container } = render(<StationManager stations={mockStations} />);
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(picker).toHaveClass("collapse-close");
 
-			await waitFor(() =>
-				expect(summaryLines(container).names).toEqual(["Helsinki", "Tampere"]),
-			);
-			expect(summaryLines(container).codes).toEqual(["HKI", "TPE"]);
+			fireEvent.click(pickerButton());
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+			expect(picker).toHaveClass("collapse-open");
+
+			fireEvent.click(pickerButton());
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(picker).toHaveClass("collapse-close");
 		});
 
-		it("shows the code once when a station has no name", async () => {
-			localStorageMock.setItem("selectedOrigin", "HKI");
-			localStorageMock.setItem("selectedDestination", "TPE");
-			const stations = mockStations.map((station) =>
-				station.shortCode === "TPE" ? { ...station, name: "" } : station,
+		it("the picker is open while a station is missing", () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
 			);
 
-			const { container } = render(<StationManager stations={stations} />);
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
+		});
+
+		it("the picker closes when a destination is chosen", async () => {
+			const { container } = render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+			const toInput = screen
+				.getByText("Mihin")
+				.nextElementSibling?.querySelector("input") as HTMLInputElement;
+
+			fireEvent.focus(toInput);
+			fireEvent.click(await screen.findByText("Tampere (TPE)"));
 
 			await waitFor(() =>
-				expect(summaryLines(container).names).toEqual(["Helsinki", "TPE"]),
+				expect(pickerButton()).toHaveAttribute("aria-expanded", "false"),
 			);
-			expect(summaryLines(container).codes).toEqual(["HKI"]);
+			expect(container.querySelector(".collapse")).toHaveClass(
+				"collapse-close",
+			);
+		});
+
+		it("a station without a name shows its code", () => {
+			const { container } = renderRoute(
+				mockStations.map((station) =>
+					station.shortCode === "TPE" ? { ...station, name: "" } : station,
+				),
+			);
+
+			expect(container.querySelector("h1")?.textContent).toBe(
+				"h1Trains Helsinki → TPE",
+			);
+		});
+
+		it("tapping the clock refreshes the board", async () => {
+			renderRoute();
+			await waitFor(() => expect(fetchTrains).toHaveBeenCalledTimes(1));
+			expect(fetchTrains).toHaveBeenLastCalledWith("HKI", "TPE", {
+				skipFreshCopy: false,
+			});
+			// The next refresh waits until the first answer has arrived
+			await screen.findByText("noTrainsInWindow");
+
+			fireEvent.click(screen.getByRole("button", { name: /tapToRefresh/ }));
+
+			await waitFor(() => expect(fetchTrains).toHaveBeenCalledTimes(2));
+			expect(fetchTrains).toHaveBeenLastCalledWith("HKI", "TPE", {
+				skipFreshCopy: true,
+			});
+		});
+
+		it("reads in the order heading, picker, trains, route info", () => {
+			const { container } = render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+					routeInfo={{
+						route: {
+							trainsPerDay: 40,
+							firstDeparture: "05.00",
+							lastDeparture: "23.00",
+							medianDuration: 90,
+							lines: ["R"],
+							lineDurations: { R: 90 },
+							daytimeGap: null,
+						},
+						station: null,
+						lines: ["R"],
+						hasReverse: false,
+						place: null,
+						ticket: null,
+					}}
+				/>,
+			);
+			const parts = [
+				screen.getByRole("heading", { level: 1 }),
+				container.querySelector("#station-selector"),
+				screen.getByRole("heading", { name: "departingTrains" }),
+				screen.getByRole("button", { name: /routeInfo/ }),
+			];
+
+			const inPageOrder = [
+				...container.querySelectorAll("h1, h2, button, #station-selector"),
+			].filter((element) => parts.includes(element as HTMLElement));
+			expect(inPageOrder).toEqual(parts);
+		});
+
+		it("shows no clock and no swap button without a whole route", () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+
+			expect(
+				screen.queryByRole("button", { name: /tapToRefresh/ }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "Vaihda suuntaa" }),
+			).not.toBeInTheDocument();
+		});
+
+		it("the only swap button swaps the stations", async () => {
+			const { container } = renderRoute();
+
+			// Fails if there is more than one
+			fireEvent.click(screen.getByRole("button", { name: "Vaihda suuntaa" }));
+
+			await waitFor(() =>
+				expect(container.querySelector("h1")?.textContent).toBe(
+					"h1Trains Tampere → Helsinki",
+				),
+			);
+		});
+	});
+
+	describe("hiding slow trains", () => {
+		const checkbox = () =>
+			screen.queryByRole("checkbox", { name: "hideSlowTrains" });
+
+		it("keeps the choice made in the picker", () => {
+			render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
+			);
+			expect(checkbox()).not.toBeChecked();
+
+			fireEvent.click(checkbox() as HTMLElement);
+
+			expect(checkbox()).toBeChecked();
+			expect(localStorage.getItem("hideSlowTrains")).toBe("true");
+		});
+
+		it("is not offered before a destination is chosen", () => {
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+
+			expect(checkbox()).not.toBeInTheDocument();
 		});
 	});
 
@@ -376,8 +519,7 @@ describe("StationManager", () => {
 	// DaisyUI's .collapse sets `isolation: isolate`, which makes the station
 	// selector its own stacking context. The dropdown's own z-50 is therefore
 	// trapped inside it, so without an explicit z-index on the collapse itself
-	// the mobile refresh progress bar in TrainList (a later sibling) paints
-	// over the open dropdown.
+	// the board's rows (a later sibling) paint over the open dropdown.
 	it("does not raise the station selector while every dropdown is closed", () => {
 		// Bare StationManager, not the wrapper: the wrapper forces openList to "from".
 		const { container } = render(<StationManager stations={mockStations} />);
