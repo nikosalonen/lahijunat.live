@@ -544,6 +544,19 @@ describe("show more", () => {
 			window.removeEventListener(TOAST_EVENT, onToast);
 		});
 
+		it("says nothing when more trains load", async () => {
+			const onToast = vi.fn();
+			window.addEventListener(TOAST_EVENT, onToast);
+			answerWith(many(60), true);
+
+			tap();
+			await settle();
+			window.removeEventListener(TOAST_EVENT, onToast);
+
+			expect(rows()).toHaveLength(60);
+			expect(onToast).not.toHaveBeenCalled();
+		});
+
 		it("a failed refresh does not hold back the next step", async () => {
 			vi.spyOn(console, "error").mockImplementation(() => {});
 			vi.mocked(fetchStationDepartures).mockRejectedValueOnce(

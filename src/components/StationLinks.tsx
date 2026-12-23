@@ -1,5 +1,6 @@
 /** @format */
 
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { Station } from "../types";
 import { getLocalizedStationName } from "../utils/stationNames";
@@ -42,6 +43,7 @@ export default function StationLinks({
 	showHeading = true,
 }: Props) {
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 
 	const links = codes
 		.map((code) => {
@@ -58,10 +60,11 @@ export default function StationLinks({
 	if (links.length === 0) return null;
 
 	const title = t(titleKey);
+	const label = t(titleKey, attributeLang);
 
 	if (variant === "sequence") {
 		return (
-			<nav aria-label={title} class="text-base dark:text-white w-fit mx-auto">
+			<nav aria-label={label} class="text-base dark:text-white w-fit mx-auto">
 				{showHeading && <h2 class="font-semibold mb-2">{title}</h2>}
 				<RouteDiagram links={links} />
 			</nav>
@@ -69,7 +72,7 @@ export default function StationLinks({
 	}
 
 	return (
-		<nav aria-label={title} class="px-4 pb-2 text-sm">
+		<nav aria-label={label} class="px-4 pb-2 text-sm">
 			{showHeading && <h2 class="font-semibold mb-1">{title}</h2>}
 			{/* The links are 25 px tall. `after` grows each tap area to 41 px,
 			    and the 16 px gaps keep the areas of two links apart. */}

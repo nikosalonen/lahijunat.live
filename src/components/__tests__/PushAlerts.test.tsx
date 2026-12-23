@@ -112,6 +112,9 @@ describe("PushAlerts", () => {
 		expect(
 			vi.mocked(subscribeTrainAlerts).mock.invocationCallOrder[0],
 		).toBeLessThan(vi.mocked(resyncAlerts).mock.invocationCallOrder[0]);
+		// Everything went well, so there is nothing to tell
+		await act(async () => {});
+		expect(showToast).not.toHaveBeenCalled();
 	});
 
 	it("Yes does not register other favorites when the server is full", async () => {

@@ -608,10 +608,9 @@ export type TranslationKey = keyof typeof translations.fi & string;
 /**
  * Translate a key using the active language dictionary, falling back to Finnish and finally the key.
  */
-export function t(key: TranslationKey): string;
-export function t(key: string): string;
-export function t(key: string): string {
-	const lang = getCurrentLanguage();
+export function t(key: TranslationKey, lang?: string): string;
+export function t(key: string, lang?: string): string;
+export function t(key: string, lang = getCurrentLanguage()): string {
 	const hasLang = lang in translations;
 	const dict = hasLang
 		? translations[lang as keyof typeof translations]
@@ -629,9 +628,10 @@ export function t(key: string): string {
 export function tf(
 	key: TranslationKey | string,
 	values: Record<string, string | number>,
+	lang?: string,
 ): string {
 	return Object.entries(values).reduce(
 		(text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-		t(key),
+		t(key, lang),
 	);
 }
