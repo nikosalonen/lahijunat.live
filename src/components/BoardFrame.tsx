@@ -71,11 +71,11 @@ export default function BoardFrame({
 					</p>
 				)}
 			</div>
-			{/* Its tap area reaches 5 px up over the empty edge of the header. For
-			    keyboards and screen readers, the button below does the same. */}
+			{/* A tap here refreshes. For keyboards and screen readers, the button
+			    below does the same. */}
 			{!oldDataTime && (
 				<div
-					class="relative h-[3px] cursor-pointer touch-manipulation bg-board-line after:absolute after:inset-x-0 after:-top-[5px] after:bottom-0"
+					class="h-[3px] cursor-pointer touch-manipulation bg-board-line"
 					aria-hidden="true"
 					data-testid="refresh-bar"
 					onClick={refreshByHand}
@@ -93,10 +93,10 @@ export default function BoardFrame({
 				<PassengerInfoBanner messages={notices} />
 			</div>
 
-			{/* A tap here refreshes. Right under the refresh bar, the two tap areas
+			{/* A tap here refreshes too. Right under the refresh bar, the two tap areas
 			    together are 44 px high. Under a notice or the old-data line, this one
 			    is 44 px high by itself. */}
-			<div class={`relative h-11 ${oldDataTime ? "" : "peer-empty:h-9"}`}>
+			<div class={`relative h-11 ${oldDataTime ? "" : "peer-empty:h-[41px]"}`}>
 				{/* Each row tells screen readers what its numbers are */}
 				<div
 					class={`${BOARD_COLUMNS} h-full text-xs text-board-dim`}

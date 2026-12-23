@@ -299,7 +299,8 @@ const metaDescription = description || defaultDescription;
               </div>
             </a>
             <div class="flex items-center gap-2 sm:gap-4">
-              <div class="relative z-10">
+              {/* The open menu hangs over the station bar (z-60) */}
+              <div class="relative z-[70]">
                 <LanguageSwitcher client:load />
               </div>
               <AlertsToggle client:idle />
@@ -440,18 +441,34 @@ const metaDescription = description || defaultDescription;
      still draw under a translucent status bar. Everywhere else the inset is
      0 and the rules change nothing.
      iOS 26+ also blurs the strip just below the status bar in those apps,
-     so the nav adds up to 1.5rem more space when there is a top inset. */
+     so --status-bar-space adds up to 1.5rem to the inset. The station bar in
+     StationManager.tsx sticks right below that space. */
+  :root {
+    --status-bar-space: calc(
+      env(safe-area-inset-top) + min(env(safe-area-inset-top), 1.5rem)
+    );
+  }
+
   body {
     padding-top: env(safe-area-inset-top);
   }
 
+  /* Covers the area behind the clock on phones. Without it, trains would show
+     there after they scroll up past the station bar. It is above everything
+     that scrolls: the station bar (z-60) and the language button (z-70). */
+  @media (width < 40rem) {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 80;
+      height: var(--status-bar-space);
+      background-color: #8c4799;
+    }
+  }
+
   nav {
-    padding-top: max(
-      1rem,
-      calc(
-        env(safe-area-inset-top) + min(env(safe-area-inset-top), 1.5rem)
-      )
-    );
+    padding-top: max(1rem, var(--status-bar-space));
     margin-top: calc(-1 * env(safe-area-inset-top));
   }
 </style>

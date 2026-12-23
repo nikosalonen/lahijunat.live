@@ -286,8 +286,12 @@ html {
 	scroll-behavior: smooth;
 	/* Prevent bouncing above the header while keeping normal body scroll */
 	overscroll-behavior-y: none;
-	/* Scroll padding for anchor links */
-	scroll-padding-top: 1rem;
+	/* Room above an element that a link or the Tab key scrolls to. On phones,
+	   the station bar covers the top of the screen on station and route pages. */
+	scroll-padding-top: calc(5rem + var(--status-bar-space));
+	@media (width >= 40rem) {
+		scroll-padding-top: 1rem;
+	}
 	/* Prevent horizontal overflow */
 	overflow-x: hidden;
 }
@@ -295,8 +299,9 @@ html {
 body {
 	/* Allow native scroll chaining */
 	overscroll-behavior: auto;
-	/* Prevent horizontal scroll on mobile */
-	overflow-x: hidden;
+	/* Prevent horizontal scroll on mobile. With `hidden`, nothing inside could
+	   stick to the top of the screen. */
+	overflow-x: clip;
 }
 
 /* Allow scrollable dropdowns inside DaisyUI collapse */
