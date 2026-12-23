@@ -44,6 +44,18 @@ describe("getAdaptiveRefreshInterval", () => {
 		);
 	});
 
+	it("polls fastest while a train past its time has not been reported to leave", () => {
+		const overdue = trainDepartingIn(-1);
+		expect(
+			getAdaptiveRefreshInterval([overdue, trainDepartingIn(40)], now),
+		).toBe(REFRESH_INTERVALS.URGENT);
+
+		overdue.timeTableRows[0].actualTime = now.toISOString();
+		expect(
+			getAdaptiveRefreshInterval([overdue, trainDepartingIn(40)], now),
+		).toBe(REFRESH_INTERVALS.LOW);
+	});
+
 	it("polls often for a late train within half an hour", () => {
 		expect(getAdaptiveRefreshInterval([trainDepartingIn(25, 4)], now)).toBe(
 			REFRESH_INTERVALS.HIGH,

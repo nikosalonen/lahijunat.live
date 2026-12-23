@@ -1,5 +1,5 @@
 import type { Train } from "../types";
-import { getDepartureDate } from "./trainUtils";
+import { getDepartureDate, isWaitingForReport } from "./trainUtils";
 
 /** How often the train list refreshes, by how soon something happens. */
 export const REFRESH_INTERVALS = {
@@ -44,8 +44,9 @@ export function getAdaptiveRefreshInterval(
 		const isLate = (departureRow.differenceInMinutes ?? 0) > 1;
 
 		if (
-			minutesToDeparture > 0 &&
-			minutesToDeparture <= URGENCY_THRESHOLDS.URGENT
+			(minutesToDeparture > 0 &&
+				minutesToDeparture <= URGENCY_THRESHOLDS.URGENT) ||
+			isWaitingForReport(departureRow, now)
 		) {
 			hasUrgentTrains = true;
 		} else if (

@@ -111,9 +111,14 @@ describe("expandDepartures", () => {
 		]);
 	});
 
-	it("keeps a departure for 2 minutes", () => {
-		expect(expand([kTrain("09:03")])).toHaveLength(1);
-		expect(expand([kTrain("09:02")])).toEqual([]);
+	it("keeps a departure until it is reported, for 2 minutes at most", () => {
+		expect(expand([kTrain("09:04")])).toHaveLength(1);
+		expect(expand([kTrain("09:04", { actualTime: at("09:04") })])).toEqual([]);
+		expect(expand([kTrain("09:03")])).toEqual([]);
+	});
+
+	it("keeps a train that is late by an unknown time", () => {
+		expect(expand([kTrain("08:10", { unknownDelay: true })])).toHaveLength(1);
 	});
 
 	it("keeps a late train that has not left yet", () => {

@@ -2,9 +2,10 @@ import type { TimeTableRow, Train } from "../types";
 import {
 	calculateDuration,
 	classifyDuration,
-	DEPARTED_HYSTERESIS_MS,
 	type DurationSpeedType,
 	getDepartureDate,
+	hasDeparted,
+	isDepartureTimeUnknown,
 } from "./trainUtils";
 
 /** Only primitives, so two models can be compared field by field. */
@@ -126,15 +127,15 @@ export function buildBoardRow(
 		train.cancelled || departure.cancelled || arrival?.cancelled === true;
 	const departureDate = getDepartureDate(departure);
 	const msToDeparture = departureDate.getTime() - now.getTime();
-	const departed =
-		train.isDeparted === true || -msToDeparture >= DEPARTED_HYSTERESIS_MS;
+	const departed = hasDeparted(rows, now.getTime());
 
-	const wholeMinutes = Math.floor(msToDeparture / 60_000);
+	// A train at the platform past its time has 0 minutes left
+	const wholeMinutes = Math.max(0, Math.floor(msToDeparture / 60_000));
 	const minutesLeft =
 		!cancelled &&
 		!departed &&
-		wholeMinutes >= 0 &&
-		wholeMinutes <= MAX_MINUTES_LEFT
+		wholeMinutes <= MAX_MINUTES_LEFT &&
+		!(msToDeparture < 0 && isDepartureTimeUnknown(departure))
 			? wholeMinutes
 			: null;
 

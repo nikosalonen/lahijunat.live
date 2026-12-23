@@ -326,6 +326,14 @@ describe("onFavoriteAdded", () => {
 		});
 	});
 
+	it("tells the reader when the alert can't be added", async () => {
+		stubPush("granted");
+		stubFetch(500);
+		await onFavoriteAdded(target, removeAfter);
+		expect(showToast).toHaveBeenCalledTimes(1);
+		expect(showToast).toHaveBeenCalledWith("alertsFailed", "warning");
+	});
+
 	it("does nothing when permission is denied", async () => {
 		stubPush("denied");
 		const fetchMock = stubFetch();
@@ -472,6 +480,32 @@ describe("resyncAlerts", () => {
 			trainNumber: 9,
 			removeAfter: future,
 		});
+	});
+});
+
+describe("resyncAlerts when the server fails", () => {
+	it("says so to the caller, not to the reader", async () => {
+		stubPush("granted");
+		stubFetch(500);
+		vi.mocked(getFavorites).mockResolvedValue({
+			"9": {
+				highlighted: true,
+				journeyKey: "a",
+				removeAfter: new Date(Date.now() + 3600_000).toISOString(),
+				alertTarget: target,
+			},
+		});
+		expect(await resyncAlerts()).toBe(false);
+		expect(showToast).not.toHaveBeenCalled();
+
+		stubFetch(204);
+		expect(await resyncAlerts()).toBe(true);
+	});
+
+	it("says so when the browser refuses a new subscription", async () => {
+		const { pushManager } = stubPush("granted");
+		pushManager.getSubscription.mockRejectedValue(new Error("no push service"));
+		expect(await resyncAlerts()).toBe(false);
 	});
 });
 

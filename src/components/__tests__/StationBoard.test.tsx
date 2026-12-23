@@ -11,6 +11,7 @@ import {
 	fetchActivePassengerMessages,
 	fetchAllStationNames,
 	fetchStationDepartures,
+	getSavedDepartures,
 } from "@/utils/api";
 import type { PassengerInformationMessage } from "@/utils/passengerInfo";
 import type { Station, TimeTableRow, Train } from "../../types";
@@ -21,6 +22,7 @@ vi.mock("@/utils/api", () => ({
 	fetchStationDepartures: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(),
 	fetchAllStationNames: vi.fn(),
+	getSavedDepartures: vi.fn(() => null),
 }));
 
 // The real component, wrapped so a test can count how often rows are drawn
@@ -255,15 +257,28 @@ describe("rows", () => {
 		expect(links()).toEqual([]);
 	});
 
-	it("a train that has left disappears without a refresh", async () => {
+	it("a train stays until its departure is reported", async () => {
+		const later = train("9000", "R", 12, ["RI"]);
+		answerWith([kTrain(0.1), later]);
+		await renderBoard();
+
+		await advance(MINUTE);
+		expect(linkNames()[0]).toMatch(/^K-juna.*lähtee 0 min/);
+
+		answerWith([kTrain(0.1, { actualTime: at(0.8) }), later]);
+		await advance(31_000);
+		expect(linkNames()).toEqual([expect.stringMatching(/^R-juna/)]);
+	});
+
+	it("a train goes after 2 minutes when no report comes", async () => {
 		answerWith([kTrain(0.1), train("9000", "R", 12, ["RI"])]);
 		await renderBoard();
 		expect(rows()).toHaveLength(2);
+		vi.mocked(fetchStationDepartures).mockReturnValue(new Promise(() => {}));
 
-		await advance(9000);
+		await advance(2 * MINUTE + 9000);
 
 		expect(linkNames()).toEqual([expect.stringMatching(/^R-juna/)]);
-		expect(fetchStationDepartures).toHaveBeenCalledTimes(1);
 	});
 
 	it("a clock tick that changes nothing in a row does not redraw it", async () => {
@@ -394,6 +409,21 @@ describe("show more", () => {
 		await settle();
 
 		expect(rows()).toEqual(shown);
+	});
+
+	it("shows the saved list at once when the board opens again, and asks for as many", async () => {
+		vi.mocked(getSavedDepartures).mockReturnValueOnce({
+			...answer(many(45), true),
+			isFallback: true,
+			limit: 60,
+		});
+		vi.mocked(fetchStationDepartures).mockReturnValue(new Promise(() => {}));
+
+		await renderBoard();
+
+		expect(getSavedDepartures).toHaveBeenCalledWith("HKI");
+		expect(rows()).toHaveLength(45);
+		expect(fetchStationDepartures).toHaveBeenCalledExactlyOnceWith("HKI", 60);
 	});
 
 	describe("one step at a time", () => {
@@ -607,11 +637,11 @@ describe("without trains", () => {
 		vi.mocked(fetchStationDepartures).mockRejectedValue(
 			new Error("Failed to fetch"),
 		);
-		await advance(3 * MINUTE);
+		await advance(4 * MINUTE);
 
 		expect(rows()).toEqual([]);
 		expect(
-			screen.getByText("Ei yhteyttä. Tiedot klo 10.41."),
+			screen.getByText("Päivitys ei onnistu. Tiedot klo 10.41."),
 		).toBeInTheDocument();
 		expect(screen.queryByText(emptyText)).not.toBeInTheDocument();
 	});

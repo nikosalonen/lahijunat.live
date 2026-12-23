@@ -343,16 +343,20 @@ export async function disableAllAlerts(): Promise<void> {
 /**
  * Re-register favorites with the server, for example after the push
  * subscription was lost or the server lost its records.
+ *
+ * Returns false when a favorite couldn't be registered. The caller decides
+ * whether to tell the reader, who has not asked for the resync at the start.
  */
-export async function resyncAlerts(): Promise<void> {
+export async function resyncAlerts(): Promise<boolean> {
 	if (
 		!isAlertsFeatureEnabled() ||
 		getPushSupport() !== "supported" ||
 		getAlertsPreference() === "off" ||
 		Notification.permission !== "granted"
 	) {
-		return;
+		return true;
 	}
+	let isSynced = true;
 	try {
 		// Create a lost subscription once, even when no favorite needs posting.
 		const subscription = await getOrCreateSubscription();
@@ -361,14 +365,17 @@ export async function resyncAlerts(): Promise<void> {
 		for (const favorite of Object.values(favorites)) {
 			if (!favorite.alertTarget || !favorite.removeAfter) continue;
 			if (Date.parse(favorite.removeAfter) <= now) continue;
-			await subscribeTrainAlerts(
+			const result = await subscribeTrainAlerts(
 				favorite.alertTarget,
 				favorite.removeAfter,
 				subscription,
 			);
+			if (result === "error") isSynced = false;
 		}
+		return isSynced;
 	} catch {
-		// Resync is best effort; it runs again on the next app start.
+		// It runs again on the next app start.
+		return false;
 	}
 }
 
@@ -389,7 +396,8 @@ export async function onFavoriteAdded(
 
 	const permission = Notification.permission;
 	if (permission === "granted") {
-		await subscribeTrainAlerts(target, removeAfter);
+		const result = await subscribeTrainAlerts(target, removeAfter);
+		if (result === "error") showToast(t("alertsFailed"), "warning");
 	} else if (permission === "default" && !isSnoozed()) {
 		window.dispatchEvent(
 			new CustomEvent(ALERT_OPT_IN_EVENT, { detail: { target, removeAfter } }),

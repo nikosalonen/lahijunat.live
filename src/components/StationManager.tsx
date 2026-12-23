@@ -4,6 +4,7 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "preact/hooks";
@@ -280,32 +281,25 @@ export default function StationManager({
 		const fetchDestinations = async () => {
 			if (selectedOrigin) {
 				setIsLoadingDestinations(true);
+				// Only an unknown code is dropped. A station can be missing from the
+				// list below and still have trains: the list comes from the trains
+				// nearest in time. The board says when no train runs.
+				if (
+					selectedDestination &&
+					!stations.some((s) => s.shortCode === selectedDestination)
+				) {
+					setSelectedDestination(null);
+					localStorage.removeItem("selectedDestination");
+				}
 				try {
 					const destinations =
 						await fetchTrainsLeavingFromStation(selectedOrigin);
 					if (cancelled) return;
 					setAvailableDestinations(destinations);
-
-					// The station's own board shows when no train goes to the destination
-					if (
-						selectedDestination &&
-						!destinations.some((s) => s.shortCode === selectedDestination)
-					) {
-						setSelectedDestination(null);
-						localStorage.removeItem("selectedDestination");
-					}
 				} catch (error) {
 					if (cancelled) return;
 					console.error("Error fetching destinations:", error);
 					setAvailableDestinations(stations);
-					// Also check availability against all stations if fetch fails
-					if (
-						selectedDestination &&
-						!stations.some((s) => s.shortCode === selectedDestination)
-					) {
-						setSelectedDestination(null);
-						localStorage.removeItem("selectedDestination");
-					}
 				} finally {
 					if (!cancelled) {
 						setIsLoadingDestinations(false);
@@ -325,6 +319,15 @@ export default function StationManager({
 			cancelled = true;
 		};
 	}, [selectedOrigin, stations]);
+
+	// The picker shows the name of the chosen station only when it is an option
+	const destinationOptions = useMemo(() => {
+		const isChosen = ({ shortCode }: Station) =>
+			shortCode === selectedDestination;
+		return availableDestinations.some(isChosen)
+			? availableDestinations
+			: [...stations.filter(isChosen), ...availableDestinations];
+	}, [availableDestinations, stations, selectedDestination]);
 
 	const selectDestination = useCallback(
 		(code: string) => {
@@ -803,7 +806,7 @@ export default function StationManager({
 								<div className="flex-grow">
 									<div className="h-full">
 										<StationList
-											stations={availableDestinations}
+											stations={destinationOptions}
 											onStationSelect={(station) =>
 												selectDestination(station.shortCode)
 											}

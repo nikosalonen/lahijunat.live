@@ -10,7 +10,7 @@ import {
 import { useStationNames } from "../hooks/useStationNames";
 import { useTrackChange } from "../hooks/useTrackChange";
 import type { Station, Train } from "../types";
-import { fetchStationDepartures } from "../utils/api";
+import { fetchStationDepartures, getSavedDepartures } from "../utils/api";
 import {
 	type BoardRowModel,
 	buildBoardRow,
@@ -149,8 +149,10 @@ export default function StationBoard({
 	onSelectDestination,
 }: Props) {
 	useLanguageChange();
+	const [saved] = useState(() => getSavedDepartures(stationCode));
 	const [{ limit, state }, setStep] = useState<Step>({
-		limit: STATION_BATCH,
+		// Asking for fewer would shorten a list that the reader has made longer
+		limit: saved?.limit ?? STATION_BATCH,
 		state: "pending",
 	});
 	const load = useCallback(async () => {
@@ -173,7 +175,11 @@ export default function StationBoard({
 			throw error;
 		}
 	}, [stationCode, limit]);
-	const live = useLiveTrains({ load, getInterval });
+	const live = useLiveTrains({
+		load,
+		getInterval,
+		getSaved: () => saved,
+	});
 
 	// Every refresh asks for the whole list again, so the list only grows after
 	// the server has answered. Taps without a connection must not add up.

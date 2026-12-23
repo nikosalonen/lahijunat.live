@@ -59,6 +59,8 @@ vi.mock("../../utils/api", () => ({
 	fetchStationDepartures: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(async () => []),
 	fetchAllStationNames: vi.fn(async () => new Map()),
+	getSavedTrains: vi.fn(() => null),
+	getSavedDepartures: vi.fn(() => null),
 }));
 
 vi.mock("../../utils/routeInfo", () => ({
@@ -460,7 +462,9 @@ describe("StationManager", () => {
 			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
 		});
 
-		it("shows the board when no train goes to the destination, and no list opens", async () => {
+		// The list has only the stations of the trains nearest in time, so it
+		// lacks stations with a few trains a day
+		it("keeps a destination that the list lacks", async () => {
 			setUrl("/hki/tku/");
 			render(
 				<StationManager
@@ -470,8 +474,12 @@ describe("StationManager", () => {
 				/>,
 			);
 
-			expect(await departure()).toBeInTheDocument();
-			expect(window.location.pathname).toBe("/hki/");
+			expect(await screen.findByText("noTrainsInWindow")).toBeInTheDocument();
+			await waitFor(() =>
+				expect(listInput("Mihin")).toHaveValue("Turku (TKU)"),
+			);
+			expect(window.location.pathname).toBe("/hki/tku/");
+			expect(localStorage.getItem("selectedDestination")).toBe("TKU");
 			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
 			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
 		});
@@ -938,15 +946,12 @@ describe("StationManager", () => {
 		errorSpy.mockRestore();
 	});
 
-	it("clears destination if it becomes unavailable", async () => {
-		// Set initial destination
-		localStorageMock.setItem("selectedDestination", "TKU");
-
+	it("clears a destination that is not a station", async () => {
 		render(
 			<StationManager
 				stations={mockStations}
 				initialFromStation="HKI"
-				initialToStation="TKU"
+				initialToStation="XYZ"
 			/>,
 		);
 
