@@ -465,7 +465,7 @@ describe("StationManager", () => {
 			expect(await departure()).toBeInTheDocument();
 			expect(window.location.pathname).toBe("/hki/");
 			expect(localStorage.getItem("selectedDestination")).toBeNull();
-			expect(listInput("Mihin")).toHaveValue("");
+			expect(listInput("Mihin")).toHaveValue("allTrains");
 			expect(clearButton()).not.toBeInTheDocument();
 			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
 			// The board is what the reader wants to see now
