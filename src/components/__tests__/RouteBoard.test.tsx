@@ -10,6 +10,7 @@ import {
 	fetchActivePassengerMessages,
 	fetchAllStationNames,
 	fetchTrains,
+	getSavedTrains,
 } from "@/utils/api";
 import type { PassengerInformationMessage } from "@/utils/passengerInfo";
 import { buildAlertTarget } from "@/utils/pushAlerts";
@@ -22,6 +23,7 @@ vi.mock("@/utils/api", () => ({
 	fetchTrains: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(),
 	fetchAllStationNames: vi.fn(),
+	getSavedTrains: vi.fn(() => null),
 }));
 
 vi.mock("@/utils/pushAlerts", () => ({
@@ -94,7 +96,6 @@ const train = (
 	cancelled: false,
 	commuterLineID: "K",
 	trainNumber,
-	isDeparted: false,
 	timeTableRows: [
 		stop("HKI", "DEPARTURE", minutes, departure),
 		stop("KE", "ARRIVAL", minutes + duration),
@@ -243,6 +244,18 @@ describe("order", () => {
 		const { trainNumbers } = await renderBoard();
 
 		expect(trainNumbers()).toEqual(["3", "2", "1", "4"]);
+	});
+
+	it("tomorrow's train with a favorite's number stays in its place", async () => {
+		await saveFavorite("9");
+		answerWith(train("2", 20), train("9", 24 * 60 + 5));
+
+		const { row, trainNumbers } = await renderBoard();
+
+		expect(trainNumbers()).toEqual(["2", "9"]);
+		expect(
+			within(row("9") as HTMLElement).queryByTestId("favorite-heart"),
+		).not.toBeInTheDocument();
 	});
 
 	it("a train moves to the top when it becomes a favorite, and back", async () => {
@@ -417,21 +430,48 @@ describe("departed trains", () => {
 		expect(trainNumbers()).toEqual(["2"]);
 	});
 
-	it("keeps a train that has just left for a moment, then removes it", async () => {
+	it("keeps a train at the platform until its departure is reported, then fades it out", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers } = await renderBoard();
 
-		await advance(MINUTE + 3000);
+		await advance(MINUTE + 50_000);
+		expect(row("1")).not.toHaveClass("grayscale");
+		expect(row("1")).toHaveTextContent("0 min");
+
+		answerWith(
+			train("1", 1, { departure: { actualTime: at(1.8) } }),
+			train("2", 20),
+		);
+		// The next poll brings the report
+		await advance(16_000);
+		expect(trainNumbers()).toEqual(["2"]);
+	});
+
+	it("fades a train out after 2 minutes when no report comes", async () => {
+		answerWith(train("1", 1), train("2", 20));
+		const { row, trainNumbers } = await renderBoard();
+
+		await advance(3 * MINUTE + 1000);
 		expect(row("1")).toHaveClass("grayscale");
 
 		await advance(4000);
 		expect(trainNumbers()).toEqual(["2"]);
 	});
 
+	it("keeps a train that is late by an unknown time", async () => {
+		answerWith(
+			train("1", -72, { departure: { unknownDelay: true } }),
+			train("2", 20),
+		);
+		const { row, trainNumbers } = await renderBoard();
+		expect(trainNumbers()).toEqual(["1", "2"]);
+		expect(row("1")).toHaveTextContent("Myöhässä");
+	});
+
 	it("a second message that the same row has faded changes nothing", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers } = await renderBoard();
-		await advance(MINUTE + 5000);
+		await advance(3 * MINUTE + 3000);
 		const faded = row("1") as HTMLElement;
 
 		act(() => {
@@ -445,12 +485,12 @@ describe("departed trains", () => {
 	it("shows a train again when new data says it has not left", async () => {
 		answerWith(train("1", 1), train("2", 20));
 		const { row, trainNumbers, update } = await renderBoard();
-		await advance(MINUTE + 8000);
+		await advance(3 * MINUTE + 8000);
 		expect(trainNumbers()).toEqual(["2"]);
 
 		answerWith(
 			train("1", 1, {
-				departure: { liveEstimateTime: at(4), differenceInMinutes: 3 },
+				departure: { liveEstimateTime: at(5), differenceInMinutes: 4 },
 			}),
 			train("2", 20),
 		);
@@ -458,13 +498,28 @@ describe("departed trains", () => {
 		expect(trainNumbers()).toEqual(["1", "2"]);
 
 		// It fades out again when it does leave, instead of disappearing
-		await advance(3 * MINUTE - 5000);
+		await advance(4 * MINUTE - 7000);
 		expect(row("1")).toHaveClass("grayscale");
 	});
 });
 
+it("shows the saved trains at once when the route opens again", async () => {
+	vi.mocked(getSavedTrains).mockReturnValueOnce({
+		trains: [train("1", 10)],
+		fetchedAt: Date.now() - 5 * MINUTE,
+		isFallback: true,
+	});
+	vi.mocked(fetchTrains).mockReturnValue(new Promise(() => {}));
+
+	const { trainNumbers, container } = await renderBoard();
+
+	expect(getSavedTrains).toHaveBeenCalledWith("HKI", "KE");
+	expect(trainNumbers()).toEqual(["1"]);
+	expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+});
+
 describe("old data", () => {
-	it('shows "Ei yhteyttä. Tiedot klo 10.41." and no refresh bar when data is old', async () => {
+	it('shows "Päivitys ei onnistu. Tiedot klo 10.41." and no refresh bar when data is old', async () => {
 		const { getByText, getByTestId, queryByTestId, trainNumbers } =
 			await renderBoard();
 		expect(getByTestId("refresh-bar")).toBeInTheDocument();
@@ -472,7 +527,9 @@ describe("old data", () => {
 		failToLoad();
 		await advance(2 * MINUTE + 1000);
 
-		expect(getByText("Ei yhteyttä. Tiedot klo 10.41.")).toBeInTheDocument();
+		expect(
+			getByText("Päivitys ei onnistu. Tiedot klo 10.41."),
+		).toBeInTheDocument();
 		expect(queryByTestId("refresh-bar")).not.toBeInTheDocument();
 		expect(trainNumbers()).toEqual(["1"]);
 
@@ -488,7 +545,9 @@ describe("old data", () => {
 		await advance(13 * MINUTE);
 
 		expect(trainNumbers()).toEqual([]);
-		expect(getByText("Ei yhteyttä. Tiedot klo 10.41.")).toBeInTheDocument();
+		expect(
+			getByText("Päivitys ei onnistu. Tiedot klo 10.41."),
+		).toBeInTheDocument();
 		// Nobody knows what runs now
 		expect(queryByText(/ei kulje junia/)).not.toBeInTheDocument();
 	});
@@ -502,7 +561,7 @@ describe("old data", () => {
 		failToLoad();
 		await advance(2 * MINUTE + 1000);
 
-		expect(region).toContainElement(getByText(/Ei yhteyttä/));
+		expect(region).toContainElement(getByText(/Päivitys ei onnistu/));
 	});
 
 	it("the refresh bar runs for one interval and starts over with each refresh", async () => {
@@ -550,7 +609,7 @@ describe("slow trains", () => {
 		answerWith(...usual, slow("4", 1), slow("5", 25));
 		const { getByText } = await renderBoard({ hideSlowTrains: true });
 
-		await advance(MINUTE + 5000);
+		await advance(3 * MINUTE + 1000);
 
 		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();
 	});
@@ -658,7 +717,7 @@ describe("without trains", () => {
 		const { getByText, queryByText } = await renderBoard();
 		expect(queryByText(emptyText)).not.toBeInTheDocument();
 
-		await advance(MINUTE + 8000);
+		await advance(3 * MINUTE + 8000);
 
 		expect(getByText(emptyText)).toBeInTheDocument();
 	});
@@ -830,7 +889,7 @@ describe("notices", () => {
 			hideSlowTrains: true,
 		});
 
-		await advance(2 * MINUTE);
+		await advance(4 * MINUTE);
 
 		expect(trainNumbers()).toEqual([]);
 		expect(getByText("Hitaita junia piilotettu: 1")).toBeInTheDocument();

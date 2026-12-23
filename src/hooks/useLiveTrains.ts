@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { Train } from "../types";
 import type { ServiceStatusInfo, TrainsResult } from "../utils/api";
 import { REFRESH_INTERVALS } from "../utils/refreshInterval";
+import { showToast } from "../utils/toast";
+import { t } from "../utils/translations";
 
 export const OLD_DATA_MS = 120_000;
 // A refresh running this long is not about to replace old data
@@ -49,21 +51,31 @@ interface Args {
 	getInterval: (trains: Train[], now: Date) => number;
 	/** A new value refreshes now. */
 	refreshSignal: number;
+	/** What to show while the first load runs. Read once. */
+	getSaved?: () => TrainsResult | null;
 }
 
 /**
  * Loads live trains, polls while the page is visible and tells when the trains
  * on screen are old.
  */
-export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
-	const [data, setData] = useState({
-		trains: [] as Train[],
-		status: "loading" as "loading" | "ready" | "error",
-		error: null as LoadError | null,
-		fetchedAt: null as number | null,
-		answeredAt: null as number | null,
-		lastRefreshFailed: false,
-		isFull: false,
+export function useLiveTrains({
+	load,
+	getInterval,
+	refreshSignal,
+	getSaved,
+}: Args) {
+	const [data, setData] = useState(() => {
+		const saved = getSaved?.();
+		return {
+			trains: saved?.trains ?? ([] as Train[]),
+			status: (saved ? "ready" : "loading") as "loading" | "ready" | "error",
+			error: null as LoadError | null,
+			fetchedAt: saved?.fetchedAt ?? null,
+			answeredAt: saved?.fetchedAt ?? null,
+			lastRefreshFailed: false,
+			isFull: saved?.isFull ?? false,
+		};
 	});
 	const [now, setNow] = useState(new Date());
 	const [intervalMs, setIntervalMs] = useState<number>(
@@ -105,6 +117,10 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 			runningRef.current = request;
 			const startedAt = Date.now();
 			let hasNewData = false;
+			// The trains stay on screen, so without this a tap would seem to do nothing
+			const tellIfManual = () => {
+				if (options.isManual) showToast(t("refreshFailed"), "warning");
+			};
 			setRefreshStartedAt(startedAt);
 			setIsRefreshing(true);
 
@@ -118,6 +134,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 				if (runningRef.current !== request) return;
 
 				hasNewData = !isFallback && fetchedAt >= startedAt;
+				if (isFallback) tellIfManual();
 				const answeredAt = new Date();
 				setNow(answeredAt);
 
@@ -145,6 +162,7 @@ export function useLiveTrains({ load, getInterval, refreshSignal }: Args) {
 			} catch (err) {
 				if (runningRef.current !== request) return;
 				console.error("Error loading trains:", err);
+				tellIfManual();
 
 				setData((prev) =>
 					prev.status === "ready"

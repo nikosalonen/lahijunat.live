@@ -101,7 +101,8 @@ export const translations = {
 		boardTravelTime: "matka-aika {duration}",
 		boardFast: "nopea",
 		boardSlow: "hidas",
-		boardOldData: "Ei yhteyttä. Tiedot klo {time}.",
+		boardOldData: "Päivitys ei onnistu. Tiedot klo {time}.",
+		refreshFailed: "Päivitys ei onnistunut. Yritä hetken päästä uudelleen.",
 		boardSlowHidden: "Hitaita junia piilotettu: {count}",
 		// Error states
 		errorTitle: "Jotain meni pieleen",
@@ -183,6 +184,8 @@ export const translations = {
 		alertsHomeScreenHint:
 			"Lisää Lähijunat Koti-valikkoon, niin saat ilmoituksia junista.",
 		alertsFull: "Ilmoituksia ei juuri nyt voi lisätä. Suosikki tallennettiin.",
+		alertsFailed:
+			"Ilmoitusten lisääminen ei onnistunut. Suosikit on tallennettu.",
 		alertsPromptTitle: "Ilmoitukset junan muutoksista?",
 		alertsPromptBody:
 			"Saat ilmoituksen, jos suosikkijunastasi tulee tiedote tai juna perutaan.",
@@ -291,7 +294,8 @@ export const translations = {
 		boardTravelTime: "travel time {duration}",
 		boardFast: "fast",
 		boardSlow: "slow",
-		boardOldData: "No connection. Data from {time}.",
+		boardOldData: "Can't refresh. Data from {time}.",
+		refreshFailed: "Couldn't refresh. Try again in a moment.",
 		boardSlowHidden: "Slow trains hidden: {count}",
 		// Error states
 		errorTitle: "Something went wrong",
@@ -372,6 +376,7 @@ export const translations = {
 		newFeaturesPassengerInfo: "Live station announcements",
 		alertsHomeScreenHint: "Add Lähijunat to your Home Screen to get alerts.",
 		alertsFull: "Alerts are full right now. Your favorite was saved.",
+		alertsFailed: "Couldn't add alerts. Your favorites are saved.",
 		alertsPromptTitle: "Get alerts if this train changes?",
 		alertsPromptBody:
 			"You'll get a notification if a favorite train gets an announcement or is cancelled.",
@@ -482,7 +487,8 @@ export const translations = {
 		boardTravelTime: "restid {duration}",
 		boardFast: "snabb",
 		boardSlow: "långsam",
-		boardOldData: "Ingen anslutning. Uppgifter från {time}.",
+		boardOldData: "Kan inte uppdatera. Uppgifter från {time}.",
+		refreshFailed: "Det gick inte att uppdatera. Försök igen om en stund.",
 		boardSlowHidden: "Långsamma tåg dolda: {count}",
 		// Error states
 		errorTitle: "Något gick fel",
@@ -562,6 +568,8 @@ export const translations = {
 		alertsHomeScreenHint:
 			"Lägg till Lähijunat på hemskärmen för att få aviseringar.",
 		alertsFull: "Aviseringar kan inte läggas till just nu. Favoriten sparades.",
+		alertsFailed:
+			"Det gick inte att lägga till aviseringar. Favoriterna är sparade.",
 		alertsPromptTitle: "Få aviseringar om tåget ändras?",
 		alertsPromptBody:
 			"Du får en avisering om ett favorittåg får ett meddelande eller ställs in.",

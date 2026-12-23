@@ -76,9 +76,12 @@ export default function AlertsToggle() {
 			const result = await enableAlerts();
 			if (result === "granted") {
 				setIsOn(true);
-				await resyncAlerts();
+				const isSynced = await resyncAlerts();
+				if (!isSynced) showToast(t("alertsFailed"), "warning");
 			} else if (result === "denied") {
 				showToast(t("alertsBlocked"), "warning");
+			} else if (result === "error") {
+				showToast(t("alertsFailed"), "warning");
 			}
 		} finally {
 			setBusy(false);

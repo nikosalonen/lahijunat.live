@@ -12,8 +12,9 @@ import {
 	updateFavorite,
 } from "@/utils/storage";
 import type { Train } from "../types";
+import { getRemoveAfter, isFavoriteFor } from "../utils/favorites";
 import { hapticImpact } from "../utils/haptics";
-import { getDepartureDate } from "../utils/trainUtils";
+import { hasDeparted } from "../utils/trainUtils";
 
 /** A train on the route the user is looking at. */
 export interface JourneyArgs {
@@ -62,83 +63,69 @@ export function useTrainFavorite({
 	};
 
 	useEffect(() => {
-		// Load highlighted state from storage (sync read from cache)
-		const favorites = getFavoritesSync();
-		const trainData = favorites[train.trainNumber];
+		// Sync read from the cache
+		const favorite = getFavoritesSync()[train.trainNumber];
+		const departureIndex = train.timeTableRows.findIndex(
+			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
+		);
+		const departureRow = train.timeTableRows[departureIndex];
 
-		if (trainData) {
-			// Check if the highlight has expired
-			if (trainData.removeAfter && new Date(trainData.removeAfter) < now) {
-				// Remove expired highlight
-				removeFavorite(train.trainNumber).catch((err) => {
-					console.warn(
-						"[useTrainFavorite] Failed to remove expired favorite:",
-						err,
-					);
-				});
+		if (!departureRow || !isFavoriteFor(favorite, departureRow)) {
+			if (tappedWhileLoadingRef.current !== train.trainNumber) {
 				setIsFavorite(false);
-			} else {
-				setIsFavorite(trainData.highlighted);
-
-				// Check for track changes
-				const departureRow = train.timeTableRows.find(
-					(row) =>
-						row.stationShortCode === stationCode && row.type === "DEPARTURE",
-				);
-
-				// Keep removeAfter in sync if departure estimate drifts significantly (>1 min)
-				if (departureRow && trainData?.removeAfter) {
-					const latestDeparture = getDepartureDate(departureRow);
-					const desiredRemoveAfter = new Date(
-						latestDeparture.getTime() + 10 * 60 * 1000,
-					);
-					const currentRemoveAfter = new Date(trainData.removeAfter);
-					const driftMinutes =
-						Math.abs(
-							desiredRemoveAfter.getTime() - currentRemoveAfter.getTime(),
-						) /
-						(1000 * 60);
-					if (driftMinutes > 1) {
-						updateFavorite(train.trainNumber, {
-							removeAfter: desiredRemoveAfter.toISOString(),
-						}).catch((err) => {
-							console.warn(
-								"[useTrainFavorite] Failed to update favorite removeAfter:",
-								err,
-							);
-						});
-					}
-				}
-
-				if (
-					departureRow &&
-					trainData.track &&
-					departureRow.commercialTrack !== trainData.track
-				) {
-					// Track has changed, update the stored track
-					updateFavorite(train.trainNumber, {
-						track: departureRow.commercialTrack,
-						trackChanged: true,
-					}).catch((err) => {
-						console.warn(
-							"[useTrainFavorite] Failed to update track change:",
-							err,
-						);
-					});
-				} else if (departureRow && !trainData.track) {
-					// First time storing track
-					updateFavorite(train.trainNumber, {
-						track: departureRow.commercialTrack,
-					}).catch((err) => {
-						console.warn(
-							"[useTrainFavorite] Failed to update track info:",
-							err,
-						);
-					});
-				}
 			}
-		} else if (tappedWhileLoadingRef.current !== train.trainNumber) {
+			return;
+		}
+
+		// From the latest departure time, because the saved one is too early for a
+		// train that has been delayed since
+		const removeAfter = getRemoveAfter(departureRow);
+		if (
+			removeAfter < now &&
+			hasDeparted(train.timeTableRows.slice(departureIndex), now.getTime())
+		) {
+			removeFavorite(train.trainNumber).catch((err) => {
+				console.warn(
+					"[useTrainFavorite] Failed to remove expired favorite:",
+					err,
+				);
+			});
 			setIsFavorite(false);
+			return;
+		}
+		setIsFavorite(true);
+
+		// Keep the saved expiry in sync when the departure moves by over a minute
+		if (
+			favorite.removeAfter &&
+			Math.abs(removeAfter.getTime() - Date.parse(favorite.removeAfter)) >
+				60_000
+		) {
+			updateFavorite(train.trainNumber, {
+				removeAfter: removeAfter.toISOString(),
+			}).catch((err) => {
+				console.warn(
+					"[useTrainFavorite] Failed to update favorite removeAfter:",
+					err,
+				);
+			});
+		}
+
+		if (favorite.track && departureRow.commercialTrack !== favorite.track) {
+			// Track has changed, update the stored track
+			updateFavorite(train.trainNumber, {
+				track: departureRow.commercialTrack,
+				trackChanged: true,
+			}).catch((err) => {
+				console.warn("[useTrainFavorite] Failed to update track change:", err);
+			});
+		} else if (!favorite.track) {
+			// First time storing track
+			updateFavorite(train.trainNumber, {
+				track: departureRow.commercialTrack,
+			}).catch((err) => {
+				console.warn("[useTrainFavorite] Failed to update track info:", err);
+			});
 		}
 	}, [
 		train.trainNumber,
@@ -155,15 +142,13 @@ export function useTrainFavorite({
 		setIsFavorite(newFavorite);
 
 		if (newFavorite) {
-			// When highlighting, set removal time to 10 minutes after departure
 			const departureRow = train.timeTableRows.find(
 				(row) =>
 					row.stationShortCode === stationCode && row.type === "DEPARTURE",
 			);
 
 			if (departureRow) {
-				const departureTime = getDepartureDate(departureRow);
-				const removeAfter = new Date(departureTime.getTime() + 10 * 60 * 1000); // 10 minutes after departure
+				const removeAfter = getRemoveAfter(departureRow);
 				const journeyKey = `${train.trainNumber}-${stationCode}-${destinationCode}`;
 
 				// Alerts are optional; a failure there must never stop the favorite

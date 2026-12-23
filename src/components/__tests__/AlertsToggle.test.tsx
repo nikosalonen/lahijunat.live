@@ -33,7 +33,7 @@ vi.mock("@/utils/pushAlerts", () => ({
 	getAlertsPreference: vi.fn(),
 	getPushSupport: vi.fn(),
 	isAlertsFeatureEnabled: vi.fn(),
-	resyncAlerts: vi.fn(() => Promise.resolve()),
+	resyncAlerts: vi.fn(),
 }));
 
 function setPermission(permission: NotificationPermission) {
@@ -46,6 +46,7 @@ describe("AlertsToggle", () => {
 		vi.mocked(isAlertsFeatureEnabled).mockReturnValue(true);
 		vi.mocked(getPushSupport).mockReturnValue("supported");
 		vi.mocked(getAlertsPreference).mockReturnValue("on");
+		vi.mocked(resyncAlerts).mockResolvedValue(true);
 		setPermission("granted");
 	});
 
@@ -154,6 +155,26 @@ describe("AlertsToggle", () => {
 			expect(resyncAlerts).toHaveBeenCalledTimes(1);
 		});
 		expect(enableAlerts).toHaveBeenCalledTimes(1);
+		await waitFor(() => {
+			expect(getByRole("button")).not.toBeDisabled();
+		});
+		expect(showToast).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["the phone can't turn alerts on", "error", true],
+		["a favorite's alert can't be added", "granted", false],
+	] as const)("says when %s", async (_, enabled, isSynced) => {
+		vi.mocked(getAlertsPreference).mockReturnValue("off");
+		vi.mocked(enableAlerts).mockResolvedValue(enabled);
+		vi.mocked(resyncAlerts).mockResolvedValue(isSynced);
+		const { getByRole } = render(<AlertsToggle />);
+		act(() => {
+			getByRole("button", { name: "alertsToggleOff" }).click();
+		});
+		await waitFor(() => {
+			expect(showToast).toHaveBeenCalledWith("alertsFailed", "warning");
+		});
 	});
 
 	it("shows the blocked toast when permission is denied", async () => {

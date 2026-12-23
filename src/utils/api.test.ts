@@ -61,6 +61,7 @@ const statusCalls = () => callsTo("status.digitraffic.fi");
 
 describe("fetchTrains", () => {
 	let fetchTrains: typeof import("./api").fetchTrains;
+	let getSaved: typeof import("./api").getSavedTrains;
 	let fetchDestinations: typeof import("./api").fetchTrainsLeavingFromStation;
 	let fetchStations: typeof import("./api").fetchStations;
 	let fetchDepartures: typeof import("./api").fetchStationDepartures;
@@ -98,6 +99,7 @@ describe("fetchTrains", () => {
 		vi.resetModules();
 		const api = await import("./api");
 		fetchTrains = api.fetchTrains;
+		getSaved = api.getSavedTrains;
 		fetchDestinations = api.fetchTrainsLeavingFromStation;
 		fetchStations = api.fetchStations;
 		fetchDepartures = api.fetchStationDepartures;
@@ -128,6 +130,30 @@ describe("fetchTrains", () => {
 		expect(second.isFallback).toBe(false);
 		expect(second.fetchedAt).toBe(first.fetchedAt);
 		expect(liveTrainCalls()).toHaveLength(1);
+	});
+
+	it("reuses a copy for only 30 seconds while a train's departure is not reported", async () => {
+		await load();
+		vi.setSystemTime(new Date("2026-12-22T10:30:30Z"));
+		await load();
+		const calls = liveTrainCalls().length;
+
+		// `load` ends a minute after the answer
+		await fetchTrains("HKI", "KE");
+
+		expect(liveTrainCalls()).toHaveLength(calls + 1);
+	});
+
+	it("gives the saved copy of a route, however old", async () => {
+		expect(getSaved("HKI", "KE")).toBeNull();
+		const { fetchedAt } = await load();
+		await vi.advanceTimersByTimeAsync(60 * 60_000);
+
+		const saved = getSaved("HKI", "KE");
+
+		expect(saved?.trains.map((train) => train.trainNumber)).toEqual([1]);
+		expect(saved?.fetchedAt).toBe(fetchedAt);
+		expect(getSaved("KE", "HKI")).toBeNull();
 	});
 
 	it("asks the server when told to skip a fresh copy", async () => {
@@ -278,6 +304,40 @@ describe("fetchTrains", () => {
 		serve(async () => new Response("slow down", { status: 429 }));
 
 		await expect(load()).rejects.toMatchObject({ status: 429 });
+	});
+
+	it("looks 2 hours back for late trains, and still a day ahead", async () => {
+		await load();
+
+		const [url] = liveTrainCalls()[0];
+		const params = new URL(String(url)).searchParams;
+		expect(params.get("startDate")).toBe("2026-12-22T08:00:00.000Z");
+		expect(params.get("endDate")).toBe("2026-12-23T10:00:00.000Z");
+		// The extra hour takes places from the evening's trains otherwise
+		expect(params.get("limit")).toBe("125");
+	});
+
+	it("keeps a notice until it ends when asking again fails", async () => {
+		const works = { id: "works", endValidity: "2026-12-31T00:00:00Z" };
+		const over = { id: "over", endValidity: "2026-12-22T10:20:00Z" };
+		serve(async () => Response.json([works, over]));
+		const ask = async () => {
+			const request = fetchNotices({
+				stationCodes: ["HKI"],
+				generalOnly: true,
+			});
+			await vi.advanceTimersByTimeAsync(60_000);
+			return request;
+		};
+		expect(await ask()).toEqual([works, over]);
+
+		// Long after the saved copy counts as fresh
+		vi.setSystemTime(new Date("2026-12-22T10:30:00Z"));
+		serve(() => Promise.reject(new TypeError("Failed to fetch")));
+		const callsBefore = fetchMock.mock.calls.length;
+
+		expect(await ask()).toEqual([works]);
+		expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore);
 	});
 
 	it("still loads trains when passenger notices hang", async () => {

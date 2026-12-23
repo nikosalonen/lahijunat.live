@@ -5,6 +5,7 @@
  * Used for persisting favorite trains with support for auto-expiration.
  */
 
+import { SAME_TRAIN_MS } from "./favorites";
 import type { AlertTarget } from "./pushAlerts";
 
 export interface FavoriteTrainData {
@@ -30,35 +31,39 @@ let initPromise: Promise<void> | null = null;
 let storageType: "indexeddb" | "localstorage" | "memory" = "memory";
 
 /**
- * Internal cleanup function called during initialization.
+ * Drops old favorites at the start. Not right when they expire: a train may have
+ * been delayed since, and its row can still correct the time.
  * Does not call initStorage() to avoid recursion.
  */
 async function runCleanup(): Promise<void> {
-	const now = Date.now();
-	const toRemove: string[] = [];
+	const limit = Date.now() - SAME_TRAIN_MS;
+	const toRemove = Object.entries(favoritesCache).flatMap(
+		([trainNumber, { removeAfter }]) =>
+			removeAfter && Date.parse(removeAfter) < limit ? trainNumber : [],
+	);
+	if (toRemove.length === 0) return;
 
-	for (const [trainNumber, data] of Object.entries(favoritesCache)) {
-		if (data.removeAfter) {
-			const removeAt = new Date(data.removeAfter).getTime();
-			if (removeAt < now) {
-				toRemove.push(trainNumber);
-			}
+	console.log(`[Storage] Cleaning up ${toRemove.length} expired favorites`);
+	for (const trainNumber of toRemove) {
+		delete favoritesCache[trainNumber];
+		try {
+			await persist(trainNumber);
+		} catch (error) {
+			// Tried again at the next start
+			console.warn("[Storage] Failed to remove an expired favorite:", error);
 		}
 	}
+}
 
-	if (toRemove.length > 0) {
-		console.log(`[Storage] Cleaning up ${toRemove.length} expired favorites`);
-		for (const trainNumber of toRemove) {
-			// Remove from cache
-			delete favoritesCache[trainNumber];
-
-			// Remove from persistence
-			if (storageType === "indexeddb") {
-				await deleteFromIndexedDB(trainNumber);
-			} else if (storageType === "localstorage") {
-				saveToLocalStorage(favoritesCache);
-			}
-		}
+/** Writes the favorite as it is in the cache, or its removal, to the disk. */
+async function persist(trainNumber: string): Promise<void> {
+	if (storageType === "indexeddb") {
+		const data = favoritesCache[trainNumber];
+		await (data
+			? saveToIndexedDB(trainNumber, data)
+			: deleteFromIndexedDB(trainNumber));
+	} else if (storageType === "localstorage") {
+		saveToLocalStorage(favoritesCache);
 	}
 }
 
@@ -179,6 +184,20 @@ async function loadFromIndexedDB(): Promise<FavoritesMap> {
 }
 
 /**
+ * Waits for the whole transaction: on a full phone a request can succeed and
+ * its change still not be stored.
+ */
+function settleWith(
+	transaction: IDBTransaction,
+	resolve: () => void,
+	reject: (error: unknown) => void,
+): void {
+	transaction.oncomplete = () => resolve();
+	// Also comes after a failed request
+	transaction.onabort = () => reject(transaction.error);
+}
+
+/**
  * Save a favorite to IndexedDB.
  */
 async function saveToIndexedDB(
@@ -194,10 +213,8 @@ async function saveToIndexedDB(
 			return;
 		}
 		const store = transaction.objectStore(STORE_NAME);
-		const request = store.put({ trainNumber, ...data });
-
-		request.onerror = () => reject(request.error);
-		request.onsuccess = () => resolve();
+		store.put({ trainNumber, ...data });
+		settleWith(transaction, resolve, reject);
 	});
 }
 
@@ -214,10 +231,8 @@ async function deleteFromIndexedDB(trainNumber: string): Promise<void> {
 			return;
 		}
 		const store = transaction.objectStore(STORE_NAME);
-		const request = store.delete(trainNumber);
-
-		request.onerror = () => reject(request.error);
-		request.onsuccess = () => resolve();
+		store.delete(trainNumber);
+		settleWith(transaction, resolve, reject);
 	});
 }
 
@@ -338,22 +353,27 @@ export function getFavoritesSync(): FavoritesMap {
 }
 
 /**
- * Set a favorite train.
+ * Changes a favorite, or removes it when `data` is undefined. The cache changes
+ * at once, and back if the disk refuses.
  */
-export async function setFavorite(
+async function changeFavorite(
 	trainNumber: string,
-	data: FavoriteTrainData,
+	data: FavoriteTrainData | undefined,
 ): Promise<void> {
 	await initStorage();
 
-	// Update cache immediately
-	favoritesCache[trainNumber] = data;
-
-	// Persist based on storage type
-	if (storageType === "indexeddb") {
-		await saveToIndexedDB(trainNumber, data);
-	} else if (storageType === "localstorage") {
-		saveToLocalStorage(favoritesCache);
+	const previous = favoritesCache[trainNumber];
+	const put = (value: FavoriteTrainData | undefined) => {
+		if (value) favoritesCache[trainNumber] = value;
+		else delete favoritesCache[trainNumber];
+	};
+	put(data);
+	try {
+		await persist(trainNumber);
+	} catch (error) {
+		// Unless a later change has already replaced this one
+		if (favoritesCache[trainNumber] === data) put(previous);
+		throw error;
 	}
 
 	// Dispatch event for other components to update
@@ -361,23 +381,20 @@ export async function setFavorite(
 }
 
 /**
+ * Set a favorite train.
+ */
+export function setFavorite(
+	trainNumber: string,
+	data: FavoriteTrainData,
+): Promise<void> {
+	return changeFavorite(trainNumber, data);
+}
+
+/**
  * Remove a favorite train.
  */
-export async function removeFavorite(trainNumber: string): Promise<void> {
-	await initStorage();
-
-	// Update cache immediately
-	delete favoritesCache[trainNumber];
-
-	// Persist based on storage type
-	if (storageType === "indexeddb") {
-		await deleteFromIndexedDB(trainNumber);
-	} else if (storageType === "localstorage") {
-		saveToLocalStorage(favoritesCache);
-	}
-
-	// Dispatch event for other components to update
-	dispatchFavoritesChanged();
+export function removeFavorite(trainNumber: string): Promise<void> {
+	return changeFavorite(trainNumber, undefined);
 }
 
 /**
@@ -401,35 +418,6 @@ export async function updateFavorite(
  */
 export function isFavorited(trainNumber: string): boolean {
 	return !!favoritesCache[trainNumber]?.highlighted;
-}
-
-/**
- * Clean up expired favorites.
- * Call this periodically or when loading the app.
- */
-export async function cleanupExpiredFavorites(
-	currentTime: Date = new Date(),
-): Promise<void> {
-	await initStorage();
-
-	const now = currentTime.getTime();
-	const toRemove: string[] = [];
-
-	for (const [trainNumber, data] of Object.entries(favoritesCache)) {
-		if (data.removeAfter) {
-			const removeAt = new Date(data.removeAfter).getTime();
-			if (removeAt < now) {
-				toRemove.push(trainNumber);
-			}
-		}
-	}
-
-	if (toRemove.length > 0) {
-		console.log(`[Storage] Cleaning up ${toRemove.length} expired favorites`);
-		for (const trainNumber of toRemove) {
-			await removeFavorite(trainNumber);
-		}
-	}
 }
 
 /**

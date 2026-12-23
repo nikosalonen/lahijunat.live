@@ -248,6 +248,63 @@ describe("useTrainFavorite", () => {
 		expect(storage.favorites).toEqual({});
 	});
 
+	describe("a late train", () => {
+		/** The train above, with changes to its departure. */
+		const late = (changes: Partial<Train["timeTableRows"][0]>) => ({
+			...train,
+			timeTableRows: [{ ...train.timeTableRows[0], ...changes }],
+		});
+
+		it("keeps its favorite when the old expiry has passed", async () => {
+			storage.favorites = { "123": { ...savedFavorite } };
+			const { result } = renderFavorite({
+				train: late({ liveEstimateTime: "2024-03-20T10:30:00.000Z" }),
+				now: afterExpiry,
+			});
+			await act(async () => {});
+
+			expect(result.current.isFavorite).toBe(true);
+			expect(storage.favorites["123"]).toMatchObject({
+				removeAfter: "2024-03-20T10:40:00.000Z",
+			});
+		});
+
+		it("keeps its favorite while the delay is unknown", async () => {
+			storage.favorites = { "123": { ...savedFavorite } };
+			const { result } = renderFavorite({
+				train: late({ liveEstimateTime: undefined, unknownDelay: true }),
+				now: new Date("2024-03-20T11:00:00.000Z"),
+			});
+			await act(async () => {});
+
+			expect(result.current.isFavorite).toBe(true);
+		});
+	});
+
+	it("leaves the favorite alone when tomorrow's train has the same number", async () => {
+		storage.favorites = { "123": { ...savedFavorite } };
+		const tomorrowsTrain = {
+			...train,
+			timeTableRows: [
+				{
+					...train.timeTableRows[0],
+					scheduledTime: "2024-03-21T10:00:00.000Z",
+					liveEstimateTime: undefined,
+					commercialTrack: "2",
+				},
+			],
+		};
+		const { result, rerender } = renderFavorite({ train: tomorrowsTrain });
+		await act(async () => {});
+		expect(result.current.isFavorite).toBe(false);
+		expect(storage.favorites).toEqual({ "123": savedFavorite });
+
+		// Today's train may be late and still need it
+		rerender({ train: tomorrowsTrain, now: afterExpiry });
+		await act(async () => {});
+		expect(storage.favorites).toEqual({ "123": savedFavorite });
+	});
+
 	it("toggleFavorite saves the favorite and registers the alert target", async () => {
 		const { result } = renderFavorite();
 

@@ -7,7 +7,7 @@ import {
 	isFullAnswer,
 	STATION_BATCH,
 } from "./stationDepartures";
-import { DEPARTED_HYSTERESIS_MS, getDepartureDate } from "./trainUtils";
+import { getDepartureDate, isWaitingForReport } from "./trainUtils";
 
 /**
  * Resolve the app version from environment variables or package.json as a fallback.
@@ -307,10 +307,6 @@ async function fetchDigitrafficStatus(): Promise<ServiceStatusInfo> {
 	}
 }
 
-interface TrainCacheEntry extends CacheEntry<Train[]> {
-	serverOffsetMs?: number;
-}
-
 interface GraphQLStation {
 	name: string;
 	shortCode: string;
@@ -354,7 +350,7 @@ function getCachedStatus(): ServiceStatusInfo | null {
 }
 
 // Cache for train data
-const trainCache = new Map<string, TrainCacheEntry>();
+const trainCache = new Map<string, CacheEntry<Train[]>>();
 
 // The last good departures of each station, only for when a request fails
 const stationDepartureCache = new Map<
@@ -415,18 +411,19 @@ function getCachedTrains(
 	const now = Date.now();
 	const age = now - cached.timestamp;
 
-	// Check if there are urgent trains (departing within 5 minutes)
+	// Urgent: leaving within 5 minutes, or due to leave but not reported yet
 	const hasUrgentTrains = cached.data.some((train) => {
 		const departureRow = train.timeTableRows.find(
 			(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
 		);
 		if (!departureRow) return false;
 
-		const departureTime = new Date(
-			departureRow.liveEstimateTime ?? departureRow.scheduledTime,
-		).getTime();
-		const minutesToDeparture = (departureTime - now) / (1000 * 60);
-		return minutesToDeparture > 0 && minutesToDeparture <= 5;
+		const minutesToDeparture =
+			(getDepartureDate(departureRow).getTime() - now) / (1000 * 60);
+		return (
+			(minutesToDeparture > 0 && minutesToDeparture <= 5) ||
+			isWaitingForReport(departureRow, now)
+		);
 	});
 
 	const maxAge = hasUrgentTrains
@@ -439,24 +436,18 @@ function getCachedTrains(
 		return null;
 	}
 
-	const serverNowMs = now + (cached.serverOffsetMs ?? 0);
-	const refreshedData = cached.data.map((train) =>
-		deriveDepartureStatus(train, stationCode, serverNowMs),
-	);
-	cached.data = refreshedData;
-
 	return {
-		trains: refreshedData,
+		trains: cached.data,
 		fetchedAt: cached.timestamp,
 		isFallback: false,
 	};
 }
 
-// Get cached trains even if expired (for fallback when API fails)
 /**
- * Provide cached train data even if it has expired, used as a resilience fallback.
+ * The last trains this route had, however old: something to show while a request
+ * runs or when it fails.
  */
-function getCachedTrainsEvenIfExpired(
+export function getSavedTrains(
 	stationCode: string,
 	destinationCode: string,
 ): TrainsResult | null {
@@ -465,13 +456,8 @@ function getCachedTrainsEvenIfExpired(
 	if (!cached) return null;
 
 	// Return data even if expired - don't delete from cache
-	const serverNowMs = Date.now() + (cached.serverOffsetMs ?? 0);
-	const refreshedData = cached.data.map((train) =>
-		deriveDepartureStatus(train, stationCode, serverNowMs),
-	);
-	cached.data = refreshedData;
 	return {
-		trains: refreshedData,
+		trains: cached.data,
 		fetchedAt: cached.timestamp,
 		isFallback: true,
 	};
@@ -877,8 +863,10 @@ export async function fetchTrains(
 		`trains-${stationCode}-${destinationCode}`,
 		async () => {
 			const params = new URLSearchParams({
-				limit: "100",
-				startDate: new Date(Date.now() - 60 * 60 * 1000).toISOString(), // 1 hour ago to capture delayed trains
+				// Enough for the busiest routes to show the next day's first trains
+				limit: "125",
+				// 2 hours ago, to catch trains that are late
+				startDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
 				endDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
 			});
 
@@ -907,42 +895,26 @@ export async function fetchTrains(
 			// A route with no trains comes back as an error object, not []
 			const data = parseLiveTrainsResponse<Train>(await response.json());
 
-			// Use server time from Date header to reduce client clock skew
-			const serverDateHeader = response.headers.get("date");
-			let serverNowMs = Date.now();
-			if (serverDateHeader) {
-				const parsedDate = new Date(serverDateHeader);
-				const parsedMs = parsedDate.getTime();
-				if (Number.isFinite(parsedMs)) {
-					serverNowMs = parsedMs;
-				}
-			}
-
 			console.log(`Received ${data.length} trains from API`);
 			const processedData = processTrainData(
 				data,
 				stationCode,
 				destinationCode,
-				serverNowMs,
 			);
 			console.log(`Processed ${processedData.length} valid trains`);
 
-			const clientNowMs = Date.now();
-			const serverOffsetMs = serverNowMs - clientNowMs;
+			const fetchedAt = Date.now();
 
 			// Cache the processed data
 			trainCache.set(`${stationCode}-${destinationCode}`, {
 				data: processedData,
-				timestamp: clientNowMs,
-				serverOffsetMs: Number.isFinite(serverOffsetMs)
-					? serverOffsetMs
-					: undefined,
+				timestamp: fetchedAt,
 			});
 			cleanupCache(trainCache);
 
 			return {
 				trains: processedData,
-				fetchedAt: clientNowMs,
+				fetchedAt,
 				isFallback: false,
 			};
 		},
@@ -953,10 +925,7 @@ export async function fetchTrains(
 		if (serviceError) throw serviceError;
 
 		// If we have cached data, return it even if it's expired
-		const cachedFallback = getCachedTrainsEvenIfExpired(
-			stationCode,
-			destinationCode,
-		);
+		const cachedFallback = getSavedTrains(stationCode, destinationCode);
 		if (cachedFallback) {
 			console.log("Using cached data due to error");
 			return cachedFallback;
@@ -1035,7 +1004,6 @@ function processTrainData(
 	data: Train[],
 	stationCode: string,
 	destinationCode: string,
-	serverNowMs: number,
 ): Train[] {
 	// Early return for empty data
 	if (!data.length) {
@@ -1105,49 +1073,10 @@ function processTrainData(
 			}
 			return isValid;
 		})
-		// Derive isDeparted/departedAt once here using server time
-		.map((train) => deriveDepartureStatus(train, stationCode, serverNowMs))
 		.sort((a, b) => sortByDepartureTime(a, b, stationCode));
 
 	console.log(`Found ${filteredTrains.length} valid trains after processing`);
 	return filteredTrains;
-}
-
-function deriveDepartureStatus(
-	train: Train,
-	stationCode: string,
-	serverNowMs: number,
-): Train {
-	const departureRow = train.timeTableRows.find(
-		(row) => row.stationShortCode === stationCode && row.type === "DEPARTURE",
-	);
-
-	if (!departureRow) {
-		return train;
-	}
-
-	const actual = departureRow.actualTime;
-	if (actual) {
-		return {
-			...train,
-			isDeparted: true,
-			departedAt: actual,
-		};
-	}
-
-	const departureMs = getDepartureDate(departureRow).getTime();
-	if (serverNowMs - departureMs >= DEPARTED_HYSTERESIS_MS) {
-		return {
-			...train,
-			isDeparted: true,
-			departedAt: new Date(departureMs).toISOString(),
-		};
-	}
-
-	return {
-		...train,
-		isDeparted: false,
-	};
 }
 
 /**
@@ -1330,10 +1259,8 @@ export async function fetchActivePassengerMessages(opts: {
 		: Array.from(new Set((opts.departureDates ?? []).filter(Boolean)));
 	if (uniqueDates.length === 0) return [];
 
-	// Each station×date request resolves independently: a single failed leg
-	// degrades to an empty list (logged below) and merges into a partial result
-	// rather than failing the whole batch. Announcements are non-critical, so we
-	// prefer showing what we could fetch over showing nothing.
+	// Each station×date request resolves independently: a failed one gives what is
+	// still valid of its last answer, rather than failing the whole batch
 	const tasks: Promise<PassengerInformationMessage[]>[] = [];
 	for (const station of stationCodes) {
 		for (const date of uniqueDates) {
@@ -1348,7 +1275,10 @@ export async function fetchActivePassengerMessages(opts: {
 						`Failed to fetch passenger info for station=${station} date=${date ?? "-"}:`,
 						error,
 					);
-					return [] as PassengerInformationMessage[];
+					const saved = passengerInfoCache.get(url)?.data ?? [];
+					return saved.filter(
+						({ endValidity }) => !(Date.parse(endValidity) <= Date.now()),
+					);
 				}),
 			);
 		}

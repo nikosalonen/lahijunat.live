@@ -59,6 +59,7 @@ vi.mock("../../utils/api", () => ({
 	fetchStationDepartures: vi.fn(),
 	fetchActivePassengerMessages: vi.fn(async () => []),
 	fetchAllStationNames: vi.fn(async () => new Map()),
+	getSavedTrains: vi.fn(() => null),
 }));
 
 vi.mock("../../utils/routeInfo", () => ({
