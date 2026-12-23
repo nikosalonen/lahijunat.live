@@ -212,10 +212,10 @@ describe("fetchTrains", () => {
 		expect(second.trains.map((train) => train.trainNumber)).toEqual([1]);
 	});
 
-	// Fails with a TimeoutError after four attempts, each with its own limit
+	// Fails with a TimeoutError once every attempt has used up its own limit
 	const expectHangToBeGivenUp = async (
 		start: () => Promise<unknown>,
-		calls = liveTrainCalls,
+		{ calls = liveTrainCalls, limitMs = 10_000, attempts = 4 } = {},
 	) => {
 		serve(hang);
 
@@ -223,19 +223,44 @@ describe("fetchTrains", () => {
 		const outcome = expect(request).rejects.toMatchObject({
 			name: "TimeoutError",
 		});
-		await vi.advanceTimersByTimeAsync(9_999);
+		await vi.advanceTimersByTimeAsync(limitMs - 1);
 		expect(calls()[0][1]?.signal?.aborted).toBe(false);
 
 		await vi.advanceTimersByTimeAsync(60_000);
 		await outcome;
 		const signals = calls().map(([, init]) => init?.signal);
-		expect(new Set(signals).size).toBe(4);
+		expect(new Set(signals).size).toBe(attempts);
 		expect(signals.every((signal) => signal?.aborted)).toBe(true);
-		expect(AbortSignal.timeout).toHaveBeenCalledWith(10_000);
+		expect(AbortSignal.timeout).toHaveBeenCalledWith(limitMs);
 	};
+	const boardRequest = { limitMs: 20_000, attempts: 2 };
 
-	it("gives up an attempt that hangs for 10 seconds", async () => {
-		await expectHangToBeGivenUp(() => fetchTrains("HKI", "KE"));
+	it("gives up a route request that hangs for 20 seconds, twice", async () => {
+		await expectHangToBeGivenUp(() => fetchTrains("HKI", "KE"), boardRequest);
+	});
+
+	it("waits for a slow answer instead of asking again", async () => {
+		serve((init) => {
+			const slowAnswer = new Promise<Response>((resolve) => {
+				setTimeout(() => resolve(Response.json(trains)), 19_000);
+			});
+			return Promise.race([slowAnswer, hang(init)]);
+		});
+
+		await expect(load()).resolves.toMatchObject({ isFallback: false });
+		expect(liveTrainCalls()).toHaveLength(1);
+	});
+
+	// Some browsers report a time limit as an AbortError
+	it.each([
+		["TimeoutError", 2],
+		["AbortError", 2],
+		["NetworkError", 4],
+	])("on %s, asks for a route %i times in all", async (name, attempts) => {
+		serve(() => Promise.reject(new DOMException("failed", name)));
+
+		await expect(load()).rejects.toMatchObject({ name });
+		expect(liveTrainCalls()).toHaveLength(attempts);
 	});
 
 	it("gives up a hanging destination request too", async () => {
@@ -243,14 +268,13 @@ describe("fetchTrains", () => {
 	});
 
 	it("gives up a hanging departures request too", async () => {
-		await expectHangToBeGivenUp(() => fetchDepartures("HKI"));
+		await expectHangToBeGivenUp(() => fetchDepartures("HKI"), boardRequest);
 	});
 
 	it("gives up a hanging station list request too", async () => {
-		await expectHangToBeGivenUp(
-			() => fetchStations(),
-			() => callsTo("graphql"),
-		);
+		await expectHangToBeGivenUp(() => fetchStations(), {
+			calls: () => callsTo("graphql"),
+		});
 	});
 
 	it("finds the destinations of three stations at once with no station list yet", async () => {
@@ -332,6 +356,24 @@ describe("fetchTrains", () => {
 		expect(params.get("endDate")).toBe("2026-12-23T10:00:00.000Z");
 		// The extra hour takes places from the evening's trains otherwise
 		expect(params.get("limit")).toBe("125");
+	});
+
+	it("uses the same address for 15 seconds, so that people can share an answer", async () => {
+		const askForAddress = async () => {
+			await fetchTrains("HKI", "KE", { skipFreshCopy: true });
+			return String(liveTrainCalls().at(-1)?.[0]);
+		};
+		vi.setSystemTime(new Date("2026-12-22T10:00:15Z"));
+		const first = await askForAddress();
+
+		await vi.advanceTimersByTimeAsync(14_999);
+		expect(await askForAddress()).toBe(first);
+
+		// Past the next quarter minute, and the shortest time between requests
+		await vi.advanceTimersByTimeAsync(501);
+		const params = new URL(await askForAddress()).searchParams;
+		expect(params.get("startDate")).toBe("2026-12-22T08:00:30.000Z");
+		expect(params.get("endDate")).toBe("2026-12-23T10:00:30.000Z");
 	});
 
 	it("keeps a notice until it ends when asking again fails", async () => {

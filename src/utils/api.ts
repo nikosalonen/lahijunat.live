@@ -64,6 +64,9 @@ const CACHE_CONFIG = {
 
 // Requests share a few slots, so one that hangs can hold up live trains
 const REQUEST_TIMEOUT_MS = 10_000;
+// The trains on a board get longer: on a slow day Digitraffic took 13 seconds
+// to answer, and asking again starts that wait from the beginning
+const BOARD_TIMEOUT_MS = 20_000;
 // A failed load waits for the status check, so it must not hang either
 const STATUS_TIMEOUT_MS = 5_000;
 
@@ -80,7 +83,14 @@ const RATE_LIMIT_CONFIG = {
 	BASE_DELAY: 1000, // 1 second base delay
 	MAX_DELAY: 30000, // 30 seconds max delay
 	RETRY_COUNT: 3,
+	// Two waits of 20 seconds end in an error no later than four of 10 did
+	BOARD_TIMEOUT_RETRY_COUNT: 1,
 } as const;
+
+// Route requests sent within this time have the same address, so Digitraffic's
+// cache can answer all but the first. It keeps an answer for 3 minutes, so this
+// also limits how old a shared answer can be.
+const SHARED_ADDRESS_MS = 15_000;
 
 // Global request tracking
 let activeRequests = 0;
@@ -124,11 +134,16 @@ async function makeRateLimitedRequest<T>(
 	return requestPromise;
 }
 
+/** Some browsers report a time limit as an AbortError. */
+const isTimeout = (error: unknown) =>
+	error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
+
 /**
  * Retry a request with exponential backoff when the API responds with 429 or transient failures.
  */
 async function makeRequestWithBackoff(
 	requestFn: () => Promise<Response>,
+	timeoutRetryCount: number = RATE_LIMIT_CONFIG.RETRY_COUNT,
 	retryCount = 0,
 ): Promise<Response> {
 	try {
@@ -152,12 +167,19 @@ async function makeRequestWithBackoff(
 			);
 			await delay(delayMs);
 
-			return makeRequestWithBackoff(requestFn, retryCount + 1);
+			return makeRequestWithBackoff(
+				requestFn,
+				timeoutRetryCount,
+				retryCount + 1,
+			);
 		}
 
 		return response;
 	} catch (error) {
-		if (retryCount < RATE_LIMIT_CONFIG.RETRY_COUNT) {
+		const maxRetries = isTimeout(error)
+			? timeoutRetryCount
+			: RATE_LIMIT_CONFIG.RETRY_COUNT;
+		if (retryCount < maxRetries) {
 			const delayMs = Math.min(
 				RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
 				RATE_LIMIT_CONFIG.MAX_DELAY,
@@ -166,11 +188,26 @@ async function makeRequestWithBackoff(
 				`[API] Request failed, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
 			);
 			await delay(delayMs);
-			return makeRequestWithBackoff(requestFn, retryCount + 1);
+			return makeRequestWithBackoff(
+				requestFn,
+				timeoutRetryCount,
+				retryCount + 1,
+			);
 		}
 		throw error;
 	}
 }
+
+/** Ask for the trains a board shows. */
+const requestBoard = (url: string) =>
+	makeRequestWithBackoff(
+		() =>
+			fetch(url, {
+				headers: DEFAULT_HEADERS,
+				signal: timeoutSignal(BOARD_TIMEOUT_MS),
+			}),
+		RATE_LIMIT_CONFIG.BOARD_TIMEOUT_RETRY_COUNT,
+	);
 
 interface CacheEntry<T> {
 	data: T;
@@ -866,23 +903,20 @@ export async function fetchTrains(
 	return makeRateLimitedRequest(
 		`trains-${stationCode}-${destinationCode}`,
 		async () => {
+			const sharedNow =
+				Math.floor(Date.now() / SHARED_ADDRESS_MS) * SHARED_ADDRESS_MS;
 			const params = new URLSearchParams({
 				// Enough for the busiest routes to show the next day's first trains
 				limit: "125",
 				// 2 hours ago, to catch trains that are late
-				startDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-				endDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+				startDate: new Date(sharedNow - 2 * 60 * 60 * 1000).toISOString(),
+				endDate: new Date(sharedNow + 24 * 60 * 60 * 1000).toISOString(),
 			});
 
 			const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}/${destinationCode}?${params}`;
 			console.log("Fetching trains from URL:", url);
 
-			const response = await makeRequestWithBackoff(() =>
-				fetch(url, {
-					headers: DEFAULT_HEADERS,
-					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
-				}),
-			);
+			const response = await requestBoard(url);
 
 			if (!response.ok) {
 				const errorText = await response.text();
@@ -970,12 +1004,7 @@ export async function fetchStationDepartures(
 			const requestNumber = ++departureRequestCount;
 			const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}?arrived_trains=0&arriving_trains=0&departed_trains=0&departing_trains=${limit}&include_nonstopping=false&train_categories=Commuter`;
 
-			const response = await makeRequestWithBackoff(() =>
-				fetch(url, {
-					headers: DEFAULT_HEADERS,
-					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
-				}),
-			);
+			const response = await requestBoard(url);
 
 			if (!response.ok) {
 				throw new Error(
