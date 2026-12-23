@@ -285,6 +285,22 @@ describe("useTrainFavorite", () => {
 			expect(result.current.isFavorite).toBe(true);
 		});
 
+		it("keeps its favorite while the board shows it as cancelled", async () => {
+			storage.favorites = { "123": { ...savedFavorite } };
+			const cancelled = late({ liveEstimateTime: undefined, cancelled: true });
+			const { result, rerender } = renderFavorite({
+				train: cancelled,
+				now: new Date("2024-03-20T10:29:00.000Z"),
+			});
+			await act(async () => {});
+			expect(result.current.isFavorite).toBe(true);
+
+			rerender({ train: cancelled, now: new Date("2024-03-20T10:30:01.000Z") });
+			await act(async () => {});
+			expect(result.current.isFavorite).toBe(false);
+			expect(storage.favorites).toEqual({});
+		});
+
 		it("can still get alerts while the delay is unknown", async () => {
 			const { result } = renderFavorite({
 				train: late({ liveEstimateTime: undefined, unknownDelay: true }),
