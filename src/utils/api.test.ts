@@ -391,21 +391,24 @@ describe("fetchTrains", () => {
 	});
 
 	it("uses the same address for 15 seconds, so that people can share an answer", async () => {
-		const askForAddress = async () => {
+		const askForTimes = async () => {
 			await fetchTrains("HKI", "KE", { skipFreshCopy: true });
-			return String(liveTrainCalls().at(-1)?.[0]);
+			const [url] = liveTrainCalls().at(-1) ?? [];
+			const params = new URL(String(url)).searchParams;
+			return [params.get("startDate"), params.get("endDate")];
 		};
+		const first = ["2026-12-22T08:00:15.000Z", "2026-12-23T10:00:15.000Z"];
+		const next = ["2026-12-22T08:00:30.000Z", "2026-12-23T10:00:30.000Z"];
+
 		vi.setSystemTime(new Date("2026-12-22T10:00:15Z"));
-		const first = await askForAddress();
+		expect(await askForTimes()).toEqual(first);
 
 		await vi.advanceTimersByTimeAsync(14_999);
-		expect(await askForAddress()).toBe(first);
+		expect(await askForTimes()).toEqual(first);
 
-		// Past the next quarter minute, and the shortest time between requests
+		// Into the next 15 seconds, and past the shortest time between requests
 		await vi.advanceTimersByTimeAsync(501);
-		const params = new URL(await askForAddress()).searchParams;
-		expect(params.get("startDate")).toBe("2026-12-22T08:00:30.000Z");
-		expect(params.get("endDate")).toBe("2026-12-23T10:00:30.000Z");
+		expect(await askForTimes()).toEqual(next);
 	});
 
 	it("keeps a notice until it ends when asking again fails", async () => {

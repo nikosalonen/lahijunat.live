@@ -88,9 +88,10 @@ const RATE_LIMIT_CONFIG = {
 	BOARD_SLOW_TRY_LIMIT: 2,
 } as const;
 
-// Route requests sent within this time have the same address, so Digitraffic's
-// cache can answer all but the first. It keeps an answer for 3 minutes, so this
-// also limits how old a shared answer can be.
+// The times in a route's address are rounded down to this, so that people who
+// ask in the same 15 seconds share the answer in Digitraffic's cache. It stays
+// there for 3 minutes, so a longer step would give older trains. A retry keeps
+// its address, and can get an answer that is older than 15 seconds.
 const SHARED_ADDRESS_MS = 15_000;
 
 // Global request tracking
@@ -869,7 +870,10 @@ async function getServiceDownError() {
 export async function fetchTrains(
 	stationCode = "HKI",
 	destinationCode = "TKL",
-	/** `skipFreshCopy` asks the server even when the saved copy is fresh. */
+	/**
+	 * `skipFreshCopy` sends a request even when the saved copy is fresh. The
+	 * browser or Digitraffic can still answer it from a cache.
+	 */
 	{ skipFreshCopy = false } = {},
 ): Promise<TrainsResult> {
 	const cached = skipFreshCopy
