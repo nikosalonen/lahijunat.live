@@ -9,6 +9,7 @@ import {
 	useRef,
 	useState,
 } from "preact/hooks";
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { Station } from "../types";
 import { hapticSelection } from "../utils/haptics";
@@ -70,6 +71,7 @@ export default function StationList({
 	const listboxRef = useRef<HTMLDivElement>(null);
 
 	const langToken = useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 
 	const handleSelect = useCallback(
 		/** null for the choice of no station */
@@ -147,10 +149,11 @@ export default function StationList({
 
 	// null is the choice of no station. A search is for a station's name.
 	const hasEmptyChoice = Boolean(emptyChoice) && !searchTerm;
-	const options = useMemo(
-		() => (hasEmptyChoice ? [null, ...filteredStations] : filteredStations),
-		[hasEmptyChoice, filteredStations],
-	);
+	const options = useMemo(() => {
+		// While loading, the stations are still the previous ones
+		const shownStations = isLoading ? [] : filteredStations;
+		return hasEmptyChoice ? [null, ...shownStations] : shownStations;
+	}, [hasEmptyChoice, isLoading, filteredStations]);
 
 	const selectedStation = useMemo(
 		() => stations.find((s) => s.shortCode === selectedValue),
@@ -194,7 +197,11 @@ export default function StationList({
 				e.preventDefault();
 				if (isHighlighting) {
 					handleSelect(options[highlightedIndex]);
-				} else if (filteredStations.length === 1 && highlightedIndex === -1) {
+				} else if (
+					!isLoading &&
+					filteredStations.length === 1 &&
+					highlightedIndex === -1
+				) {
 					handleSelect(filteredStations[0]);
 				}
 				break;
@@ -259,13 +266,14 @@ export default function StationList({
 					onFocus?.();
 				}}
 				onInput={(e) => {
-					setSearchTerm(e.currentTarget.value);
+					// The closed field shows the choice, which is not part of a search
+					setSearchTerm(isOpen ? e.currentTarget.value : (e.data ?? ""));
 					if (!isOpen) {
 						onOpenChange(true);
 					}
 				}}
 				onKeyDown={handleKeyDown}
-				placeholder={t("placeholder")}
+				placeholder={t("placeholder", attributeLang)}
 				className={`input input-bordered w-full h-12 dark:text-white touch-manipulation shadow-lg text-base ${canClear ? "pr-12" : ""}`}
 			/>
 			{canClear && (
@@ -275,7 +283,7 @@ export default function StationList({
 						hapticSelection();
 						onClear?.();
 					}}
-					aria-label={t("clearDestination")}
+					aria-label={t("clearDestination", attributeLang)}
 					// Above the input, which DaisyUI lifts while it has the focus
 					className="btn btn-ghost btn-square absolute right-0 top-0 z-10 h-12 w-12 text-base-content/70"
 				>
@@ -310,18 +318,16 @@ export default function StationList({
 						overscrollBehavior: "contain",
 					}}
 				>
-					{(isLoading ? options.filter((option) => !option) : options).map(
-						(station, index) => (
-							<StationOption
-								key={station?.shortCode ?? "empty-choice"}
-								label={station ? getStationLabel(station) : (emptyChoice ?? "")}
-								index={index}
-								isSelected={selectedStation?.shortCode === station?.shortCode}
-								isHighlighted={index === highlightedIndex}
-								onSelect={() => handleSelect(station)}
-							/>
-						),
-					)}
+					{options.map((station, index) => (
+						<StationOption
+							key={station?.shortCode ?? "empty-choice"}
+							label={station ? getStationLabel(station) : (emptyChoice ?? "")}
+							index={index}
+							isSelected={selectedStation?.shortCode === station?.shortCode}
+							isHighlighted={index === highlightedIndex}
+							onSelect={() => handleSelect(station)}
+						/>
+					))}
 					{isLoading && <StationListSkeleton />}
 				</div>
 			)}

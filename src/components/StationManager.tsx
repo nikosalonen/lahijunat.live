@@ -9,6 +9,7 @@ import {
 	useState,
 } from "preact/hooks";
 import EmptyState from "@/components/EmptyState";
+import { useAttributeLanguage } from "../hooks/useAttributeLanguage";
 import { useHideSlowTrains } from "../hooks/useHideSlowTrains";
 import { useLanguageChange } from "../hooks/useLanguageChange";
 import type { RouteInfoData, Station } from "../types";
@@ -127,6 +128,7 @@ export default function StationManager({
 	const isFirstUrlRunRef = useRef(true);
 
 	useLanguageChange();
+	const attributeLang = useAttributeLanguage();
 	const { hideSlowTrains, toggleHideSlowTrains } = useHideSlowTrains();
 
 	// Smart accordion toggle logic
@@ -771,8 +773,8 @@ export default function StationManager({
 									touch-manipulation select-none tooltip tooltip-bottom sm:tooltip-top
 									shadow-brand-medium hover:shadow-brand-strong transition-[background-color,box-shadow] duration-200
 									${isLocating ? "animate-pulse" : ""}`}
-									aria-label={t("locate")}
-									data-tip={t("locate")}
+									aria-label={t("locate", attributeLang)}
+									data-tip={t("locate", attributeLang)}
 								>
 									<svg
 										className="w-7 h-7"
@@ -844,7 +846,7 @@ export default function StationManager({
 											}
 										}}
 										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 mr-[7px] p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
-										aria-label={t("closeHint")}
+										aria-label={t("closeHint", attributeLang)}
 									>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"

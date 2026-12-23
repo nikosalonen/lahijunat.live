@@ -260,19 +260,30 @@ describe("decideAlerts removeAfter and expiry", () => {
 		expect(d.updates[0].record.removeAfter).toBe("2026-10-27T07:10:00.000Z");
 	});
 
-	it("still tells about a cancellation while the delay is unknown", () => {
+	it("keeps an alert while the delay is unknown", () => {
 		// The board shows such a train for 2 hours past its time
 		const late = [row({ unknownDelay: true }), arrivalRow()];
 		const at = new Date("2026-10-27T08:05:00Z");
 
-		const waiting = run([rec()], [], [train({ rows: late })], at);
-		expect(waiting.deletes).toHaveLength(0);
-		expect(waiting.updates[0].record.removeAfter).toBe(
-			"2026-10-27T10:00:00.000Z",
-		);
+		const d = run([rec()], [], [train({ rows: late })], at);
+		expect(d.deletes).toHaveLength(0);
+		expect(d.updates[0].record.removeAfter).toBe("2026-10-27T10:00:00.000Z");
+	});
 
-		const cancelled = [train({ cancelled: true, rows: late })];
-		expect(run([rec()], [], cancelled, at).pushes).toHaveLength(1);
+	it.each([
+		["the train", { cancelled: true }, cancelledText("fi")],
+		["the rider's stop", {}, doesNotStopText("fi", "Riihimäki")],
+	])("tells when %s is cancelled long after its time", (_, status, body) => {
+		// Digitraffic marks each cancelled stop, and drops its estimate. Its
+		// timetable time is then the only one left, and has long passed.
+		const rows = [row({ cancelled: true }), arrivalRow({ cancelled: true })];
+		const late = rec({ removeAfter: "2026-10-27T08:40:00.000Z" });
+		const at = new Date("2026-10-27T08:20:00Z");
+
+		const d = run([late], [], [train({ ...status, rows })], at);
+
+		expect(d.deletes).toHaveLength(0);
+		expect(d.pushes.map((push) => push.body)).toEqual([body]);
 	});
 
 	it("stops waiting once a train with an unknown delay has left", () => {
