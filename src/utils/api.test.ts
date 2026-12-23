@@ -54,6 +54,37 @@ const serve = (liveTrains: Answer, status = statusIsFine) => {
 	);
 };
 
+const giveTrains: Answer = async () => Response.json(trains);
+const loseConnection: Answer = () =>
+	Promise.reject(new TypeError("Failed to fetch"));
+const refuseTooMany: Answer = async () =>
+	new Response("slow down", { status: 429 });
+
+// Answers after `ms`, unless the request's own time limit ends it first
+const answerAfter =
+	(ms: number, answer: Answer): Answer =>
+	(init) =>
+		Promise.race([
+			new Promise((resolve) => setTimeout(resolve, ms)).then(() =>
+				answer(init),
+			),
+			hang(init),
+		]);
+
+// One answer for each try; the last one repeats
+const inTurn = (...answers: Answer[]): Answer => {
+	let tries = 0;
+	return (init) => answers[Math.min(tries++, answers.length - 1)](init);
+};
+
+const setVisibility = (state: DocumentVisibilityState) => {
+	Object.defineProperty(document, "visibilityState", {
+		configurable: true,
+		value: state,
+	});
+	document.dispatchEvent(new Event("visibilitychange"));
+};
+
 const callsTo = (part: string) =>
 	fetchMock.mock.calls.filter(([url]) => String(url).includes(part));
 const liveTrainCalls = () => callsTo("live-trains");
@@ -110,6 +141,7 @@ describe("fetchTrains", () => {
 		vi.useRealTimers();
 		vi.unstubAllGlobals();
 		vi.restoreAllMocks();
+		Reflect.deleteProperty(document, "visibilityState");
 	});
 
 	it("returns the trains with the time of the answer", async () => {
@@ -212,10 +244,10 @@ describe("fetchTrains", () => {
 		expect(second.trains.map((train) => train.trainNumber)).toEqual([1]);
 	});
 
-	// Fails with a TimeoutError after four attempts, each with its own limit
+	// Fails with a TimeoutError once every attempt has used up its own limit
 	const expectHangToBeGivenUp = async (
 		start: () => Promise<unknown>,
-		calls = liveTrainCalls,
+		{ calls = liveTrainCalls, limitMs = 10_000, attempts = 4 } = {},
 	) => {
 		serve(hang);
 
@@ -223,19 +255,138 @@ describe("fetchTrains", () => {
 		const outcome = expect(request).rejects.toMatchObject({
 			name: "TimeoutError",
 		});
-		await vi.advanceTimersByTimeAsync(9_999);
+		await vi.advanceTimersByTimeAsync(limitMs - 1);
 		expect(calls()[0][1]?.signal?.aborted).toBe(false);
 
 		await vi.advanceTimersByTimeAsync(60_000);
 		await outcome;
 		const signals = calls().map(([, init]) => init?.signal);
-		expect(new Set(signals).size).toBe(4);
+		expect(new Set(signals).size).toBe(attempts);
 		expect(signals.every((signal) => signal?.aborted)).toBe(true);
-		expect(AbortSignal.timeout).toHaveBeenCalledWith(10_000);
+		expect(AbortSignal.timeout).toHaveBeenCalledWith(limitMs);
 	};
+	const boardRequest = { limitMs: 20_000, attempts: 2 };
 
-	it("gives up an attempt that hangs for 10 seconds", async () => {
-		await expectHangToBeGivenUp(() => fetchTrains("HKI", "KE"));
+	it("gives up a route request that hangs for 20 seconds, twice", async () => {
+		await expectHangToBeGivenUp(() => fetchTrains("HKI", "KE"), boardRequest);
+	});
+
+	it("waits for a slow answer instead of asking again", async () => {
+		serve(answerAfter(19_000, giveTrains));
+
+		await expect(load()).resolves.toMatchObject({ isFallback: false });
+		expect(liveTrainCalls()).toHaveLength(1);
+	});
+
+	it.each([
+		["a lost connection", loseConnection],
+		["too many requests", refuseTooMany],
+	])(
+		"after %s, still tries again when a route request hangs",
+		async (_, failure) => {
+			serve(inTurn(failure, hang, giveTrains));
+
+			await expect(load()).resolves.toMatchObject({ isFallback: false });
+			expect(liveTrainCalls()).toHaveLength(3);
+		},
+	);
+
+	it.each([
+		["a lost connection and two hangs", inTurn(loseConnection, hang), 3],
+		[
+			"a hang, a lost connection and a hang",
+			inTurn(hang, loseConnection, hang),
+			3,
+		],
+		[
+			"two connections lost after 15 seconds",
+			answerAfter(15_000, loseConnection),
+			2,
+		],
+		["two refusals after 15 seconds", answerAfter(15_000, refuseTooMany), 2],
+		[
+			"four connections lost after 10 seconds",
+			answerAfter(10_000, loseConnection),
+			4,
+		],
+		["four connections lost at once", loseConnection, 4],
+		["four refusals at once", refuseTooMany, 4],
+	])("gives a route up after %s", async (_, answer, tries) => {
+		serve(answer);
+
+		await expect(load()).rejects.toThrow();
+		expect(liveTrainCalls()).toHaveLength(tries);
+	});
+
+	it("waits 1, 2 and 4 seconds between tries", async () => {
+		const triedAt: number[] = [];
+		serve((init) => {
+			triedAt.push(Date.now());
+			return loseConnection(init);
+		});
+
+		await expect(load()).rejects.toThrow();
+		const [first] = triedAt;
+		expect(triedAt.map((time) => time - first)).toEqual([0, 1000, 3000, 7000]);
+	});
+
+	it("asks for a route with new times on every try", async () => {
+		serve(inTurn(hang, giveTrains));
+
+		await load();
+
+		const startDates = liveTrainCalls().map(([url]) =>
+			new URL(String(url)).searchParams.get("startDate"),
+		);
+		expect(startDates).toEqual([
+			"2026-12-22T08:00:00.000Z",
+			"2026-12-22T08:00:15.000Z",
+		]);
+	});
+
+	it.each([
+		["shortly, and the page shows first", 8_000, true],
+		["for long, and the request fails first", 180_000, false],
+	])(
+		"tries again when the phone was locked %s",
+		async (_, lockedMs, showsFirst) => {
+			let dropConnection = () => {};
+			const waitForDrop: Answer = () =>
+				new Promise((_resolve, reject) => {
+					dropConnection = () => reject(new TypeError("Load failed"));
+				});
+			serve(inTurn(hang, waitForDrop, giveTrains));
+			const request = fetchTrains("HKI", "KE");
+			request.catch(() => {});
+			// The second try starts after 21 seconds
+			await vi.advanceTimersByTimeAsync(25_000);
+
+			setVisibility("hidden");
+			// The clock moves on while the phone sleeps, but no timer runs
+			vi.setSystemTime(Date.now() + lockedMs);
+			const wakeUp = [() => setVisibility("visible"), () => dropConnection()];
+			for (const step of showsFirst ? wakeUp : wakeUp.reverse()) {
+				step();
+				await vi.advanceTimersByTimeAsync(0);
+			}
+			await vi.advanceTimersByTimeAsync(5_000);
+
+			await expect(request).resolves.toMatchObject({ isFallback: false });
+			expect(liveTrainCalls()).toHaveLength(3);
+		},
+	);
+
+	it("tries other requests four times, however slow each try is", async () => {
+		// Without a time limit of its own, a request can fail this late
+		vi.stubGlobal("AbortSignal", {});
+		serve(answerAfter(15_000, loseConnection));
+
+		const request = fetchDestinations("HKI");
+		const outcome = expect(request).rejects.toThrow("Failed to fetch");
+		await vi.advanceTimersByTimeAsync(70_000);
+
+		await outcome;
+		expect(liveTrainCalls()).toHaveLength(4);
 	});
 
 	it("gives up a hanging destination request too", async () => {
@@ -243,14 +394,13 @@ describe("fetchTrains", () => {
 	});
 
 	it("gives up a hanging departures request too", async () => {
-		await expectHangToBeGivenUp(() => fetchDepartures("HKI"));
+		await expectHangToBeGivenUp(() => fetchDepartures("HKI"), boardRequest);
 	});
 
 	it("gives up a hanging station list request too", async () => {
-		await expectHangToBeGivenUp(
-			() => fetchStations(),
-			() => callsTo("graphql"),
-		);
+		await expectHangToBeGivenUp(() => fetchStations(), {
+			calls: () => callsTo("graphql"),
+		});
 	});
 
 	it("finds the destinations of three stations at once with no station list yet", async () => {
@@ -332,6 +482,27 @@ describe("fetchTrains", () => {
 		expect(params.get("endDate")).toBe("2026-12-23T10:00:00.000Z");
 		// The extra hour takes places from the evening's trains otherwise
 		expect(params.get("limit")).toBe("125");
+	});
+
+	it("uses the same address for 15 seconds, so that people can share an answer", async () => {
+		const askForTimes = async () => {
+			await fetchTrains("HKI", "KE", { skipFreshCopy: true });
+			const [url] = liveTrainCalls().at(-1) ?? [];
+			const params = new URL(String(url)).searchParams;
+			return [params.get("startDate"), params.get("endDate")];
+		};
+		const first = ["2026-12-22T08:00:15.000Z", "2026-12-23T10:00:15.000Z"];
+		const next = ["2026-12-22T08:00:30.000Z", "2026-12-23T10:00:30.000Z"];
+
+		vi.setSystemTime(new Date("2026-12-22T10:00:15Z"));
+		expect(await askForTimes()).toEqual(first);
+
+		await vi.advanceTimersByTimeAsync(14_999);
+		expect(await askForTimes()).toEqual(first);
+
+		// Into the next 15 seconds, and past the shortest time between requests
+		await vi.advanceTimersByTimeAsync(501);
+		expect(await askForTimes()).toEqual(next);
 	});
 
 	it("keeps a notice until it ends when asking again fails", async () => {

@@ -64,6 +64,9 @@ const CACHE_CONFIG = {
 
 // Requests share a few slots, so one that hangs can hold up live trains
 const REQUEST_TIMEOUT_MS = 10_000;
+// The trains on a board get longer: on a slow day Digitraffic took 13 seconds
+// to answer, and asking again starts that wait from the beginning
+const BOARD_TIMEOUT_MS = 20_000;
 // A failed load waits for the status check, so it must not hang either
 const STATUS_TIMEOUT_MS = 5_000;
 
@@ -80,7 +83,15 @@ const RATE_LIMIT_CONFIG = {
 	BASE_DELAY: 1000, // 1 second base delay
 	MAX_DELAY: 30000, // 30 seconds max delay
 	RETRY_COUNT: 3,
+	// A board gives up at its second slow try. When every try hangs, that is
+	// after about 40 seconds, and all that time it keeps a request slot busy.
+	BOARD_SLOW_TRY_LIMIT: 2,
 } as const;
+
+// The times in a route's address are rounded down to this, so that people who
+// ask in the same 15 seconds share the answer in Digitraffic's cache. It can
+// stay there for 3 minutes, so a longer step would give older trains.
+const SHARED_ADDRESS_MS = 15_000;
 
 // Global request tracking
 let activeRequests = 0;
@@ -124,53 +135,75 @@ async function makeRateLimitedRequest<T>(
 	return requestPromise;
 }
 
+// When the reader last came back to the app, for example by unlocking the phone
+let shownAt = Number.NEGATIVE_INFINITY;
+if (typeof document !== "undefined") {
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "visible") shownAt = Date.now();
+	});
+}
+
+const wasHiddenSince = (time: number) =>
+	typeof document !== "undefined" &&
+	(document.visibilityState === "hidden" || shownAt > time);
+
 /**
- * Retry a request with exponential backoff when the API responds with 429 or transient failures.
+ * Try a request again, after a growing delay, when Digitraffic refuses it with
+ * a 429 or no answer comes. `slowTryLimit` ends it early, at that many tries of
+ * more than 10 seconds.
  */
 async function makeRequestWithBackoff(
 	requestFn: () => Promise<Response>,
-	retryCount = 0,
+	slowTryLimit = Number.POSITIVE_INFINITY,
 ): Promise<Response> {
-	try {
-		const response = await requestFn();
-
-		if (response.status === 429) {
-			if (retryCount >= RATE_LIMIT_CONFIG.RETRY_COUNT) {
-				throw Object.assign(
-					new Error("Rate limit exceeded. Please try again later."),
-					{ status: response.status },
-				);
-			}
-
-			const delayMs = Math.min(
-				RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
-				RATE_LIMIT_CONFIG.MAX_DELAY,
+	let slowTries = 0;
+	for (let retryCount = 0; ; retryCount++) {
+		const startedAt = Date.now();
+		let failure: unknown;
+		try {
+			const response = await requestFn();
+			if (response.status !== 429) return response;
+			failure = Object.assign(
+				new Error("Rate limit exceeded. Please try again later."),
+				{ status: response.status },
 			);
-
-			console.log(
-				`[API] Rate limited, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
-			);
-			await delay(delayMs);
-
-			return makeRequestWithBackoff(requestFn, retryCount + 1);
+		} catch (error) {
+			failure = error;
 		}
 
-		return response;
-	} catch (error) {
-		if (retryCount < RATE_LIMIT_CONFIG.RETRY_COUNT) {
-			const delayMs = Math.min(
-				RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
-				RATE_LIMIT_CONFIG.MAX_DELAY,
-			);
-			console.log(
-				`[API] Request failed, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
-			);
-			await delay(delayMs);
-			return makeRequestWithBackoff(requestFn, retryCount + 1);
+		// The clock also runs while the phone is locked. Counting that time could
+		// end the load just when the reader is back.
+		const isSlow = Date.now() - startedAt > REQUEST_TIMEOUT_MS;
+		if (isSlow && !wasHiddenSince(startedAt)) slowTries++;
+		if (
+			retryCount >= RATE_LIMIT_CONFIG.RETRY_COUNT ||
+			slowTries >= slowTryLimit
+		) {
+			throw failure;
 		}
-		throw error;
+
+		const delayMs = Math.min(
+			RATE_LIMIT_CONFIG.BASE_DELAY * 2 ** retryCount,
+			RATE_LIMIT_CONFIG.MAX_DELAY,
+		);
+		console.log(
+			`[API] Request failed, retrying in ${delayMs}ms (attempt ${retryCount + 1})`,
+			failure,
+		);
+		await delay(delayMs);
 	}
 }
+
+/** Ask for the trains a board shows. Each try builds its address again. */
+const requestBoard = (getUrl: () => string) =>
+	makeRequestWithBackoff(
+		() =>
+			fetch(getUrl(), {
+				headers: DEFAULT_HEADERS,
+				signal: timeoutSignal(BOARD_TIMEOUT_MS),
+			}),
+		RATE_LIMIT_CONFIG.BOARD_SLOW_TRY_LIMIT,
+	);
 
 interface CacheEntry<T> {
 	data: T;
@@ -852,7 +885,10 @@ async function getServiceDownError() {
 export async function fetchTrains(
 	stationCode = "HKI",
 	destinationCode = "TKL",
-	/** `skipFreshCopy` asks the server even when the saved copy is fresh. */
+	/**
+	 * `skipFreshCopy` sends a request even when the saved copy is fresh. The
+	 * browser or Digitraffic can still answer it from a cache.
+	 */
 	{ skipFreshCopy = false } = {},
 ): Promise<TrainsResult> {
 	const cached = skipFreshCopy
@@ -866,23 +902,24 @@ export async function fetchTrains(
 	return makeRateLimitedRequest(
 		`trains-${stationCode}-${destinationCode}`,
 		async () => {
-			const params = new URLSearchParams({
-				// Enough for the busiest routes to show the next day's first trains
-				limit: "125",
-				// 2 hours ago, to catch trains that are late
-				startDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-				endDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-			});
+			// A retry can come minutes later, when a locked phone wakes. With the
+			// old times it could get trains from before the lock.
+			const getUrl = () => {
+				const sharedNow =
+					Math.floor(Date.now() / SHARED_ADDRESS_MS) * SHARED_ADDRESS_MS;
+				const params = new URLSearchParams({
+					// Enough for the busiest routes to show the next day's first trains
+					limit: "125",
+					// 2 hours ago, to catch trains that are late
+					startDate: new Date(sharedNow - 2 * 60 * 60 * 1000).toISOString(),
+					endDate: new Date(sharedNow + 24 * 60 * 60 * 1000).toISOString(),
+				});
+				const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}/${destinationCode}?${params}`;
+				console.log("Fetching trains from URL:", url);
+				return url;
+			};
 
-			const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}/${destinationCode}?${params}`;
-			console.log("Fetching trains from URL:", url);
-
-			const response = await makeRequestWithBackoff(() =>
-				fetch(url, {
-					headers: DEFAULT_HEADERS,
-					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
-				}),
-			);
+			const response = await requestBoard(getUrl);
 
 			if (!response.ok) {
 				const errorText = await response.text();
@@ -970,12 +1007,7 @@ export async function fetchStationDepartures(
 			const requestNumber = ++departureRequestCount;
 			const url = `${ENDPOINTS.LIVE_TRAINS}/${stationCode}?arrived_trains=0&arriving_trains=0&departed_trains=0&departing_trains=${limit}&include_nonstopping=false&train_categories=Commuter`;
 
-			const response = await makeRequestWithBackoff(() =>
-				fetch(url, {
-					headers: DEFAULT_HEADERS,
-					signal: timeoutSignal(REQUEST_TIMEOUT_MS),
-				}),
-			);
+			const response = await requestBoard(() => url);
 
 			if (!response.ok) {
 				throw new Error(
