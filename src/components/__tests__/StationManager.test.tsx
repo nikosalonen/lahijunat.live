@@ -471,7 +471,7 @@ describe("StationManager", () => {
 				expect(window.scrollBy).not.toHaveBeenCalled();
 			});
 
-			it("a swap shows the new board from its start, also after Back", async () => {
+			it("a swap scrolls to the start of the board before the address changes", async () => {
 				const { container } = renderRoute();
 				scrollPage(300);
 				const pushState = vi.spyOn(window.history, "pushState");

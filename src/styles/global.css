@@ -288,7 +288,7 @@ html {
 	overscroll-behavior-y: none;
 	/* Room above an element that a link or the Tab key scrolls to. On phones
 	   the station bar covers the top of the page. */
-	scroll-padding-top: 5rem;
+	scroll-padding-top: calc(5rem + var(--status-bar-space));
 	@media (width >= 40rem) {
 		scroll-padding-top: 1rem;
 	}
