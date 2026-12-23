@@ -15,6 +15,8 @@ export interface Train {
 	commuterLineID: string;
 	trainNumber: string;
 	timeTableRows: TimeTableRow[];
+	/** Digitraffic raises this each time the train's data changes. */
+	version?: number;
 	/** ISO scheduled time of the train's true first origin, captured before timeTableRows is sliced to the selected station. */
 	originDepartureTime?: string;
 }

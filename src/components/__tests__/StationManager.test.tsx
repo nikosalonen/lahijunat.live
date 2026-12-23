@@ -201,6 +201,19 @@ describe("StationManager", () => {
 			expect(heading(container)).toBe("h1DeparturesFrom Helsinki");
 		});
 
+		it("drops it in the installed app as well", async () => {
+			localStorageMock.setItem("selectedOrigin", "HKI");
+			localStorageMock.setItem("selectedDestination", "HKI");
+			window.history.replaceState({}, "", "/?source=pwa");
+
+			const { container } = render(<StationManager stations={mockStations} />);
+
+			await waitFor(() => expect(heading(container)).toBeTruthy());
+			expect(heading(container)).toBe("h1DeparturesFrom Helsinki");
+			expect(window.location.pathname).toBe("/hki/");
+			window.history.replaceState({}, "", "/");
+		});
+
 		it("still restores a different stored route with no URL route", async () => {
 			localStorageMock.setItem("selectedOrigin", "HKI");
 			localStorageMock.setItem("selectedDestination", "TPE");
@@ -260,6 +273,25 @@ describe("StationManager", () => {
 			expect(container.querySelector(".collapse")).toHaveClass(
 				"collapse-close",
 			);
+		});
+
+		it("does not offer the departure station when the destinations fail to load", async () => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			vi.mocked(fetchTrainsLeavingFromStation).mockRejectedValue(
+				new Error("no signal"),
+			);
+			render(
+				<StationManager stations={mockStations} initialFromStation="HKI" />,
+			);
+			fireEvent.click(pickerButton());
+			const toInput = screen
+				.getByText("Mihin")
+				.nextElementSibling?.querySelector("input") as HTMLInputElement;
+
+			fireEvent.click(toInput);
+
+			expect(await screen.findByText("Turku (TKU)")).toBeInTheDocument();
+			expect(screen.queryByText("Helsinki (HKI)")).not.toBeInTheDocument();
 		});
 
 		it("a station without a name shows its code", () => {
