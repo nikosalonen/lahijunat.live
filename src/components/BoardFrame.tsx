@@ -52,6 +52,11 @@ export default function BoardFrame({
 	// whether more are coming
 	const isLoading = live.status === "loading" || (lacksRows && !live.isRecent);
 
+	const refreshByHand = () => {
+		hapticLight();
+		void live.refresh();
+	};
+
 	const board = (
 		<section class="bg-board text-board-ink">
 			{/* Hidden, but it lets screen reader users jump past the station picker
@@ -66,11 +71,14 @@ export default function BoardFrame({
 					</p>
 				)}
 			</div>
+			{/* Its tap area reaches 5 px up over the empty edge of the header. For
+			    keyboards and screen readers, the button below does the same. */}
 			{!oldDataTime && (
 				<div
-					class="h-[3px] bg-board-line"
+					class="relative h-[3px] cursor-pointer touch-manipulation bg-board-line after:absolute after:inset-x-0 after:-top-[5px] after:bottom-0"
 					aria-hidden="true"
 					data-testid="refresh-bar"
+					onClick={refreshByHand}
 				>
 					<div
 						// A new element starts the animation over
@@ -85,10 +93,10 @@ export default function BoardFrame({
 				<PassengerInfoBanner messages={notices} />
 			</div>
 
-			{/* A tap here refreshes, and the tap area is 44 px high. With no notice
-			    above, 8 px of it reach up over the refresh bar and the empty edge of
-			    the header. */}
-			<div class="relative h-11 [--reach:0px] peer-empty:h-9 peer-empty:[--reach:8px]">
+			{/* A tap here refreshes. Right under the refresh bar, the two tap areas
+			    together are 44 px high. Under a notice or the old-data line, this one
+			    is 44 px high by itself. */}
+			<div class={`relative h-11 ${oldDataTime ? "" : "peer-empty:h-9"}`}>
 				{/* Each row tells screen readers what its numbers are */}
 				<div
 					class={`${BOARD_COLUMNS} h-full text-xs text-board-dim`}
@@ -101,11 +109,8 @@ export default function BoardFrame({
 				</div>
 				<button
 					type="button"
-					class="absolute inset-0 cursor-pointer touch-manipulation after:absolute after:inset-x-0 after:-top-(--reach) after:bottom-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
-					onClick={() => {
-						hapticLight();
-						void live.refresh();
-					}}
+					class="absolute inset-0 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
+					onClick={refreshByHand}
 				>
 					<span class="sr-only">{t("tapToRefresh")}</span>
 				</button>

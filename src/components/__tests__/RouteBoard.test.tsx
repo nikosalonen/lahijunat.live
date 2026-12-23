@@ -584,6 +584,17 @@ describe("old data", () => {
 		await refresh();
 		expect(getByTestId("refresh-bar").firstElementChild).not.toBe(bar);
 	});
+
+	it("a tap on the refresh bar refreshes too", async () => {
+		const { getByTestId } = await renderBoard();
+		expect(fetchTrains).toHaveBeenCalledTimes(1);
+
+		fireEvent.click(getByTestId("refresh-bar"));
+		await settle();
+
+		expect(fetchTrains).toHaveBeenCalledTimes(2);
+		expect(vibrate).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("slow trains", () => {
