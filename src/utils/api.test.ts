@@ -142,6 +142,23 @@ describe("fetchTrains", () => {
 		expect(liveTrainCalls()).toHaveLength(calls + 1);
 	});
 
+	it("reuses a copy for only 30 seconds while a train is late by an unknown time", async () => {
+		const [train] = trains;
+		const [departure, arrival] = train.timeTableRows;
+		const late = {
+			...train,
+			timeTableRows: [{ ...departure, unknownDelay: true }, arrival],
+		};
+		serve(async () => Response.json([late]));
+		vi.setSystemTime(new Date("2026-12-22T11:00:00Z"));
+		await load();
+
+		// `load` ends a minute after the answer
+		await fetchTrains("HKI", "KE");
+
+		expect(liveTrainCalls()).toHaveLength(2);
+	});
+
 	it("gives the saved copy of a route, however old", async () => {
 		expect(getSaved("HKI", "KE")).toBeNull();
 		const { fetchedAt } = await load();
