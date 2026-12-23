@@ -24,8 +24,9 @@ first. HSL's commuter train purple `#8c4799` is the main brand colour.
 
 ## Goals
 
-- At 390 × 844: the first train starts within 200 px of the top of the page, with a
-  one-line notice showing, and at least 9 trains are fully visible. The iPhone status
+- At 390 × 844: the first train starts within 200 px of the top of the page, or 215 px
+  with a one-line notice showing, and at least 9 trains are fully visible. The notice
+  and the refresh area under it are both 44 px high. The iPhone status
   bar is not counted: the installed app's page starts below it (see `Layout.astro`).
 - No sideways scrolling and no cut-off station names from 320 px up. Long names wrap.
 - Every control has a tap area of at least 44 × 44 px.

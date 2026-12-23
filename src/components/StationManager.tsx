@@ -128,7 +128,6 @@ export default function StationManager({
 
 	useLanguageChange();
 	const { hideSlowTrains, toggleHideSlowTrains } = useHideSlowTrains();
-	// Counts taps on the clock; each new number refreshes the board
 
 	// Smart accordion toggle logic
 	useEffect(() => {

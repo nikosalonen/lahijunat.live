@@ -81,12 +81,17 @@ export default function BoardFrame({
 				</div>
 			)}
 
-			<PassengerInfoBanner messages={notices} />
+			<div class="peer">
+				<PassengerInfoBanner messages={notices} />
+			</div>
 
-			<div class="relative">
+			{/* A tap here refreshes, and the tap area is 44 px high. With no notice
+			    above, 8 px of it reach up over the refresh bar and the empty edge of
+			    the header. */}
+			<div class="relative h-11 [--reach:0px] peer-empty:h-9 peer-empty:[--reach:8px]">
 				{/* Each row tells screen readers what its numbers are */}
 				<div
-					class={`${BOARD_COLUMNS} h-7 text-xs text-board-dim`}
+					class={`${BOARD_COLUMNS} h-full text-xs text-board-dim`}
 					aria-hidden="true"
 				>
 					<span>{t("boardDeparts")}</span>
@@ -94,11 +99,9 @@ export default function BoardFrame({
 					<span class="text-right">{t("track")}</span>
 					<span class="text-right">{t("boardLeavesIn")}</span>
 				</div>
-				{/* `after` grows the tap area upwards, over the refresh bar and the
-				    empty edge of the header */}
 				<button
 					type="button"
-					class="absolute inset-0 cursor-pointer touch-manipulation after:absolute after:inset-x-0 after:-top-2 after:bottom-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
+					class="absolute inset-0 cursor-pointer touch-manipulation after:absolute after:inset-x-0 after:-top-(--reach) after:bottom-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
 					onClick={() => {
 						hapticLight();
 						void live.refresh();
