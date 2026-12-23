@@ -849,7 +849,7 @@ export default function StationManager({
 												localStorage.setItem("hideDestinationHint", "true");
 											}
 										}}
-										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
+										className="relative after:absolute after:-inset-[7px] btn btn-ghost btn-sm ml-2 mr-[7px] p-2 hover:bg-gray-100 active:bg-gray-200 dark:hover:bg-gray-700 dark:active:bg-gray-600 rounded-lg transition-all duration-150 touch-manipulation select-none active:scale-95"
 										aria-label={t("closeHint")}
 									>
 										<svg
