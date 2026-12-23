@@ -279,6 +279,21 @@ describe("useTrainFavorite", () => {
 
 			expect(result.current.isFavorite).toBe(true);
 		});
+
+		it("can still get alerts while the delay is unknown", async () => {
+			const { result } = renderFavorite({
+				train: late({ liveEstimateTime: undefined, unknownDelay: true }),
+				now: new Date("2024-03-20T10:30:00.000Z"),
+			});
+
+			await toggle(result.current.toggleFavorite);
+
+			// As long as the board shows the train, and 10 minutes more
+			expect(onFavoriteAdded).toHaveBeenCalledWith(
+				mockAlertTarget,
+				"2024-03-20T12:10:00.000Z",
+			);
+		});
 	});
 
 	it("leaves the favorite alone when tomorrow's train has the same number", async () => {

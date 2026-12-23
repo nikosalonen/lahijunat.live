@@ -43,17 +43,26 @@ export const formatDuration = ({ hours, minutes }: Duration): string => {
 	return `${hours} h ${minutes} min`;
 };
 
+/** What tells when a train leaves. The alert server has null for missing data. */
+export interface DepartureTimes {
+	scheduledTime: string;
+	liveEstimateTime?: string | null;
+	actualTime?: string | null;
+	unknownDelay?: boolean | null;
+	cancelled: boolean;
+}
+
 /**
  * Resolve a timetable row into an accurate departure moment prioritising realtime data.
  */
-export const getDepartureDate = (row: Train["timeTableRows"][0]): Date => {
+export const getDepartureDate = (row: DepartureTimes): Date => {
 	return new Date(row.actualTime ?? row.liveEstimateTime ?? row.scheduledTime);
 };
 
 /** How long past its time a train waits for the report that it has left. */
 export const DEPARTURE_REPORT_LIMIT_MS = 2 * 60_000;
 /** The same for a train that is late by an unknown time. */
-const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
+export const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
 
 /** A train past its time that may still be at the platform. */
 export const isWaitingForReport = (
@@ -67,8 +76,9 @@ export const isWaitingForReport = (
 };
 
 /** Whether the train has no departure time to go by, not even an estimate. */
-export const isDepartureTimeUnknown = (departure: TimeTableRow): boolean =>
+export const isDepartureTimeUnknown = (departure: DepartureTimes): boolean =>
 	departure.unknownDelay === true &&
+	!departure.actualTime &&
 	!departure.liveEstimateTime &&
 	!departure.cancelled;
 
