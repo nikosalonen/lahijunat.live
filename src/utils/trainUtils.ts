@@ -43,34 +43,49 @@ export const formatDuration = ({ hours, minutes }: Duration): string => {
 	return `${hours} h ${minutes} min`;
 };
 
+/** What tells when a train leaves. The alert server has null for missing data. */
+export interface DepartureTimes {
+	scheduledTime: string;
+	liveEstimateTime?: string | null;
+	actualTime?: string | null;
+	unknownDelay?: boolean | null;
+	cancelled: boolean;
+}
+
 /**
  * Resolve a timetable row into an accurate departure moment prioritising realtime data.
  */
-export const getDepartureDate = (row: Train["timeTableRows"][0]): Date => {
+export const getDepartureDate = (row: DepartureTimes): Date => {
 	return new Date(row.actualTime ?? row.liveEstimateTime ?? row.scheduledTime);
 };
 
 /** How long past its time a train waits for the report that it has left. */
 export const DEPARTURE_REPORT_LIMIT_MS = 2 * 60_000;
 /** The same for a train that is late by an unknown time. */
-const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
+export const UNKNOWN_DELAY_LIMIT_MS = 2 * 60 * 60_000;
 
-/** A train past its time that may still be at the platform. */
+/** Whether the train has no departure time to go by, not even an estimate. */
+export const isDepartureTimeUnknown = (departure: DepartureTimes): boolean =>
+	departure.unknownDelay === true &&
+	!departure.actualTime &&
+	!departure.liveEstimateTime &&
+	!departure.cancelled;
+
+const getReportLimit = (departure: DepartureTimes): number =>
+	isDepartureTimeUnknown(departure)
+		? UNKNOWN_DELAY_LIMIT_MS
+		: DEPARTURE_REPORT_LIMIT_MS;
+
+/** A train past its time that may not have left yet. */
 export const isWaitingForReport = (
-	departure: TimeTableRow,
+	departure: DepartureTimes,
 	now: number,
 ): boolean => {
 	const lateBy = now - getDepartureDate(departure).getTime();
 	return (
-		!departure.actualTime && lateBy >= 0 && lateBy < DEPARTURE_REPORT_LIMIT_MS
+		!departure.actualTime && lateBy >= 0 && lateBy < getReportLimit(departure)
 	);
 };
-
-/** Whether the train has no departure time to go by, not even an estimate. */
-export const isDepartureTimeUnknown = (departure: TimeTableRow): boolean =>
-	departure.unknownDelay === true &&
-	!departure.liveEstimateTime &&
-	!departure.cancelled;
 
 /**
  * Whether a train has left. `rows` starts from the departure.
@@ -85,10 +100,9 @@ export function hasDeparted(rows: TimeTableRow[], now: number): boolean {
 	if (rows.some(({ actualTime }) => actualTime)) return true;
 
 	const [departure] = rows;
-	const limit = isDepartureTimeUnknown(departure)
-		? UNKNOWN_DELAY_LIMIT_MS
-		: DEPARTURE_REPORT_LIMIT_MS;
-	return now - getDepartureDate(departure).getTime() >= limit;
+	return (
+		now - getDepartureDate(departure).getTime() >= getReportLimit(departure)
+	);
 }
 
 /**

@@ -14,7 +14,9 @@ import {
 import type { Train } from "../types";
 import { getRemoveAfter, isFavoriteFor } from "../utils/favorites";
 import { hapticImpact } from "../utils/haptics";
+import { showToast } from "../utils/toast";
 import { hasDeparted } from "../utils/trainUtils";
+import { t } from "../utils/translations";
 
 /** A train on the route the user is looking at. */
 export interface JourneyArgs {
@@ -181,6 +183,7 @@ export function useTrainFavorite({
 							err,
 						);
 						setIsFavorite(false);
+						showToast(t("favoriteFailed"), "warning");
 					})
 					.finally(forgetTap);
 			}
@@ -197,6 +200,7 @@ export function useTrainFavorite({
 						err,
 					);
 					setIsFavorite(true);
+					showToast(t("favoriteFailed"), "warning");
 				})
 				.finally(forgetTap);
 		}
