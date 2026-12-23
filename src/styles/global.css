@@ -41,12 +41,17 @@
 	--color-board-warn: #8a5a00;
 	--color-board-on-warn: #ffffff;
 	--color-board-bad: #b42318;
+	--color-board-good: #146c38;
 	--color-board-fav: #f6eef8;
 	--color-board-fav-bar: #8c4799;
+	/* At its peak, all text on it still has a contrast of 4.5:1 */
+	--color-board-pulse: #f1dff8;
 
 	--animate-flip: flip 300ms ease-out;
 	/* The refresh bar sets its own duration: the time to the next refresh */
 	--animate-refresh-bar: refresh-bar linear both;
+	/* A tint behind the row's text. BoardRow.tsx relies on the 4 s. */
+	--animate-leaving-soon: leaving-soon 4s ease-in-out infinite;
 	--animate-scale-in: scale-in 0.2s ease-out;
 	--animate-bounce-subtle: bounce-subtle 0.6s ease-in-out;
 	/* An amber ring around the icon, played twice */
@@ -66,6 +71,16 @@
 		}
 		to {
 			transform: scaleX(0);
+		}
+	}
+	/* Only the opacity changes, so the phone need not draw the row again */
+	@keyframes leaving-soon {
+		0%,
+		100% {
+			opacity: 0;
+		}
+		50% {
+			opacity: 1;
 		}
 	}
 	@keyframes scale-in {
@@ -163,8 +178,10 @@
 	--color-board-warn: #ffd34d;
 	--color-board-on-warn: #0b1220;
 	--color-board-bad: #ff8f8f;
+	--color-board-good: #6fdc9a;
 	--color-board-fav: #2a1830;
 	--color-board-fav-bar: #b388ff;
+	--color-board-pulse: #43285a;
 }
 
 @supports (transition-timing-function: linear(0, 1)) {

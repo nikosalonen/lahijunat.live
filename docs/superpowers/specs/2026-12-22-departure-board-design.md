@@ -7,7 +7,7 @@
 ## Summary
 
 The train list becomes a departure board that looks like a modern station screen:
-one row per train, fixed columns, a large clock, and colour only where it means
+one row per train, fixed columns, and colour only where it means
 something. The station page (`/hki/`), which shows no trains today, becomes a board
 of every commuter departure. Both are designed for the installed app on a phone
 first. HSL's commuter train purple `#8c4799` is the main brand colour.
@@ -24,8 +24,9 @@ first. HSL's commuter train purple `#8c4799` is the main brand colour.
 
 ## Goals
 
-- At 390 × 844: the first train starts within 200 px of the top of the page, with a
-  one-line notice showing, and at least 9 trains are fully visible. The iPhone status
+- At 390 × 844: the first train starts within 200 px of the top of the page, or 215 px
+  with a one-line notice showing, and at least 9 trains are fully visible. The notice
+  and the refresh area under it are both 44 px high. The iPhone status
   bar is not counted: the installed app's page starts below it (see `Layout.astro`).
 - No sideways scrolling and no cut-off station names from 320 px up. Long names wrap.
 - Every control has a tap area of at least 44 × 44 px.
@@ -65,9 +66,10 @@ From top to bottom:
 1. **Nav bar**, as today, in purple. The board header has the same purple and no
    shadow between them, so the status bar, nav and header read as one block.
 2. **Board header**, purple. Left: "Helsinki → Kerava ▾", which is the page's `h1`
-   and opens the station picker. Middle: the clock. Right: the swap button. It
-   replaces today's heading and picker box, which show the same names twice.
-3. **Refresh bar**, 3 px. Tapping the clock refreshes the list.
+   and opens the station picker. Right: the swap button. It replaces today's heading
+   and picker box, which show the same names twice. There is no clock: the phone
+   already shows one.
+3. **Refresh bar**, 3 px. Tapping it or the column labels refreshes the list.
 4. **Notices** for the whole route, in one line that opens on tap. Only when there
    are any.
 5. **Column labels:** Lähtö, Määränpää, Raide, Lähtee.
@@ -89,9 +91,9 @@ pickers always open above it.
 |---|---|
 | Lähtö | Departure time. If late: the old time struck through, the new one in the warning colour |
 | Line | The line letter, white on purple |
-| Määränpää | The train's final destination. Under it: "Perillä 11.35", the arrival at the reader's destination |
+| Määränpää | The train's final destination. Under it: "Perillä 11.35 · 34 min", the arrival at the reader's destination and the travel time. The travel time is green on a fast train and red on a slow one |
 | Raide | Departure track. After a change: a filled warning chip |
-| Lähtee | Minutes left, for 30 minutes or less. A purple chip for 5 minutes or less |
+| Lähtee | Minutes left, for 30 minutes or less. A purple chip for 5 minutes or less, the same size for every number |
 
 - **Alignment:** track numbers share one right edge, and so do the minutes, with or
   without a chip. The chip grows outwards around the text and never moves it.
@@ -109,14 +111,16 @@ pickers always open above it.
 - **Announcement for one train:** a warning icon on the second line. The text is in
   the opened row. A new one still pulses, and still shows a toast for a favourite.
 
-**Tapping a row opens it.** It shows the arrival track, travel time ("34 min, hidas"
-or "nopea" as a word, in place of today's green and amber), any track change
+**Tapping a row opens it.** It shows the arrival track, travel time with the speed as
+a word ("34 min, hidas" or "nopea"), any track change
 ("1 → 4"), announcements in full, and a small favourite button, 28 px high with an
 invisible 44 px tap area. This replaces the track badge that flips over. Swiping a
 row and tapping the line badge still toggle the favourite. One row is open at a time.
 
 **Motion:** when a time or track changes, only the changed characters flip, once. The
-pulsing background goes away. The reduced-motion rule in `global.css` still applies.
+row of a train that leaves in 5 minutes or less pulses gently, once every 4 seconds
+and in step with the other such rows. The reduced-motion rule in `global.css` still
+applies: the pulse is off then, and the purple chip remains.
 
 ## Final destination
 
@@ -153,7 +157,7 @@ shows each departure as its own row: the first to "Lentoasema", the second to "H
 
 ## Old data
 
-A live clock over old trains is misleading, and phones lose signal on trains. When
+Old trains on a board that looks live are misleading, and phones lose signal on trains. When
 the last refresh failed and the shown data is more than 2 minutes old, a warning line
 replaces the refresh bar: "Päivitys ei onnistu. Tiedot klo 10.41." It names no cause,
 because Digitraffic can fail while the phone's own connection works. Age alone is not
@@ -177,7 +181,9 @@ instead of trains up to 5 minutes old.
 | Main text | `#ffffff` | `#111827` |
 | Secondary text | `#a9b4c9` (9.0:1) | `#5b6474` (6.0:1) |
 | Late, track change, notices | `#ffd34d` (13.1:1) | `#8a5a00` (5.9:1) |
-| Cancelled | `#ff8f8f` (8.5:1) | `#b42318` (6.6:1) |
+| Cancelled, slow | `#ff8f8f` (8.5:1) | `#b42318` (6.6:1) |
+| Fast | `#6fdc9a` (11.0:1) | `#146c38` (6.5:1) |
+| "Leaving soon" pulse at its peak; text on it is at least 4.5:1 | `#43285a` | `#f1dff8` |
 | Favourite row, edge bar | `#2a1830`, `#b388ff` | `#f6eef8`, `#8c4799` |
 
 Purple is never used for text on the dark board: it reaches only 3.1:1. Every colour
@@ -186,8 +192,7 @@ signal also has a second cue: strike-through, a filled chip, a word or an icon.
 ## Performance
 
 `TrainList` passes a new time and new callbacks to every card each second, so `memo`
-never skips a card. In the new version the clock updates itself, and a row receives
-the minutes left as a number. A row redraws only when something it shows changes.
+never skips a card. In the new version a row receives the minutes left as a number. A row redraws only when something it shows changes.
 
 ## Delivery
 

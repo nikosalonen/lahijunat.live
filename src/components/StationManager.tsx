@@ -130,8 +130,6 @@ export default function StationManager({
 	useLanguageChange();
 	const attributeLang = useAttributeLanguage();
 	const { hideSlowTrains, toggleHideSlowTrains } = useHideSlowTrains();
-	// Counts taps on the clock; each new number refreshes the board
-	const [refreshSignal, setRefreshSignal] = useState(0);
 
 	// Smart accordion toggle logic
 	useEffect(() => {
@@ -651,11 +649,6 @@ export default function StationManager({
 		setIsStationSelectorExpanded((isExpanded) => !isExpanded);
 	};
 
-	const handleRefresh = () => {
-		hapticLight();
-		setRefreshSignal((count) => count + 1);
-	};
-
 	const selectedOriginStation = stations.find(
 		(s) => s.shortCode === selectedOrigin,
 	);
@@ -731,7 +724,7 @@ export default function StationManager({
 				headingRef={headingRef}
 				isPickerOpen={isStationSelectorExpanded}
 				onTogglePicker={handleTogglePicker}
-				onRefresh={selectedOrigin ? handleRefresh : undefined}
+				hasBoard={Boolean(selectedOrigin)}
 				onSwap={hasRoute ? handleSwap : undefined}
 				isSwapping={isSwapping}
 				swapRotation={swapRotation}
@@ -922,7 +915,6 @@ export default function StationManager({
 					stationCode={selectedOrigin}
 					destinationCode={selectedDestination}
 					stations={stations}
-					refreshSignal={refreshSignal}
 					hideSlowTrains={hideSlowTrains}
 					key={`${selectedOrigin}-${selectedDestination}`}
 				/>
@@ -930,7 +922,6 @@ export default function StationManager({
 				<StationBoard
 					stationCode={selectedOrigin}
 					stations={stations}
-					refreshSignal={refreshSignal}
 					onSelectDestination={handleTrainSelect}
 					key={selectedOrigin}
 				/>

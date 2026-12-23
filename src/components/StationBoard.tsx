@@ -41,8 +41,6 @@ import {
 interface Props {
 	stationCode: string;
 	stations: Station[];
-	/** A new value refreshes now. */
-	refreshSignal: number;
 	/** Called with the final stop of the train the reader taps. */
 	onSelectDestination: (code: string) => void;
 }
@@ -154,7 +152,6 @@ const StationRow = memo(
 export default function StationBoard({
 	stationCode,
 	stations,
-	refreshSignal,
 	onSelectDestination,
 }: Props) {
 	useLanguageChange();
@@ -187,7 +184,6 @@ export default function StationBoard({
 	const live = useLiveTrains({
 		load,
 		getInterval,
-		refreshSignal,
 		getSaved: () => saved,
 	});
 

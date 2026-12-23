@@ -29,8 +29,6 @@ interface Props {
 	stationCode: string;
 	destinationCode: string;
 	stations: Station[];
-	/** A new value refreshes now. */
-	refreshSignal: number;
 	hideSlowTrains: boolean;
 }
 
@@ -54,7 +52,6 @@ export default function RouteBoard({
 	stationCode,
 	destinationCode,
 	stations,
-	refreshSignal,
 	hideSlowTrains,
 }: Props) {
 	useLanguageChange();
@@ -66,7 +63,6 @@ export default function RouteBoard({
 	const live = useLiveTrains({
 		load,
 		getInterval: getAdaptiveRefreshInterval,
-		refreshSignal,
 		getSaved: () => getSavedTrains(stationCode, destinationCode),
 	});
 	const { trains, now } = live;

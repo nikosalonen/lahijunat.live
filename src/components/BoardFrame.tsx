@@ -52,6 +52,11 @@ export default function BoardFrame({
 	// whether more are coming
 	const isLoading = live.status === "loading" || (lacksRows && !live.isRecent);
 
+	const refreshByHand = () => {
+		hapticLight();
+		void live.refresh();
+	};
+
 	const board = (
 		<section class="bg-board text-board-ink">
 			{/* Hidden, but it lets screen reader users jump past the station picker
@@ -66,11 +71,14 @@ export default function BoardFrame({
 					</p>
 				)}
 			</div>
+			{/* Its tap area reaches 5 px up over the empty edge of the header. For
+			    keyboards and screen readers, the button below does the same. */}
 			{!oldDataTime && (
 				<div
-					class="h-[3px] bg-board-line"
+					class="relative h-[3px] cursor-pointer touch-manipulation bg-board-line after:absolute after:inset-x-0 after:-top-[5px] after:bottom-0"
 					aria-hidden="true"
 					data-testid="refresh-bar"
+					onClick={refreshByHand}
 				>
 					<div
 						// A new element starts the animation over
@@ -81,17 +89,31 @@ export default function BoardFrame({
 				</div>
 			)}
 
-			<PassengerInfoBanner messages={notices} />
+			<div class="peer">
+				<PassengerInfoBanner messages={notices} />
+			</div>
 
-			{/* Each row tells screen readers what its numbers are */}
-			<div
-				class={`${BOARD_COLUMNS} h-7 text-xs text-board-dim`}
-				aria-hidden="true"
-			>
-				<span>{t("boardDeparts")}</span>
-				<span class="col-start-3">{t("boardDestination")}</span>
-				<span class="text-right">{t("track")}</span>
-				<span class="text-right">{t("boardLeavesIn")}</span>
+			{/* A tap here refreshes. Right under the refresh bar, the two tap areas
+			    together are 44 px high. Under a notice or the old-data line, this one
+			    is 44 px high by itself. */}
+			<div class={`relative h-11 ${oldDataTime ? "" : "peer-empty:h-9"}`}>
+				{/* Each row tells screen readers what its numbers are */}
+				<div
+					class={`${BOARD_COLUMNS} h-full text-xs text-board-dim`}
+					aria-hidden="true"
+				>
+					<span>{t("boardDeparts")}</span>
+					<span class="col-start-3">{t("boardDestination")}</span>
+					<span class="text-right">{t("track")}</span>
+					<span class="text-right">{t("boardLeavesIn")}</span>
+				</div>
+				<button
+					type="button"
+					class="absolute inset-0 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-board-ink"
+					onClick={refreshByHand}
+				>
+					<span class="sr-only">{t("tapToRefresh")}</span>
+				</button>
 			</div>
 
 			{isLoading ? (

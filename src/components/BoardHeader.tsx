@@ -1,6 +1,5 @@
 import type { RefObject } from "preact";
 import { t } from "../utils/translations";
-import BoardClock from "./BoardClock";
 
 interface Props {
 	/** Small text above the title. Empty when the title says it all. */
@@ -10,8 +9,8 @@ interface Props {
 	headingRef?: RefObject<HTMLHeadingElement | null>;
 	isPickerOpen: boolean;
 	onTogglePicker: () => void;
-	/** Leave out when there is no board to refresh. */
-	onRefresh?: () => void;
+	/** Whether a board is right under the header. */
+	hasBoard: boolean;
 	/** Leave out when there is no route to turn around. */
 	onSwap?: () => void;
 	isSwapping: boolean;
@@ -20,7 +19,7 @@ interface Props {
 }
 
 /**
- * The purple bar above a board: what it shows, the time and the swap button.
+ * The purple bar above a board: what it shows and the swap button.
  *
  * Pages are built in Finnish. Loading one corrects its texts to the reader's
  * language but not its attributes, so the buttons are named with hidden text
@@ -32,7 +31,7 @@ export default function BoardHeader({
 	headingRef,
 	isPickerOpen,
 	onTogglePicker,
-	onRefresh,
+	hasBoard,
 	onSwap,
 	isSwapping,
 	swapRotation,
@@ -40,8 +39,8 @@ export default function BoardHeader({
 	return (
 		<div
 			class={`flex items-center gap-2 bg-primary px-2.5 pb-2 text-white min-[360px]:px-3.5 sm:py-2 ${
-				// Without a board right under it, all corners show
-				onRefresh ? "sm:rounded-t-xl" : "sm:rounded-xl"
+				// Without a board, all corners show
+				hasBoard ? "sm:rounded-t-xl" : "sm:rounded-xl"
 			}`}
 		>
 			<div class="relative flex min-h-11 min-w-0 flex-1 items-center">
@@ -83,8 +82,6 @@ export default function BoardHeader({
 					<span class="sr-only">{`${t("selectStations")}: ${title}`}</span>
 				</button>
 			</div>
-
-			{onRefresh && <BoardClock onRefresh={onRefresh} />}
 
 			{onSwap && (
 				<button

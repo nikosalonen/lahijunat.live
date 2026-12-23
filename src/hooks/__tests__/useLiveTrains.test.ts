@@ -51,13 +51,12 @@ const getInterval = () => 30_000;
 
 const setup = async (load: Load) => {
 	const hook = renderHook(
-		(props: { load: Load; refreshSignal: number }) =>
-			useLiveTrains({ ...props, getInterval }),
-		{ initialProps: { load, refreshSignal: 0 } },
+		(props: { load: Load }) => useLiveTrains({ ...props, getInterval }),
+		{ initialProps: { load } },
 	);
 	await advance(0);
-	const rerender = async (nextLoad: Load, refreshSignal = 0) => {
-		hook.rerender({ load: nextLoad, refreshSignal });
+	const rerender = async (nextLoad: Load) => {
+		hook.rerender({ load: nextLoad });
 		await advance(0);
 	};
 	const refresh = async () => {
@@ -102,7 +101,6 @@ describe("useLiveTrains", () => {
 				useLiveTrains({
 					load,
 					getInterval,
-					refreshSignal: 0,
 					getSaved: () => saved,
 				}),
 			);
@@ -377,7 +375,6 @@ describe("useLiveTrains", () => {
 				useLiveTrains({
 					load: request.load,
 					getInterval: interval,
-					refreshSignal: 0,
 				}),
 			);
 			await advance(0);
@@ -407,16 +404,6 @@ describe("useLiveTrains", () => {
 		expect(load).not.toHaveBeenCalled();
 
 		await setVisibility("visible");
-		expect(load).toHaveBeenCalledTimes(1);
-	});
-
-	it("a new refreshSignal loads at once", async () => {
-		const load = vi.fn<Load>(async () => answer());
-		const { rerender } = await setup(load);
-		load.mockClear();
-
-		await rerender(load, 1);
-
 		expect(load).toHaveBeenCalledTimes(1);
 	});
 
@@ -532,19 +519,14 @@ describe("useLiveTrains", () => {
 		}
 	});
 
-	it("a new refreshSignal and a call to refresh are manual", async () => {
+	it("a call to refresh loads at once and is manual", async () => {
 		const load = vi.fn<Load>(async () => answer());
-		const { rerender, refresh } = await setup(load);
+		const { refresh } = await setup(load);
 		load.mockClear();
 
-		await rerender(load, 1);
-		expect(load.mock.calls).toEqual([[{ isManual: true }]]);
-
 		await refresh();
-		expect(load.mock.calls).toEqual([
-			[{ isManual: true }],
-			[{ isManual: true }],
-		]);
+
+		expect(load.mock.calls).toEqual([[{ isManual: true }]]);
 	});
 
 	it("a slow answer for the previous load function is ignored", async () => {

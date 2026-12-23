@@ -1,5 +1,5 @@
 import { memo } from "preact/compat";
-import { useMemo } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import { useAnnouncementArrival } from "@/hooks/useAnnouncementArrival";
 import { useDepartureFade } from "@/hooks/useDepartureFade";
 import { useLanguageChange } from "@/hooks/useLanguageChange";
@@ -18,7 +18,7 @@ import FlipText from "./FlipText";
 
 /** Departure, line, destination, track and minutes left. */
 export const BOARD_COLUMNS =
-	"grid grid-cols-[44px_28px_minmax(0,1fr)_35px_52px] items-center gap-x-[5px] px-2.5 min-[360px]:grid-cols-[50px_32px_minmax(0,1fr)_34px_50px] min-[360px]:gap-x-2.5 min-[360px]:px-3.5";
+	"grid grid-cols-[44px_28px_minmax(0,1fr)_35px_52px] items-center gap-x-[5px] px-2.5 min-[360px]:grid-cols-[50px_32px_minmax(0,1fr)_34px_50px] min-[360px]:gap-x-[9px] min-[360px]:px-3.5 min-[390px]:gap-x-2.5";
 export const ROUTE_ROW_HEIGHT = "min-h-[58px]";
 export const STATION_ROW_HEIGHT = "min-h-[50px]";
 
@@ -74,6 +74,22 @@ const disruptionText = (row: BoardRowModel): string | null => {
 	return row.unknownDelay ? t("unknownDelay") : null;
 };
 
+const formatMinutes = (minutes: number) =>
+	formatDuration({ hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+
+/** "matka-aika 34 min, hidas", or null when the travel time is not known. */
+const travelTimeText = ({
+	durationMinutes,
+	speed,
+}: BoardRowModel): string | null => {
+	if (durationMinutes === null) return null;
+	const travelTime = tf("boardTravelTime", {
+		duration: formatMinutes(durationMinutes),
+	});
+	if (speed === "normal") return travelTime;
+	return `${travelTime}, ${t(speed === "fast" ? "boardFast" : "boardSlow")}`;
+};
+
 const lowerFirst = (text: string) =>
 	text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -98,6 +114,7 @@ export function boardRowLabel(
 		!row.cancelled &&
 			row.arrivalTime &&
 			tf("boardArrives", { time: formatTime(row.arrivalTime) }),
+		!row.cancelled && travelTimeText(row),
 		hasMessages && t("passengerInfoTrainAnnouncements"),
 	].filter((detail): detail is string => Boolean(detail));
 	return [
@@ -106,6 +123,29 @@ export function boardRowLabel(
 		...details.map(lowerFirst),
 	].join(", ");
 }
+
+const PULSE_MS = 4000;
+
+/** Tints the row in a slow pulse, in step with every other row that has one. */
+const LeavingSoonPulse = ({ isFavorite }: { isFavorite: boolean }) => {
+	// Set once: a new delay would make a running pulse jump
+	const [delay] = useState(() => `-${Date.now() % PULSE_MS}ms`);
+	return (
+		<span
+			class={`absolute inset-y-0 right-0 -z-10 animate-leaving-soon bg-board-pulse opacity-0 ${
+				// Leaves the bar on the edge of a favorite in view
+				isFavorite ? "left-1" : "left-0"
+			}`}
+			style={{ animationDelay: delay }}
+		/>
+	);
+};
+
+const SPEED_COLOURS: Record<BoardRowModel["speed"], string> = {
+	fast: "text-board-good",
+	slow: "text-board-bad",
+	normal: "",
+};
 
 /**
  * The five columns of one train, on the route board and the station board.
@@ -132,15 +172,17 @@ export function BoardRowCells({
 	const { cancelled } = row;
 	const struck = "text-board-dim line-through";
 	const arrivalTime = cancelled ? null : row.arrivalTime;
+	const durationMinutes = cancelled ? null : row.durationMinutes;
 	const isLateByUnknown = row.unknownDelay && !cancelled;
 	const hasSecondLine =
 		hasMessages || isFavorite || isLateByUnknown || arrivalTime !== null;
 
 	return (
 		<div
-			class={`${BOARD_COLUMNS} py-1.5 text-[15px] leading-[1.2] text-board-ink tabular-nums min-[360px]:text-[17px]`}
+			class={`${BOARD_COLUMNS} relative isolate py-1.5 text-[15px] leading-[1.2] text-board-ink tabular-nums min-[360px]:text-[17px]`}
 			aria-hidden="true"
 		>
+			{row.leavingSoon && <LeavingSoonPulse isFavorite={isFavorite} />}
 			<span>
 				{row.newTime && (
 					<span class="block text-[13px] text-board-dim line-through">
@@ -172,7 +214,9 @@ export function BoardRowCells({
 					{getLocalizedStationName(finalStopName, row.finalStop)}
 				</span>
 				{hasSecondLine && (
-					<span class="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] text-board-dim">
+					// The smaller text keeps arrival and travel time on one line on a
+					// phone 360 px wide
+					<span class="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-board-dim min-[390px]:text-[13px]">
 						{hasMessages && (
 							<WarningIcon
 								class={`h-3.5 w-3.5 rounded-full ${justArrived ? "animate-announcement-arrive" : ""}`}
@@ -191,6 +235,12 @@ export function BoardRowCells({
 								<FlipText
 									text={tf("boardArrives", { time: formatTime(arrivalTime) })}
 								/>
+								{durationMinutes !== null && " ·"}
+							</span>
+						)}
+						{durationMinutes !== null && (
+							<span class={`whitespace-nowrap ${SPEED_COLOURS[row.speed]}`}>
+								<FlipText text={formatMinutes(durationMinutes)} />
 							</span>
 						)}
 					</span>
@@ -225,7 +275,11 @@ export function BoardRowCells({
 										: undefined
 								}
 							>
-								<FlipText text={String(row.minutesLeft)} />{" "}
+								{/* The font's digits differ in width. With room for the widest
+								    one, the chip has the same size from 5 minutes to 0. */}
+								<span class="inline-block min-w-[0.75em] text-center">
+									<FlipText text={String(row.minutesLeft)} />
+								</span>{" "}
 								<small class="text-xs">{t("minutesShort")}</small>
 							</span>
 						)}
@@ -276,25 +330,11 @@ const RowDetails = ({
 	isFavorite: boolean;
 	onFavorite: () => void;
 }) => {
-	const travelTime =
-		row.durationMinutes !== null &&
-		tf("boardTravelTime", {
-			duration: formatDuration({
-				hours: Math.floor(row.durationMinutes / 60),
-				minutes: row.durationMinutes % 60,
-			}),
-		});
-	const speed =
-		row.speed === "fast"
-			? `, ${t("boardFast")}`
-			: row.speed === "slow"
-				? `, ${t("boardSlow")}`
-				: "";
 	const travelDetails = row.cancelled
 		? ""
 		: [
 				row.arrivalTrack && `${t("arrivalTrack")} ${row.arrivalTrack}`,
-				travelTime && `${travelTime}${speed}`,
+				travelTimeText(row),
 			]
 				.filter(Boolean)
 				.join(" · ");
@@ -302,7 +342,7 @@ const RowDetails = ({
 	return (
 		<div
 			id={id}
-			class="pt-1 pr-2.5 pb-3 pl-[59px] text-sm leading-normal text-board-ink min-[360px]:pr-3.5 min-[360px]:pl-[74px]"
+			class="pt-1 pr-2.5 pb-3 pl-[59px] text-sm leading-normal text-board-ink min-[360px]:pr-3.5 min-[360px]:pl-[73px] min-[390px]:pl-[74px]"
 		>
 			{previousTrack !== null && !row.cancelled && (
 				<p>{tf("boardTrackChanged", { from: previousTrack, to: row.track })}</p>
