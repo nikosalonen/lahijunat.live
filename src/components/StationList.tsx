@@ -30,6 +30,11 @@ interface Props {
 	onStationSelect: (station: Station) => void;
 	/** Adds a button that removes the chosen destination. */
 	onClear?: () => void;
+	/**
+	 * What it means to choose no station. The first option of the list, which
+	 * calls `onClear`, and shown in the closed field when nothing is chosen.
+	 */
+	emptyChoice?: string;
 	selectedValue?: string | null;
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
@@ -41,10 +46,14 @@ interface Props {
 
 const CONTAINER_CLASS = "station-list-container";
 
+const getStationLabel = ({ name, shortCode }: Station) =>
+	`${getLocalizedStationName(name, shortCode)} (${shortCode})`;
+
 export default function StationList({
 	stations,
 	onStationSelect,
 	onClear,
+	emptyChoice,
 	selectedValue,
 	isOpen,
 	onOpenChange,
@@ -62,17 +71,19 @@ export default function StationList({
 
 	const langToken = useLanguageChange();
 
-	const handleStationSelect = useCallback(
-		(station: Station) => {
+	const handleSelect = useCallback(
+		/** null for the choice of no station */
+		(station: Station | null) => {
 			hapticSelection();
 			// Closed first, so that the parent can open the next list
 			onOpenChange(false);
-			onStationSelect(station);
+			if (station) onStationSelect(station);
+			else onClear?.();
 			setSearchTerm("");
 			setHighlightedIndex(-1);
 			finalInputRef.current?.blur();
 		},
-		[onStationSelect, onOpenChange, finalInputRef],
+		[onStationSelect, onClear, onOpenChange, finalInputRef],
 	);
 
 	useEffect(() => {
@@ -134,6 +145,13 @@ export default function StationList({
 			.map((i) => i.ref);
 	}, [stationIndex, searchTerm]);
 
+	// null is the choice of no station. A search is for a station's name.
+	const hasEmptyChoice = Boolean(emptyChoice) && !searchTerm;
+	const options = useMemo(
+		() => (hasEmptyChoice ? [null, ...filteredStations] : filteredStations),
+		[hasEmptyChoice, filteredStations],
+	);
+
 	const selectedStation = useMemo(
 		() => stations.find((s) => s.shortCode === selectedValue),
 		[stations, selectedValue],
@@ -142,7 +160,10 @@ export default function StationList({
 	// Reset highlighted index when filtering changes
 	useEffect(() => {
 		setHighlightedIndex(-1);
-	}, [filteredStations]);
+	}, [options]);
+
+	const isHighlighting =
+		highlightedIndex >= 0 && highlightedIndex < options.length;
 
 	const handleKeyDown = (e: globalThis.KeyboardEvent) => {
 		if (!isOpen) {
@@ -160,21 +181,21 @@ export default function StationList({
 			case "ArrowDown":
 				e.preventDefault();
 				setHighlightedIndex((prev) =>
-					prev < filteredStations.length - 1 ? prev + 1 : 0,
+					prev < options.length - 1 ? prev + 1 : 0,
 				);
 				break;
 			case "ArrowUp":
 				e.preventDefault();
 				setHighlightedIndex((prev) =>
-					prev > 0 ? prev - 1 : filteredStations.length - 1,
+					prev > 0 ? prev - 1 : options.length - 1,
 				);
 				break;
 			case "Enter":
 				e.preventDefault();
-				if (highlightedIndex >= 0 && filteredStations[highlightedIndex]) {
-					handleStationSelect(filteredStations[highlightedIndex]);
+				if (isHighlighting) {
+					handleSelect(options[highlightedIndex]);
 				} else if (filteredStations.length === 1 && highlightedIndex === -1) {
-					handleStationSelect(filteredStations[0]);
+					handleSelect(filteredStations[0]);
 				}
 				break;
 			case "Escape":
@@ -190,11 +211,6 @@ export default function StationList({
 				break;
 		}
 	};
-
-	const highlightedStation =
-		highlightedIndex >= 0 && filteredStations[highlightedIndex]
-			? filteredStations[highlightedIndex]
-			: null;
 
 	// Debounced screen reader announcement for search results
 	const [announcement, setAnnouncement] = useState("");
@@ -225,14 +241,14 @@ export default function StationList({
 				aria-autocomplete="list"
 				aria-labelledby={labelId}
 				aria-activedescendant={
-					highlightedStation ? `option-${highlightedIndex}` : undefined
+					isHighlighting ? `option-${highlightedIndex}` : undefined
 				}
 				aria-controls={isOpen ? listboxId : undefined}
 				value={
 					isOpen
 						? searchTerm
 						: selectedStation
-							? `${getLocalizedStationName(selectedStation.name, selectedStation.shortCode)} (${selectedStation.shortCode})`
+							? getStationLabel(selectedStation)
 							: ""
 				}
 				onClick={handleInputClick}
@@ -249,7 +265,7 @@ export default function StationList({
 					}
 				}}
 				onKeyDown={handleKeyDown}
-				placeholder={t("placeholder")}
+				placeholder={(!isOpen && emptyChoice) || t("placeholder")}
 				className={`input input-bordered w-full h-12 dark:text-white touch-manipulation shadow-lg text-base ${canClear ? "pr-12" : ""}`}
 			/>
 			{canClear && (
@@ -294,20 +310,19 @@ export default function StationList({
 						overscrollBehavior: "contain",
 					}}
 				>
-					{isLoading ? (
-						<StationListSkeleton />
-					) : (
-						filteredStations.map((station, index) => (
+					{(isLoading ? options.filter((option) => !option) : options).map(
+						(station, index) => (
 							<StationOption
-								key={station.shortCode}
-								station={station}
+								key={station?.shortCode ?? "empty-choice"}
+								label={station ? getStationLabel(station) : (emptyChoice ?? "")}
 								index={index}
-								isSelected={selectedStation?.shortCode === station.shortCode}
+								isSelected={selectedStation?.shortCode === station?.shortCode}
 								isHighlighted={index === highlightedIndex}
-								onSelect={handleStationSelect}
+								onSelect={() => handleSelect(station)}
 							/>
-						))
+						),
 					)}
+					{isLoading && <StationListSkeleton />}
 				</div>
 			)}
 		</div>

@@ -284,6 +284,102 @@ describe("StationList", () => {
 		});
 	});
 
+	describe("the choice of no station", () => {
+		const onClear = vi.fn();
+		const renderList = (props = {}) =>
+			render(
+				<StationList
+					{...defaultProps}
+					isOpen={true}
+					onClear={onClear}
+					emptyChoice="All trains"
+					{...props}
+				/>,
+			);
+		const optionNames = () =>
+			screen.getAllByRole("option").map((option) => option.textContent);
+
+		beforeEach(() => {
+			onClear.mockClear();
+		});
+
+		it("is the first option, and choosing it clears the station", () => {
+			renderList({ selectedValue: "HKI" });
+			expect(optionNames()).toEqual([
+				"All trains",
+				"Helsinki (HKI)",
+				"Tampere (TPE)",
+			]);
+
+			fireEvent.click(screen.getByText("All trains"));
+
+			expect(onClear).toHaveBeenCalledOnce();
+			expect(defaultProps.onOpenChange).toHaveBeenCalledWith(false);
+			expect(defaultProps.onStationSelect).not.toHaveBeenCalled();
+		});
+
+		it("works with the keyboard", () => {
+			renderList();
+			const input = screen.getByRole("combobox");
+
+			fireEvent.keyDown(input, { key: "ArrowDown" });
+			expect(input).toHaveAttribute(
+				"aria-activedescendant",
+				screen.getByText("All trains").id,
+			);
+			fireEvent.keyDown(input, { key: "Enter" });
+			expect(onClear).toHaveBeenCalledOnce();
+
+			fireEvent.keyDown(input, { key: "ArrowDown" });
+			fireEvent.keyDown(input, { key: "ArrowDown" });
+			fireEvent.keyDown(input, { key: "Enter" });
+			expect(defaultProps.onStationSelect).toHaveBeenCalledExactlyOnceWith(
+				mockStations[0],
+			);
+		});
+
+		it("is not among the results of a search", () => {
+			renderList();
+
+			fireEvent.input(screen.getByRole("combobox"), {
+				target: { value: "hel" },
+			});
+
+			expect(optionNames()).toEqual(["Helsinki (HKI)"]);
+		});
+
+		it("doesn't wait for the stations to load", () => {
+			renderList({ isLoading: true });
+
+			expect(optionNames()).toEqual(["All trains"]);
+		});
+
+		it("shows as chosen when there is no station", () => {
+			const { rerender } = renderList();
+			expect(screen.getByText("All trains")).toHaveAttribute(
+				"aria-selected",
+				"true",
+			);
+			// The open field is for searching
+			expect(screen.getByRole("combobox")).toHaveAttribute(
+				"placeholder",
+				"Hae asemaa",
+			);
+
+			rerender(
+				<StationList
+					{...defaultProps}
+					onClear={onClear}
+					emptyChoice="All trains"
+				/>,
+			);
+			expect(screen.getByRole("combobox")).toHaveAttribute(
+				"placeholder",
+				"All trains",
+			);
+		});
+	});
+
 	describe("accessibility", () => {
 		it("has proper ARIA attributes", () => {
 			render(<StationList {...defaultProps} isOpen={true} />);

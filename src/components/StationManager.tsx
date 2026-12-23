@@ -817,6 +817,7 @@ export default function StationManager({
 												selectDestination(station.shortCode)
 											}
 											onClear={handleDestinationClear}
+											emptyChoice={selectedOrigin ? t("allTrains") : undefined}
 											selectedValue={selectedDestination}
 											isOpen={openList === "to" && !isSwapping}
 											onOpenChange={(isOpen) => {

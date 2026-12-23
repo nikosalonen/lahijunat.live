@@ -509,6 +509,42 @@ describe("StationManager", () => {
 			expect(pickerButton()).toHaveAttribute("aria-expanded", "true");
 		});
 
+		it("the destination list offers all trains of the station", async () => {
+			setUrl("/hki/tpe/");
+			render(
+				<StationManager
+					stations={mockStations}
+					initialFromStation="HKI"
+					initialToStation="TPE"
+				/>,
+			);
+			fireEvent.click(pickerButton());
+			fireEvent.click(listInput("Mihin"));
+
+			fireEvent.click(await screen.findByText("allTrains"));
+
+			expect(await departure()).toBeInTheDocument();
+			expect(window.location.pathname).toBe("/hki/");
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByTestId("station-listbox")).not.toBeInTheDocument();
+		});
+
+		it("all trains can be chosen right after the departure station", async () => {
+			setUrl("/");
+			render(<StationManager stations={mockStations} />);
+			fireEvent.click(listInput("Mihin"));
+			await screen.findByTestId("station-listbox");
+			// All trains of which station?
+			expect(screen.queryByText("allTrains")).not.toBeInTheDocument();
+
+			fireEvent.click(listInput("Mistä"));
+			fireEvent.click(await screen.findByText("Helsinki (HKI)"));
+			fireEvent.click(await screen.findByText("allTrains"));
+
+			expect(await departure()).toBeInTheDocument();
+			expect(pickerButton()).toHaveAttribute("aria-expanded", "false");
+		});
+
 		it("there is nothing to clear without a destination", () => {
 			render(
 				<StationManager stations={mockStations} initialFromStation="HKI" />,
