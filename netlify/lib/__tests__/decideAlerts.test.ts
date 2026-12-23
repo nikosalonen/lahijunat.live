@@ -274,10 +274,10 @@ describe("decideAlerts removeAfter and expiry", () => {
 		["the train", { cancelled: true }, cancelledText("fi")],
 		["the rider's stop", {}, doesNotStopText("fi", "Riihimäki")],
 	])("tells when %s is cancelled long after its time", (_, status, body) => {
-		// Digitraffic marks each cancelled stop, and drops its estimate. Its
-		// timetable time is then the only one left, and has long passed.
+		// The delay was unknown until now. That mark goes away with the
+		// cancellation, and only the timetable time is left.
 		const rows = [row({ cancelled: true }), arrivalRow({ cancelled: true })];
-		const late = rec({ removeAfter: "2026-10-27T08:40:00.000Z" });
+		const late = rec({ removeAfter: "2026-10-27T10:00:00.000Z" });
 		const at = new Date("2026-10-27T08:20:00Z");
 
 		const d = run([late], [], [train({ ...status, rows })], at);
