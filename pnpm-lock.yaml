@@ -199,8 +199,8 @@ importers:
         specifier: ^3.7.8
         version: 3.7.8
       '@netlify/blobs':
-        specifier: ^11.1.13
-        version: 11.1.13(supports-color@7.2.0)
+        specifier: ^11.1.15
+        version: 11.1.15(supports-color@7.2.0)
       '@netlify/functions':
         specifier: ^7.0.0
         version: 7.0.0
@@ -209,7 +209,7 @@ importers:
         version: 4.3.5(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       astro:
         specifier: ^7.5.1
-        version: 7.5.1(@netlify/blobs@11.1.13(supports-color@7.2.0))(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+        version: 7.5.1(@netlify/blobs@11.1.15(supports-color@7.2.0))(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       preact:
         specifier: ^11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
@@ -1549,28 +1549,32 @@ packages:
       '@emnapi/core': ^1.11.3
       '@emnapi/runtime': ^1.11.3
 
-  '@netlify/blobs@11.1.13':
-    resolution: {integrity: sha512-axYMxZHvQ6q1CytgTHKxKr9q1W0nCyH5DEDvtIuyPGwG6MHPOeVpcsIkisZn0Hb85Wl+ePsqTM683aCVr6UZOQ==}
+  '@netlify/blobs@11.1.15':
+    resolution: {integrity: sha512-XYAFrIp+HqUB/Q6PghOMa24MSx6sVSvEW+Sm54jqfYRcrSP+cZTBl/daVz7IYwjEb169Q/fuZAdHB6eDafi1cg==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/cache@4.2.3':
     resolution: {integrity: sha512-Eq7bvmzKSziajdxx5p33PgV/Kcj5ggSjagWthttjMBd/Uyn5exCuR6ZNhuRy9yG09rv3fo29K5O9DNQS9Vs/2A==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/dev-utils@6.1.2':
-    resolution: {integrity: sha512-xnUVPRs/hN8JF4/ZOUI1CtSVrGZVwz8+MCLuqJYqHM3+vcSqxlD9iX+tcDJPYB8Ly7t7Pu4h9mWt8XHJKzLebA==}
+  '@netlify/dev-utils@6.1.3':
+    resolution: {integrity: sha512-E7otBOg5O5Kl+V+MTlixMX9EUfm3ZldnE9z66pqOj9ZM3xQT+3ATPwBwIVmhZnyfmEBTcopGDMfL31bBoKTTDg==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/functions@7.0.0':
     resolution: {integrity: sha512-TcpE0urAcxrIhsgjav6nU/VN6cxrYDoCB/Etwi5HL9UDIQ3NTiaSRdsavxJn/N/CY+/dmqpPKQhFtTxB0S2y2g==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/otel@7.0.10':
-    resolution: {integrity: sha512-E7XkEj/lv9HNf/MGDi+W54D2w+zZHq+uBSg9PTeIxwPAe4ArD9tW+r24P+NgdnQLfSz5NH5uhRJTpULoEFQL1A==}
+  '@netlify/otel@7.0.11':
+    resolution: {integrity: sha512-GtPsKKHNPBNS+hM9ZfNwwZWb13plZrXTG3UnI6uoftbzqCnCmRDpzG1Bi6S82MljoZQsIzFLkXe4WGOyzTuogg==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/runtime-utils@3.1.0':
     resolution: {integrity: sha512-mzlRsXQCo9a9Y4W/jiKvPrDOgmoVu+QIsQ2Lehi7hFJD7KlvEsCucJ2i1DOgN3LpYVbo8gyrxmGZFT2Jlf6SHA==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/types@4.0.0':
@@ -6158,11 +6162,11 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@netlify/blobs@11.1.13(supports-color@7.2.0)':
+  '@netlify/blobs@11.1.15(supports-color@7.2.0)':
     dependencies:
-      '@netlify/dev-utils': 6.1.2
-      '@netlify/otel': 7.0.10(supports-color@7.2.0)
-      '@netlify/runtime-utils': 3.1.0
+      '@netlify/dev-utils': 6.1.3
+      '@netlify/otel': 7.0.11(supports-color@7.2.0)
+      '@netlify/runtime-utils': 3.2.1
     transitivePeerDependencies:
       - supports-color
 
@@ -6170,7 +6174,7 @@ snapshots:
     dependencies:
       '@netlify/runtime-utils': 3.1.0
 
-  '@netlify/dev-utils@6.1.2':
+  '@netlify/dev-utils@6.1.3':
     dependencies:
       '@napi-rs/keyring': 2.1.2
       '@whatwg-node/server': 0.11.0
@@ -6190,7 +6194,7 @@ snapshots:
       '@netlify/cache': 4.2.3
       '@netlify/types': 4.0.0
 
-  '@netlify/otel@7.0.10(supports-color@7.2.0)':
+  '@netlify/otel@7.0.11(supports-color@7.2.0)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.9.1)
@@ -6201,6 +6205,8 @@ snapshots:
       - supports-color
 
   '@netlify/runtime-utils@3.1.0': {}
+
+  '@netlify/runtime-utils@3.2.1': {}
 
   '@netlify/types@4.0.0': {}
 
@@ -6877,7 +6883,7 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  astro@7.5.1(@netlify/blobs@11.1.13(supports-color@7.2.0))(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1):
+  astro@7.5.1(@netlify/blobs@11.1.15(supports-color@7.2.0))(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
@@ -6925,7 +6931,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.1.0
-      unstorage: 1.17.6(@netlify/blobs@11.1.13(supports-color@7.2.0))
+      unstorage: 1.17.6(@netlify/blobs@11.1.15(supports-color@7.2.0))
       verkit: 0.5.0
       vite: 8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
@@ -9153,7 +9159,7 @@ snapshots:
 
   universalify@2.0.1: {}
 
-  unstorage@1.17.6(@netlify/blobs@11.1.13(supports-color@7.2.0)):
+  unstorage@1.17.6(@netlify/blobs@11.1.15(supports-color@7.2.0)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -9164,7 +9170,7 @@ snapshots:
       ofetch: 1.5.1
       ufo: 1.6.4
     optionalDependencies:
-      '@netlify/blobs': 11.1.13(supports-color@7.2.0)
+      '@netlify/blobs': 11.1.15(supports-color@7.2.0)
 
   upath@1.2.0: {}
 

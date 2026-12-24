@@ -33,7 +33,7 @@
 	"dependencies": {
 		"@astrojs/preact": "^6.1.7",
 		"@astrojs/sitemap": "^3.7.8",
-		"@netlify/blobs": "^11.1.13",
+		"@netlify/blobs": "^11.1.15",
 		"@netlify/functions": "^7.0.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"astro": "^7.5.1",
