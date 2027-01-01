@@ -1,11 +1,11 @@
 {
-	"sourceDate": "2026-11-24",
+	"sourceDate": "2026-12-29",
 	"servedWindowDays": 7,
 	"routes": {
 		"AIN-HKH": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 19,
 			"lines": ["T"],
 			"lineDurations": {
@@ -16,7 +16,7 @@
 		"AIN-HKI": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 28,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -37,13 +37,14 @@
 			"daytimeGap": 120
 		},
 		"AIN-HY": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.47",
-			"lastDeparture": "00.07",
+			"lastDeparture": "02.34",
 			"medianDuration": 18,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 18
+				"R": 18,
+				"T": 21
 			},
 			"daytimeGap": 30
 		},
@@ -59,13 +60,14 @@
 			"daytimeGap": 120
 		},
 		"AIN-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.47",
-			"lastDeparture": "00.07",
+			"lastDeparture": "02.34",
 			"medianDuration": 11,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 11
+				"R": 11,
+				"T": 13
 			},
 			"daytimeGap": 30
 		},
@@ -84,7 +86,7 @@
 		"AIN-KÄP": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 35,
 			"lines": ["T"],
 			"lineDurations": {
@@ -95,7 +97,7 @@
 		"AIN-KE": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 5,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -107,7 +109,7 @@
 		"AIN-KRS": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 12,
 			"lines": ["T"],
 			"lineDurations": {
@@ -118,7 +120,7 @@
 		"AIN-KVY": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 16,
 			"lines": ["T"],
 			"lineDurations": {
@@ -140,7 +142,7 @@
 		"AIN-ML": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 28,
 			"lines": ["T"],
 			"lineDurations": {
@@ -151,7 +153,7 @@
 		"AIN-OLK": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 32,
 			"lines": ["T"],
 			"lineDurations": {
@@ -162,7 +164,7 @@
 		"AIN-PLA": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 23,
 			"lines": ["T"],
 			"lineDurations": {
@@ -173,7 +175,7 @@
 		"AIN-PMK": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 30,
 			"lines": ["T"],
 			"lineDurations": {
@@ -195,7 +197,7 @@
 		"AIN-PSL": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 23,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -205,20 +207,21 @@
 			"daytimeGap": 30
 		},
 		"AIN-RI": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.47",
-			"lastDeparture": "00.07",
+			"lastDeparture": "02.34",
 			"medianDuration": 28,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 28
+				"R": 28,
+				"T": 31
 			},
 			"daytimeGap": 30
 		},
 		"AIN-RKL": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 14,
 			"lines": ["T"],
 			"lineDurations": {
@@ -238,20 +241,21 @@
 			"daytimeGap": 120
 		},
 		"AIN-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.47",
-			"lastDeparture": "00.07",
+			"lastDeparture": "02.34",
 			"medianDuration": 5,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 5
+				"R": 5,
+				"T": 6
 			},
 			"daytimeGap": 30
 		},
 		"AIN-SAV": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 9,
 			"lines": ["T"],
 			"lineDurations": {
@@ -262,7 +266,7 @@
 		"AIN-TKL": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 14,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -285,7 +289,7 @@
 		"AIN-TNA": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.26",
-			"lastDeparture": "03.34",
+			"lastDeparture": "03.26",
 			"medianDuration": 26,
 			"lines": ["T"],
 			"lineDurations": {
@@ -338,7 +342,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.49",
 			"lastDeparture": "01.19",
 			"medianDuration": 32,
@@ -347,10 +351,10 @@
 				"I": 32,
 				"P": 32
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"AVP-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 22,
@@ -361,7 +365,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 24,
@@ -372,7 +376,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 17,
@@ -394,7 +398,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 4,
@@ -427,7 +431,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 12,
@@ -449,7 +453,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 15,
@@ -460,7 +464,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 10,
@@ -471,7 +475,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 13,
@@ -515,7 +519,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 19,
@@ -526,7 +530,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.49",
 			"lastDeparture": "01.19",
 			"medianDuration": 27,
@@ -535,7 +539,7 @@
 				"I": 26,
 				"P": 27
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"AVP-TKL": {
 			"trainsPerDay": 111,
@@ -560,7 +564,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 7,
@@ -571,7 +575,7 @@
 			"daytimeGap": 10
 		},
 		"AVP-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.06",
 			"lastDeparture": "00.06",
 			"medianDuration": 8,
@@ -1128,7 +1132,7 @@
 			"daytimeGap": 60
 		},
 		"HAA-HNN": {
-			"trainsPerDay": 18,
+			"trainsPerDay": 19,
 			"firstDeparture": "07.00",
 			"lastDeparture": "00.40",
 			"medianDuration": 21,
@@ -1140,14 +1144,14 @@
 		},
 		"HAA-KA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"firstDeparture": "16.05",
 			"lastDeparture": "00.40",
 			"medianDuration": 71,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 71
 			},
-			"daytimeGap": 60
+			"daytimeGap": 61
 		},
 		"HAA-KE": {
 			"trainsPerDay": 20,
@@ -1162,25 +1166,25 @@
 		},
 		"HAA-KRA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"firstDeparture": "16.05",
 			"lastDeparture": "00.40",
 			"medianDuration": 81,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 81
 			},
-			"daytimeGap": 60
+			"daytimeGap": 61
 		},
 		"HAA-KV": {
-			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"trainsPerDay": 4,
+			"firstDeparture": "09.43",
 			"lastDeparture": "00.40",
 			"medianDuration": 87,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 87
 			},
-			"daytimeGap": 60
+			"daytimeGap": 382
 		},
 		"HAA-LH": {
 			"trainsPerDay": 18,
@@ -1194,7 +1198,7 @@
 			"daytimeGap": 60
 		},
 		"HAA-MLÄ": {
-			"trainsPerDay": 18,
+			"trainsPerDay": 19,
 			"firstDeparture": "07.00",
 			"lastDeparture": "00.40",
 			"medianDuration": 10,
@@ -1206,14 +1210,14 @@
 		},
 		"HAA-NSL": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"firstDeparture": "16.05",
 			"lastDeparture": "00.40",
 			"medianDuration": 55,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 55
 			},
-			"daytimeGap": 60
+			"daytimeGap": 61
 		},
 		"HAA-PSL": {
 			"trainsPerDay": 20,
@@ -1239,25 +1243,25 @@
 		},
 		"HAA-UKÄ": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"firstDeparture": "16.05",
 			"lastDeparture": "00.40",
 			"medianDuration": 59,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 59
 			},
-			"daytimeGap": 60
+			"daytimeGap": 61
 		},
 		"HAA-VLH": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.06",
+			"firstDeparture": "16.05",
 			"lastDeparture": "00.40",
 			"medianDuration": 51,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 51
 			},
-			"daytimeGap": 60
+			"daytimeGap": 61
 		},
 		"HK-HR": {
 			"trainsPerDay": 18,
@@ -1337,7 +1341,7 @@
 			"daytimeGap": 60
 		},
 		"HKH-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 8,
@@ -1348,9 +1352,9 @@
 			"daytimeGap": 10
 		},
 		"HKH-HKI": {
-			"trainsPerDay": 330,
+			"trainsPerDay": 331,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 22,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -1362,7 +1366,7 @@
 			"daytimeGap": 4
 		},
 		"HKH-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 30,
@@ -1373,7 +1377,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 32,
@@ -1384,7 +1388,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 26,
@@ -1397,7 +1401,7 @@
 		"HKH-KÄP": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 14,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1408,7 +1412,7 @@
 			"daytimeGap": 5
 		},
 		"HKH-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.03",
 			"lastDeparture": "02.14",
 			"medianDuration": 12,
@@ -1420,7 +1424,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.03",
 			"lastDeparture": "02.14",
 			"medianDuration": 6,
@@ -1432,7 +1436,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 13,
@@ -1443,7 +1447,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.03",
 			"lastDeparture": "02.14",
 			"medianDuration": 2,
@@ -1455,7 +1459,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 6,
@@ -1466,7 +1470,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 3,
@@ -1477,7 +1481,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 20,
@@ -1490,7 +1494,7 @@
 		"HKH-ML": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 8,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1501,7 +1505,7 @@
 			"daytimeGap": 5
 		},
 		"HKH-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 24,
@@ -1512,7 +1516,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 18,
@@ -1523,7 +1527,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 22,
@@ -1536,7 +1540,7 @@
 		"HKH-OLK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 12,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1549,7 +1553,7 @@
 		"HKH-PLA": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1562,7 +1566,7 @@
 		"HKH-PMK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 10,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1573,7 +1577,7 @@
 			"daytimeGap": 5
 		},
 		"HKH-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 28,
@@ -1584,9 +1588,9 @@
 			"daytimeGap": 10
 		},
 		"HKH-PSL": {
-			"trainsPerDay": 330,
+			"trainsPerDay": 331,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 17,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -1598,7 +1602,7 @@
 			"daytimeGap": 4
 		},
 		"HKH-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.03",
 			"lastDeparture": "02.14",
 			"medianDuration": 4,
@@ -1610,7 +1614,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.03",
 			"lastDeparture": "02.14",
 			"medianDuration": 9,
@@ -1624,7 +1628,7 @@
 		"HKH-TKL": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1637,7 +1641,7 @@
 		"HKH-TNA": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.17",
-			"lastDeparture": "03.53",
+			"lastDeparture": "03.45",
 			"medianDuration": 6,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -1648,7 +1652,7 @@
 			"daytimeGap": 5
 		},
 		"HKH-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 15,
@@ -1659,7 +1663,7 @@
 			"daytimeGap": 10
 		},
 		"HKH-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.58",
 			"lastDeparture": "23.58",
 			"medianDuration": 17,
@@ -1682,7 +1686,7 @@
 			"daytimeGap": 30
 		},
 		"HKI-AVP": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 31,
@@ -1691,7 +1695,7 @@
 				"I": 30,
 				"P": 31
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-DRA": {
 			"trainsPerDay": 2,
@@ -1731,7 +1735,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-HKH": {
-			"trainsPerDay": 329,
+			"trainsPerDay": 330,
 			"firstDeparture": "04.18",
 			"lastDeparture": "01.51",
 			"medianDuration": 22,
@@ -1790,7 +1794,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-HPL": {
-			"trainsPerDay": 388,
+			"trainsPerDay": 389,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 9,
@@ -1808,14 +1812,15 @@
 			"daytimeGap": 3
 		},
 		"HKI-HY": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.20",
-			"lastDeparture": "23.40",
+			"lastDeparture": "01.51",
 			"medianDuration": 46,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 41,
-				"R": 46
+				"R": 46,
+				"T": 64
 			},
 			"daytimeGap": 30
 		},
@@ -1831,7 +1836,7 @@
 			"daytimeGap": 436
 		},
 		"HKI-ILA": {
-			"trainsPerDay": 311,
+			"trainsPerDay": 312,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 6,
@@ -1856,13 +1861,14 @@
 			"daytimeGap": 120
 		},
 		"HKI-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.20",
-			"lastDeparture": "23.40",
+			"lastDeparture": "01.51",
 			"medianDuration": 39,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 39
+				"R": 39,
+				"T": 56
 			},
 			"daytimeGap": 30
 		},
@@ -1903,7 +1909,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-KAN": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 13,
@@ -1912,7 +1918,7 @@
 				"I": 48,
 				"P": 13
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-KÄP": {
 			"trainsPerDay": 330,
@@ -1929,7 +1935,7 @@
 			"daytimeGap": 3
 		},
 		"HKI-KE": {
-			"trainsPerDay": 172,
+			"trainsPerDay": 171,
 			"firstDeparture": "04.20",
 			"lastDeparture": "03.37",
 			"medianDuration": 34,
@@ -2037,7 +2043,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.51",
 			"medianDuration": 28,
@@ -2049,7 +2055,7 @@
 			"daytimeGap": 10
 		},
 		"HKI-KTÖ": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 26,
@@ -2058,7 +2064,7 @@
 				"I": 35,
 				"P": 26
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-KV": {
 			"trainsPerDay": 3,
@@ -2085,7 +2091,7 @@
 			"daytimeGap": 15
 		},
 		"HKI-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.51",
 			"medianDuration": 24,
@@ -2097,7 +2103,7 @@
 			"daytimeGap": 10
 		},
 		"HKI-LEN": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 33,
@@ -2106,7 +2112,7 @@
 				"I": 28,
 				"P": 33
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-LH": {
 			"trainsPerDay": 18,
@@ -2120,7 +2126,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-LNÄ": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 37,
@@ -2129,10 +2135,10 @@
 				"I": 25,
 				"P": 37
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-LOH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 18,
@@ -2141,7 +2147,7 @@
 				"I": 42,
 				"P": 18
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-LPÄ": {
 			"trainsPerDay": 10,
@@ -2234,7 +2240,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-MLO": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 15,
@@ -2243,10 +2249,10 @@
 				"I": 46,
 				"P": 15
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-MRL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 20,
@@ -2255,10 +2261,10 @@
 				"I": 40,
 				"P": 20
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-MYR": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 17,
@@ -2267,7 +2273,7 @@
 				"I": 44,
 				"P": 17
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-NSL": {
 			"trainsPerDay": 3,
@@ -2335,7 +2341,7 @@
 			"daytimeGap": 3
 		},
 		"HKI-POH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 11,
@@ -2344,7 +2350,7 @@
 				"I": 50,
 				"P": 11
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-PRL": {
 			"trainsPerDay": 10,
@@ -2358,7 +2364,7 @@
 			"daytimeGap": 120
 		},
 		"HKI-PSL": {
-			"trainsPerDay": 778,
+			"trainsPerDay": 779,
 			"firstDeparture": "04.18",
 			"lastDeparture": "01.51",
 			"medianDuration": 4,
@@ -2382,7 +2388,7 @@
 				"D": 5,
 				"E": 4,
 				"H": 4,
-				"I": 4,
+				"I": 57,
 				"K": 4,
 				"L": 4,
 				"P": 58,
@@ -2395,19 +2401,20 @@
 			"daytimeGap": 1
 		},
 		"HKI-RI": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.20",
-			"lastDeparture": "23.40",
+			"lastDeparture": "01.51",
 			"medianDuration": 55,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 50,
-				"R": 55
+				"R": 55,
+				"T": 74
 			},
 			"daytimeGap": 30
 		},
 		"HKI-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.51",
 			"medianDuration": 26,
@@ -2431,18 +2438,19 @@
 			"daytimeGap": 120
 		},
 		"HKI-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.20",
-			"lastDeparture": "23.40",
+			"lastDeparture": "01.51",
 			"medianDuration": 33,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 33
+				"R": 33,
+				"T": 49
 			},
 			"daytimeGap": 30
 		},
 		"HKI-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.51",
 			"medianDuration": 31,
@@ -2601,7 +2609,7 @@
 			"daytimeGap": 60
 		},
 		"HKI-VEH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 23,
@@ -2610,7 +2618,7 @@
 				"I": 37,
 				"P": 23
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-VIA": {
 			"trainsPerDay": 10,
@@ -2624,7 +2632,7 @@
 			"daytimeGap": 120
 		},
 		"HKI-VKS": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.18",
 			"lastDeparture": "00.48",
 			"medianDuration": 22,
@@ -2633,7 +2641,7 @@
 				"I": 39,
 				"P": 22
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"HKI-VLH": {
 			"trainsPerDay": 3,
@@ -3262,7 +3270,7 @@
 			"daytimeGap": 120
 		},
 		"HNN-HAA": {
-			"trainsPerDay": 20,
+			"trainsPerDay": 21,
 			"firstDeparture": "04.35",
 			"lastDeparture": "23.27",
 			"medianDuration": 21,
@@ -3285,14 +3293,14 @@
 		},
 		"HNN-KA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"firstDeparture": "16.26",
 			"lastDeparture": "01.01",
 			"medianDuration": 47,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 47
 			},
-			"daytimeGap": 60
+			"daytimeGap": 64
 		},
 		"HNN-KE": {
 			"trainsPerDay": 20,
@@ -3307,25 +3315,25 @@
 		},
 		"HNN-KRA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"firstDeparture": "16.26",
 			"lastDeparture": "01.01",
 			"medianDuration": 57,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 57
 			},
-			"daytimeGap": 60
+			"daytimeGap": 64
 		},
 		"HNN-KV": {
-			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"trainsPerDay": 5,
+			"firstDeparture": "10.10",
 			"lastDeparture": "01.01",
-			"medianDuration": 63,
+			"medianDuration": 59,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 63
 			},
-			"daytimeGap": 60
+			"daytimeGap": 32
 		},
 		"HNN-LH": {
 			"trainsPerDay": 18,
@@ -3339,7 +3347,7 @@
 			"daytimeGap": 60
 		},
 		"HNN-MLÄ": {
-			"trainsPerDay": 20,
+			"trainsPerDay": 21,
 			"firstDeparture": "04.35",
 			"lastDeparture": "23.27",
 			"medianDuration": 11,
@@ -3351,14 +3359,14 @@
 		},
 		"HNN-NSL": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"firstDeparture": "16.26",
 			"lastDeparture": "01.01",
 			"medianDuration": 31,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 31
 			},
-			"daytimeGap": 60
+			"daytimeGap": 64
 		},
 		"HNN-PSL": {
 			"trainsPerDay": 20,
@@ -3384,25 +3392,25 @@
 		},
 		"HNN-UKÄ": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"firstDeparture": "16.26",
 			"lastDeparture": "01.01",
 			"medianDuration": 35,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 35
 			},
-			"daytimeGap": 60
+			"daytimeGap": 64
 		},
 		"HNN-VLH": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.30",
+			"firstDeparture": "16.26",
 			"lastDeparture": "01.01",
 			"medianDuration": 27,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 27
 			},
-			"daytimeGap": 60
+			"daytimeGap": 64
 		},
 		"HPL-AVP": {
 			"trainsPerDay": 111,
@@ -3453,7 +3461,7 @@
 			"daytimeGap": 10
 		},
 		"HPL-HKI": {
-			"trainsPerDay": 390,
+			"trainsPerDay": 391,
 			"firstDeparture": "04.27",
 			"lastDeparture": "01.13",
 			"medianDuration": 10,
@@ -3504,7 +3512,7 @@
 			"daytimeGap": 435
 		},
 		"HPL-ILA": {
-			"trainsPerDay": 201,
+			"trainsPerDay": 202,
 			"firstDeparture": "05.03",
 			"lastDeparture": "01.13",
 			"medianDuration": 2,
@@ -3840,7 +3848,7 @@
 			"daytimeGap": 10
 		},
 		"HPL-PSL": {
-			"trainsPerDay": 390,
+			"trainsPerDay": 391,
 			"firstDeparture": "04.27",
 			"lastDeparture": "01.13",
 			"medianDuration": 5,
@@ -4062,9 +4070,9 @@
 			"daytimeGap": 60
 		},
 		"HY-AIN": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
 			"medianDuration": 18,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -4073,10 +4081,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"HY-HKI": {
-			"trainsPerDay": 42,
+		"HY-HKH": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
+			"medianDuration": 41,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 41
+			},
+			"daytimeGap": null
+		},
+		"HY-HKI": {
+			"trainsPerDay": 43,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
 			"medianDuration": 46,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4112,7 +4131,7 @@
 		"HY-JK": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.04",
-			"lastDeparture": "02.54",
+			"lastDeparture": "03.04",
 			"medianDuration": 6,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -4122,9 +4141,9 @@
 			"daytimeGap": 30
 		},
 		"HY-JP": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
 			"medianDuration": 15,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4134,10 +4153,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"HY-KE": {
-			"trainsPerDay": 42,
+		"HY-KÄP": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
+			"medianDuration": 57,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 57
+			},
+			"daytimeGap": null
+		},
+		"HY-KE": {
+			"trainsPerDay": 43,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
 			"medianDuration": 23,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4146,6 +4176,28 @@
 				"T": 27
 			},
 			"daytimeGap": 30
+		},
+		"HY-KRS": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 34,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 34
+			},
+			"daytimeGap": null
+		},
+		"HY-KVY": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 38,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 38
+			},
+			"daytimeGap": null
 		},
 		"HY-LPÄ": {
 			"trainsPerDay": 10,
@@ -4157,6 +4209,50 @@
 				"R": 77
 			},
 			"daytimeGap": 120
+		},
+		"HY-ML": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 50,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 50
+			},
+			"daytimeGap": null
+		},
+		"HY-OLK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 54,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 54
+			},
+			"daytimeGap": null
+		},
+		"HY-PLA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 45,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 45
+			},
+			"daytimeGap": null
+		},
+		"HY-PMK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 52,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 52
+			},
+			"daytimeGap": null
 		},
 		"HY-PRL": {
 			"trainsPerDay": 10,
@@ -4170,9 +4266,9 @@
 			"daytimeGap": 120
 		},
 		"HY-PSL": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
 			"medianDuration": 41,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4185,7 +4281,7 @@
 		"HY-RI": {
 			"trainsPerDay": 43,
 			"firstDeparture": "05.06",
-			"lastDeparture": "03.16",
+			"lastDeparture": "02.55",
 			"medianDuration": 9,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4194,6 +4290,17 @@
 				"T": 10
 			},
 			"daytimeGap": 30
+		},
+		"HY-RKL": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 36,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 36
+			},
+			"daytimeGap": null
 		},
 		"HY-RY": {
 			"trainsPerDay": 11,
@@ -4208,9 +4315,9 @@
 			"daytimeGap": 120
 		},
 		"HY-SAU": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
 			"medianDuration": 12,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -4219,10 +4326,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"HY-TKL": {
-			"trainsPerDay": 42,
+		"HY-SAV": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.04",
-			"lastDeparture": "00.01",
+			"lastDeparture": "03.04",
+			"medianDuration": 31,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 31
+			},
+			"daytimeGap": null
+		},
+		"HY-TKL": {
+			"trainsPerDay": 43,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
 			"medianDuration": 32,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -4242,6 +4360,17 @@
 				"R": 65
 			},
 			"daytimeGap": 120
+		},
+		"HY-TNA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.04",
+			"lastDeparture": "03.04",
+			"medianDuration": 48,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 48
+			},
+			"daytimeGap": null
 		},
 		"HY-TPE": {
 			"trainsPerDay": 10,
@@ -4473,7 +4602,7 @@
 			"lineDurations": {
 				"O": 37
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"IKR-KLN": {
 			"trainsPerDay": 9,
@@ -4495,7 +4624,7 @@
 			"lineDurations": {
 				"O": 27
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"IKR-KTA": {
 			"trainsPerDay": 9,
@@ -4550,7 +4679,7 @@
 			"lineDurations": {
 				"O": 65
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"IKR-MKI": {
 			"trainsPerDay": 9,
@@ -4572,7 +4701,7 @@
 			"lineDurations": {
 				"O": 53
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"IKR-PTI": {
 			"trainsPerDay": 9,
@@ -4605,7 +4734,7 @@
 			"lineDurations": {
 				"O": 49
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"IKR-VLH": {
 			"trainsPerDay": 4,
@@ -4616,7 +4745,7 @@
 			"lineDurations": {
 				"O": 58
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"ILA-AVP": {
 			"trainsPerDay": 111,
@@ -4652,7 +4781,7 @@
 			"daytimeGap": 10
 		},
 		"ILA-HKI": {
-			"trainsPerDay": 312,
+			"trainsPerDay": 313,
 			"firstDeparture": "04.24",
 			"lastDeparture": "01.15",
 			"medianDuration": 8,
@@ -4957,7 +5086,7 @@
 			"daytimeGap": 10
 		},
 		"ILA-PSL": {
-			"trainsPerDay": 312,
+			"trainsPerDay": 313,
 			"firstDeparture": "04.24",
 			"lastDeparture": "01.15",
 			"medianDuration": 2,
@@ -5269,9 +5398,9 @@
 			"daytimeGap": 120
 		},
 		"JK-AIN": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
 			"medianDuration": 11,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5280,10 +5409,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"JK-HKI": {
-			"trainsPerDay": 41,
+		"JK-HKH": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
+			"medianDuration": 33,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 33
+			},
+			"daytimeGap": null
+		},
+		"JK-HKI": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
 			"medianDuration": 40,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5306,7 +5446,7 @@
 		"JK-HY": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.59",
-			"lastDeparture": "03.08",
+			"lastDeparture": "02.47",
 			"medianDuration": 7,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5327,9 +5467,9 @@
 			"daytimeGap": 120
 		},
 		"JK-JP": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
 			"medianDuration": 8,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5338,10 +5478,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"JK-KE": {
-			"trainsPerDay": 41,
+		"JK-KÄP": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
+			"medianDuration": 49,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 49
+			},
+			"daytimeGap": null
+		},
+		"JK-KE": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
 			"medianDuration": 16,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5349,6 +5500,28 @@
 				"T": 19
 			},
 			"daytimeGap": 30
+		},
+		"JK-KRS": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 26,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 26
+			},
+			"daytimeGap": null
+		},
+		"JK-KVY": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 30,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 30
+			},
+			"daytimeGap": null
 		},
 		"JK-LPÄ": {
 			"trainsPerDay": 10,
@@ -5360,6 +5533,50 @@
 				"R": 84
 			},
 			"daytimeGap": 120
+		},
+		"JK-ML": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 42,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 42
+			},
+			"daytimeGap": null
+		},
+		"JK-OLK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 46,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 46
+			},
+			"daytimeGap": null
+		},
+		"JK-PLA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 37,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 37
+			},
+			"daytimeGap": null
+		},
+		"JK-PMK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 44,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 44
+			},
+			"daytimeGap": null
 		},
 		"JK-PRL": {
 			"trainsPerDay": 10,
@@ -5373,9 +5590,9 @@
 			"daytimeGap": 120
 		},
 		"JK-PSL": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
 			"medianDuration": 34,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5387,7 +5604,7 @@
 		"JK-RI": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.59",
-			"lastDeparture": "03.08",
+			"lastDeparture": "02.47",
 			"medianDuration": 16,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5395,6 +5612,17 @@
 				"T": 18
 			},
 			"daytimeGap": 30
+		},
+		"JK-RKL": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 28,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 28
+			},
+			"daytimeGap": null
 		},
 		"JK-RY": {
 			"trainsPerDay": 10,
@@ -5408,9 +5636,9 @@
 			"daytimeGap": 120
 		},
 		"JK-SAU": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
 			"medianDuration": 5,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5419,10 +5647,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"JK-TKL": {
-			"trainsPerDay": 41,
+		"JK-SAV": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.12",
-			"lastDeparture": "00.07",
+			"lastDeparture": "03.12",
+			"medianDuration": 23,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 23
+			},
+			"daytimeGap": null
+		},
+		"JK-TKL": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
 			"medianDuration": 25,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5441,6 +5680,17 @@
 				"R": 72
 			},
 			"daytimeGap": 120
+		},
+		"JK-TNA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.12",
+			"lastDeparture": "03.12",
+			"medianDuration": 40,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 40
+			},
+			"daytimeGap": null
 		},
 		"JK-TPE": {
 			"trainsPerDay": 10,
@@ -5478,7 +5728,7 @@
 		"JP-AIN": {
 			"trainsPerDay": 42,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 3,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -5490,7 +5740,7 @@
 		"JP-HKH": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 22,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5499,16 +5749,15 @@
 			"daytimeGap": null
 		},
 		"JP-HKI": {
-			"trainsPerDay": 44,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 31,
-			"lines": ["D", "R", "T", "V"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 30,
 				"R": 31,
-				"T": 46,
-				"V": 23
+				"T": 46
 			},
 			"daytimeGap": 30
 		},
@@ -5525,14 +5774,15 @@
 			"daytimeGap": 120
 		},
 		"JP-HY": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.50",
-			"lastDeparture": "00.10",
+			"lastDeparture": "02.37",
 			"medianDuration": 15,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 12,
-				"R": 15
+				"R": 15,
+				"T": 18
 			},
 			"daytimeGap": 30
 		},
@@ -5548,20 +5798,21 @@
 			"daytimeGap": 120
 		},
 		"JP-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.50",
-			"lastDeparture": "00.10",
+			"lastDeparture": "02.37",
 			"medianDuration": 8,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 8
+				"R": 8,
+				"T": 10
 			},
 			"daytimeGap": 30
 		},
 		"JP-KÄP": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 38,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5572,7 +5823,7 @@
 		"JP-KE": {
 			"trainsPerDay": 43,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 8,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -5585,7 +5836,7 @@
 		"JP-KRS": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 15,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5596,7 +5847,7 @@
 		"JP-KVY": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 19,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5618,7 +5869,7 @@
 		"JP-ML": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 31,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5629,7 +5880,7 @@
 		"JP-OLK": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 35,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5640,7 +5891,7 @@
 		"JP-PLA": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 26,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5651,7 +5902,7 @@
 		"JP-PMK": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 33,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5673,7 +5924,7 @@
 		"JP-PSL": {
 			"trainsPerDay": 43,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 26,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -5684,21 +5935,22 @@
 			"daytimeGap": 30
 		},
 		"JP-RI": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.50",
-			"lastDeparture": "00.10",
+			"lastDeparture": "02.37",
 			"medianDuration": 25,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 21,
-				"R": 25
+				"R": 25,
+				"T": 28
 			},
 			"daytimeGap": 30
 		},
 		"JP-RKL": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 17,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5719,20 +5971,21 @@
 			"daytimeGap": 120
 		},
 		"JP-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.50",
-			"lastDeparture": "00.10",
+			"lastDeparture": "02.37",
 			"medianDuration": 2,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 2
+				"R": 2,
+				"T": 3
 			},
 			"daytimeGap": 30
 		},
 		"JP-SAV": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 12,
 			"lines": ["T"],
 			"lineDurations": {
@@ -5743,7 +5996,7 @@
 		"JP-TKL": {
 			"trainsPerDay": 43,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 17,
 			"lines": ["D", "R", "T"],
 			"lineDurations": {
@@ -5767,7 +6020,7 @@
 		"JP-TNA": {
 			"trainsPerDay": 2,
 			"firstDeparture": "04.23",
-			"lastDeparture": "03.31",
+			"lastDeparture": "03.23",
 			"medianDuration": 29,
 			"lines": ["T"],
 			"lineDurations": {
@@ -6135,10 +6388,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 35,
+			"medianDuration": 38,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 35
+				"O": 38
 			},
 			"daytimeGap": 372
 		},
@@ -6157,10 +6410,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 54,
+			"medianDuration": 57,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 54
+				"O": 57
 			},
 			"daytimeGap": 372
 		},
@@ -6174,16 +6427,16 @@
 				"O": 10,
 				"Z": 10
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"KA-KTA": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 62,
+			"medianDuration": 65,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 62
+				"O": 65
 			},
 			"daytimeGap": 372
 		},
@@ -6191,10 +6444,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 64,
+			"medianDuration": 67,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 64
+				"O": 67
 			},
 			"daytimeGap": 372
 		},
@@ -6208,16 +6461,16 @@
 				"O": 15,
 				"Z": 16
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"KA-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 50,
+			"medianDuration": 53,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 50
+				"O": 53
 			},
 			"daytimeGap": 372
 		},
@@ -6231,16 +6484,16 @@
 				"O": 28,
 				"Z": 28
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KA-MKI": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 27,
+			"medianDuration": 30,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 27
+				"O": 30
 			},
 			"daytimeGap": 372
 		},
@@ -6265,7 +6518,7 @@
 				"O": 16,
 				"Z": 16
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KA-PSL": {
 			"trainsPerDay": 3,
@@ -6282,10 +6535,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 58,
+			"medianDuration": 61,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 58
+				"O": 61
 			},
 			"daytimeGap": 372
 		},
@@ -6304,10 +6557,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.36",
 			"lastDeparture": "19.58",
-			"medianDuration": 46,
+			"medianDuration": 49,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 46
+				"O": 49
 			},
 			"daytimeGap": 372
 		},
@@ -6321,7 +6574,7 @@
 				"O": 12,
 				"Z": 12
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KA-VLH": {
 			"trainsPerDay": 8,
@@ -6333,7 +6586,7 @@
 				"O": 21,
 				"Z": 21
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KAN-AVP": {
 			"trainsPerDay": 111,
@@ -6358,7 +6611,7 @@
 			"daytimeGap": 10
 		},
 		"KAN-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.31",
 			"lastDeparture": "01.01",
 			"medianDuration": 50,
@@ -6367,10 +6620,10 @@
 				"I": 14,
 				"P": 50
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"KAN-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.24",
 			"lastDeparture": "00.24",
 			"medianDuration": 4,
@@ -6381,7 +6634,7 @@
 			"daytimeGap": 10
 		},
 		"KAN-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.24",
 			"lastDeparture": "00.24",
 			"medianDuration": 6,
@@ -6524,7 +6777,7 @@
 			"daytimeGap": 10
 		},
 		"KAN-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.24",
 			"lastDeparture": "00.24",
 			"medianDuration": 2,
@@ -6535,7 +6788,7 @@
 			"daytimeGap": 10
 		},
 		"KAN-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.31",
 			"lastDeparture": "01.01",
 			"medianDuration": 45,
@@ -6544,7 +6797,7 @@
 				"I": 9,
 				"P": 45
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"KAN-TKL": {
 			"trainsPerDay": 111,
@@ -6591,7 +6844,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 23,
@@ -6602,7 +6855,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.43",
 			"lastDeparture": "01.58",
 			"medianDuration": 15,
@@ -6615,8 +6868,8 @@
 			"daytimeGap": 5
 		},
 		"KÄP-HKI": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.09",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.01",
 			"lastDeparture": "01.43",
 			"medianDuration": 8,
 			"lines": ["I", "K", "P", "T"],
@@ -6628,8 +6881,17 @@
 			},
 			"daytimeGap": 5
 		},
+		"KÄP-HNN": {
+			"trainsPerDay": 2,
+			"firstDeparture": "09.21",
+			"lastDeparture": "15.59",
+			"medianDuration": 54,
+			"lines": [],
+			"lineDurations": {},
+			"daytimeGap": 398
+		},
 		"KÄP-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 45,
@@ -6640,7 +6902,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 47,
@@ -6651,7 +6913,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 41,
@@ -6662,7 +6924,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-KE": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.42",
 			"lastDeparture": "01.58",
 			"medianDuration": 27,
@@ -6675,7 +6937,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.48",
 			"lastDeparture": "01.58",
 			"medianDuration": 21,
@@ -6687,7 +6949,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 28,
@@ -6701,15 +6963,13 @@
 			"trainsPerDay": 2,
 			"firstDeparture": "09.21",
 			"lastDeparture": "15.59",
-			"medianDuration": 122,
-			"lines": ["V"],
-			"lineDurations": {
-				"V": 122
-			},
+			"medianDuration": 118,
+			"lines": [],
+			"lineDurations": {},
 			"daytimeGap": 398
 		},
 		"KÄP-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.48",
 			"lastDeparture": "01.58",
 			"medianDuration": 17,
@@ -6721,7 +6981,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 21,
@@ -6732,7 +6992,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 18,
@@ -6743,7 +7003,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 35,
@@ -6767,7 +7027,7 @@
 			"daytimeGap": 5
 		},
 		"KÄP-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 39,
@@ -6778,7 +7038,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 33,
@@ -6789,7 +7049,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 37,
@@ -6839,7 +7099,7 @@
 			"daytimeGap": 5
 		},
 		"KÄP-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 43,
@@ -6850,8 +7110,8 @@
 			"daytimeGap": 10
 		},
 		"KÄP-PSL": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.09",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.01",
 			"lastDeparture": "01.43",
 			"medianDuration": 3,
 			"lines": ["I", "K", "P", "T"],
@@ -6863,8 +7123,20 @@
 			},
 			"daytimeGap": 5
 		},
+		"KÄP-RI": {
+			"trainsPerDay": 2,
+			"firstDeparture": "08.40",
+			"lastDeparture": "01.58",
+			"medianDuration": 67,
+			"lines": ["T", "V"],
+			"lineDurations": {
+				"T": 67,
+				"V": 43
+			},
+			"daytimeGap": null
+		},
 		"KÄP-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.48",
 			"lastDeparture": "01.58",
 			"medianDuration": 19,
@@ -6876,7 +7148,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.48",
 			"lastDeparture": "01.58",
 			"medianDuration": 24,
@@ -6914,7 +7186,7 @@
 			"daytimeGap": 5
 		},
 		"KÄP-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 30,
@@ -6925,7 +7197,7 @@
 			"daytimeGap": 10
 		},
 		"KÄP-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.43",
 			"lastDeparture": "23.43",
 			"medianDuration": 32,
@@ -6959,9 +7231,9 @@
 			"daytimeGap": 60
 		},
 		"KE-HKH": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 12,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -6971,9 +7243,9 @@
 			"daytimeGap": 10
 		},
 		"KE-HKI": {
-			"trainsPerDay": 175,
+			"trainsPerDay": 174,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 34,
 			"lines": ["D", "K", "R", "T", "V", "Z"],
 			"lineDurations": {
@@ -7010,14 +7282,15 @@
 			"daytimeGap": 60
 		},
 		"KE-HY": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.43",
-			"lastDeparture": "00.03",
+			"lastDeparture": "02.29",
 			"medianDuration": 23,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 18,
-				"R": 23
+				"R": 23,
+				"T": 26
 			},
 			"daytimeGap": 30
 		},
@@ -7033,13 +7306,14 @@
 			"daytimeGap": 120
 		},
 		"KE-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.43",
-			"lastDeparture": "00.03",
+			"lastDeparture": "02.29",
 			"medianDuration": 16,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 16
+				"R": 16,
+				"T": 18
 			},
 			"daytimeGap": 30
 		},
@@ -7068,9 +7342,9 @@
 			"daytimeGap": 60
 		},
 		"KE-KÄP": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 26,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7091,9 +7365,9 @@
 			"daytimeGap": 60
 		},
 		"KE-KRS": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 5,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7114,9 +7388,9 @@
 			"daytimeGap": 60
 		},
 		"KE-KVY": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 9,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7148,9 +7422,9 @@
 			"daytimeGap": 120
 		},
 		"KE-ML": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 20,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7182,9 +7456,9 @@
 			"daytimeGap": 60
 		},
 		"KE-OLK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 24,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7194,9 +7468,9 @@
 			"daytimeGap": 10
 		},
 		"KE-PLA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 16,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7206,9 +7480,9 @@
 			"daytimeGap": 10
 		},
 		"KE-PMK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 22,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7229,9 +7503,9 @@
 			"daytimeGap": 120
 		},
 		"KE-PSL": {
-			"trainsPerDay": 173,
+			"trainsPerDay": 172,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 29,
 			"lines": ["D", "K", "R", "T", "Z"],
 			"lineDurations": {
@@ -7244,21 +7518,22 @@
 			"daytimeGap": 6
 		},
 		"KE-RI": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.43",
-			"lastDeparture": "00.03",
+			"lastDeparture": "02.29",
 			"medianDuration": 32,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 27,
-				"R": 32
+				"R": 32,
+				"T": 36
 			},
 			"daytimeGap": 30
 		},
 		"KE-RKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 7,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7280,20 +7555,21 @@
 			"daytimeGap": 120
 		},
 		"KE-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.43",
-			"lastDeparture": "00.03",
+			"lastDeparture": "02.29",
 			"medianDuration": 10,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 10
+				"R": 10,
+				"T": 11
 			},
 			"daytimeGap": 30
 		},
 		"KE-SAV": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 2,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -7303,9 +7579,9 @@
 			"daytimeGap": 10
 		},
 		"KE-TKL": {
-			"trainsPerDay": 173,
+			"trainsPerDay": 172,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 14,
 			"lines": ["D", "K", "R", "T", "Z"],
 			"lineDurations": {
@@ -7329,9 +7605,9 @@
 			"daytimeGap": 120
 		},
 		"KE-TNA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.05",
-			"lastDeparture": "03.40",
+			"lastDeparture": "03.32",
 			"medianDuration": 18,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -8547,7 +8823,7 @@
 			"lineDurations": {
 				"O": 55
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KLN-KRA": {
 			"trainsPerDay": 4,
@@ -8558,7 +8834,7 @@
 			"lineDurations": {
 				"O": 45
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KLN-KTA": {
 			"trainsPerDay": 9,
@@ -8613,7 +8889,7 @@
 			"lineDurations": {
 				"O": 84
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KLN-MKI": {
 			"trainsPerDay": 9,
@@ -8635,7 +8911,7 @@
 			"lineDurations": {
 				"O": 71
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KLN-PTI": {
 			"trainsPerDay": 9,
@@ -8668,7 +8944,7 @@
 			"lineDurations": {
 				"O": 68
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KLN-VLH": {
 			"trainsPerDay": 4,
@@ -8679,7 +8955,7 @@
 			"lineDurations": {
 				"O": 76
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KNI-EPO": {
 			"trainsPerDay": 75,
@@ -9127,10 +9403,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 25,
+			"medianDuration": 28,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 25
+				"O": 28
 			},
 			"daytimeGap": 372
 		},
@@ -9142,9 +9418,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 10,
-				"Z": 10
+				"Z": 9
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KRA-KE": {
 			"trainsPerDay": 3,
@@ -9161,10 +9437,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 44,
+			"medianDuration": 47,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 44
+				"O": 47
 			},
 			"daytimeGap": 372
 		},
@@ -9172,10 +9448,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 52,
+			"medianDuration": 55,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 52
+				"O": 55
 			},
 			"daytimeGap": 372
 		},
@@ -9183,10 +9459,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 54,
+			"medianDuration": 57,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 54
+				"O": 57
 			},
 			"daytimeGap": 372
 		},
@@ -9200,16 +9476,16 @@
 				"O": 5,
 				"Z": 6
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"KRA-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 40,
+			"medianDuration": 43,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 40
+				"O": 43
 			},
 			"daytimeGap": 372
 		},
@@ -9221,18 +9497,18 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 38,
-				"Z": 38
+				"Z": 37
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KRA-MKI": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 17,
+			"medianDuration": 20,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 17
+				"O": 20
 			},
 			"daytimeGap": 372
 		},
@@ -9255,9 +9531,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 26,
-				"Z": 26
+				"Z": 25
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KRA-PSL": {
 			"trainsPerDay": 3,
@@ -9274,10 +9550,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 48,
+			"medianDuration": 51,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 48
+				"O": 51
 			},
 			"daytimeGap": 372
 		},
@@ -9296,10 +9572,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.46",
 			"lastDeparture": "20.08",
-			"medianDuration": 36,
+			"medianDuration": 39,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 36
+				"O": 39
 			},
 			"daytimeGap": 372
 		},
@@ -9313,7 +9589,7 @@
 				"O": 22,
 				"Z": 22
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KRA-VLH": {
 			"trainsPerDay": 8,
@@ -9323,14 +9599,14 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 31,
-				"Z": 31
+				"Z": 30
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KRS-HKH": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 6,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9340,9 +9616,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-HKI": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 29,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9352,9 +9628,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-KÄP": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 21,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9364,7 +9640,7 @@
 			"daytimeGap": 10
 		},
 		"KRS-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.09",
 			"lastDeparture": "02.22",
 			"medianDuration": 6,
@@ -9376,9 +9652,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-KVY": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 4,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9388,9 +9664,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-ML": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 14,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9400,9 +9676,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-OLK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 19,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9412,9 +9688,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-PLA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 10,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9424,9 +9700,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-PMK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 16,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9436,9 +9712,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-PSL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 24,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9448,9 +9724,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-RKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 2,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9460,7 +9736,7 @@
 			"daytimeGap": 10
 		},
 		"KRS-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.09",
 			"lastDeparture": "02.22",
 			"medianDuration": 2,
@@ -9472,9 +9748,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-TKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 8,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9484,9 +9760,9 @@
 			"daytimeGap": 10
 		},
 		"KRS-TNA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.10",
-			"lastDeparture": "03.46",
+			"lastDeparture": "03.38",
 			"medianDuration": 12,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -9515,7 +9791,7 @@
 			"lineDurations": {
 				"O": 62
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTA-KLN": {
 			"trainsPerDay": 9,
@@ -9537,7 +9813,7 @@
 			"lineDurations": {
 				"O": 52
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTA-KTS": {
 			"trainsPerDay": 9,
@@ -9581,7 +9857,7 @@
 			"lineDurations": {
 				"O": 91
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTA-MKI": {
 			"trainsPerDay": 9,
@@ -9603,7 +9879,7 @@
 			"lineDurations": {
 				"O": 78
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTA-PTI": {
 			"trainsPerDay": 9,
@@ -9636,7 +9912,7 @@
 			"lineDurations": {
 				"O": 75
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTA-VLH": {
 			"trainsPerDay": 4,
@@ -9647,7 +9923,7 @@
 			"lineDurations": {
 				"O": 83
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTÖ-AVP": {
 			"trainsPerDay": 111,
@@ -9672,7 +9948,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.44",
 			"lastDeparture": "01.14",
 			"medianDuration": 37,
@@ -9681,10 +9957,10 @@
 				"I": 27,
 				"P": 37
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"KTÖ-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 17,
@@ -9695,7 +9971,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 19,
@@ -9706,7 +9982,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 13,
@@ -9750,7 +10026,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 7,
@@ -9772,7 +10048,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 11,
@@ -9783,7 +10059,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 5,
@@ -9794,7 +10070,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 9,
@@ -9838,7 +10114,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 15,
@@ -9849,7 +10125,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.44",
 			"lastDeparture": "01.14",
 			"medianDuration": 32,
@@ -9858,7 +10134,7 @@
 				"I": 22,
 				"P": 32
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"KTÖ-TKL": {
 			"trainsPerDay": 111,
@@ -9883,7 +10159,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 2,
@@ -9894,7 +10170,7 @@
 			"daytimeGap": 10
 		},
 		"KTÖ-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.11",
 			"lastDeparture": "00.11",
 			"medianDuration": 4,
@@ -9924,7 +10200,7 @@
 			"lineDurations": {
 				"O": 65
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTS-KLN": {
 			"trainsPerDay": 9,
@@ -9946,7 +10222,7 @@
 			"lineDurations": {
 				"O": 55
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTS-KTA": {
 			"trainsPerDay": 9,
@@ -9990,7 +10266,7 @@
 			"lineDurations": {
 				"O": 93
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTS-MKI": {
 			"trainsPerDay": 9,
@@ -10012,7 +10288,7 @@
 			"lineDurations": {
 				"O": 81
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTS-PTI": {
 			"trainsPerDay": 9,
@@ -10045,7 +10321,7 @@
 			"lineDurations": {
 				"O": 77
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KTS-VLH": {
 			"trainsPerDay": 4,
@@ -10056,12 +10332,12 @@
 			"lineDurations": {
 				"O": 86
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KV-HAA": {
-			"trainsPerDay": 3,
+			"trainsPerDay": 4,
 			"firstDeparture": "04.48",
-			"lastDeparture": "06.27",
+			"lastDeparture": "12.26",
 			"medianDuration": 86,
 			"lines": ["Z"],
 			"lineDurations": {
@@ -10081,10 +10357,10 @@
 			"daytimeGap": null
 		},
 		"KV-HNN": {
-			"trainsPerDay": 3,
+			"trainsPerDay": 4,
 			"firstDeparture": "04.48",
-			"lastDeparture": "06.27",
-			"medianDuration": 61,
+			"lastDeparture": "12.26",
+			"medianDuration": 65,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 61
@@ -10110,20 +10386,20 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 16,
-				"Z": 16
+				"Z": 14
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KV-KÄP": {
 			"trainsPerDay": 2,
-			"firstDeparture": "12.45",
+			"firstDeparture": "12.26",
 			"lastDeparture": "18.31",
-			"medianDuration": 136,
+			"medianDuration": 120,
 			"lines": ["V"],
 			"lineDurations": {
-				"V": 136
+				"V": 81
 			},
-			"daytimeGap": 346
+			"daytimeGap": 365
 		},
 		"KV-KE": {
 			"trainsPerDay": 3,
@@ -10155,9 +10431,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 6,
-				"Z": 6
+				"Z": 5
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KV-KTA": {
 			"trainsPerDay": 9,
@@ -10200,9 +10476,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 44,
-				"Z": 44
+				"Z": 42
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KV-MKI": {
 			"trainsPerDay": 9,
@@ -10216,10 +10492,10 @@
 			"daytimeGap": 67
 		},
 		"KV-MLÄ": {
-			"trainsPerDay": 3,
+			"trainsPerDay": 4,
 			"firstDeparture": "04.48",
-			"lastDeparture": "06.27",
-			"medianDuration": 74,
+			"lastDeparture": "12.26",
+			"medianDuration": 76,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 74
@@ -10234,9 +10510,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 32,
-				"Z": 32
+				"Z": 30
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KV-PSL": {
 			"trainsPerDay": 3,
@@ -10290,9 +10566,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 28,
-				"Z": 28
+				"Z": 27
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KV-VLH": {
 			"trainsPerDay": 8,
@@ -10302,9 +10578,9 @@
 			"lines": ["O", "Z"],
 			"lineDurations": {
 				"O": 37,
-				"Z": 37
+				"Z": 35
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"KVH-EPO": {
 			"trainsPerDay": 75,
@@ -10529,9 +10805,9 @@
 			"daytimeGap": null
 		},
 		"KVY-HKH": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 2,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10541,9 +10817,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-HKI": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 25,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10553,9 +10829,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-KÄP": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 17,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10565,7 +10841,7 @@
 			"daytimeGap": 10
 		},
 		"KVY-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.05",
 			"lastDeparture": "02.17",
 			"medianDuration": 10,
@@ -10577,7 +10853,7 @@
 			"daytimeGap": 10
 		},
 		"KVY-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.05",
 			"lastDeparture": "02.17",
 			"medianDuration": 4,
@@ -10589,9 +10865,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-ML": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 10,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10601,9 +10877,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-OLK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 15,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10613,9 +10889,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-PLA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 6,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10625,9 +10901,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-PMK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 12,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10637,9 +10913,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-PSL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 20,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10649,7 +10925,7 @@
 			"daytimeGap": 10
 		},
 		"KVY-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.05",
 			"lastDeparture": "02.17",
 			"medianDuration": 1,
@@ -10661,7 +10937,7 @@
 			"daytimeGap": 10
 		},
 		"KVY-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.05",
 			"lastDeparture": "02.17",
 			"medianDuration": 6,
@@ -10673,9 +10949,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-TKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 4,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10685,9 +10961,9 @@
 			"daytimeGap": 10
 		},
 		"KVY-TNA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.14",
-			"lastDeparture": "03.50",
+			"lastDeparture": "03.42",
 			"medianDuration": 8,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -10716,7 +10992,7 @@
 			"lineDurations": {
 				"O": 52
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KY-KLN": {
 			"trainsPerDay": 9,
@@ -10738,7 +11014,7 @@
 			"lineDurations": {
 				"O": 42
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KY-KTA": {
 			"trainsPerDay": 9,
@@ -10782,7 +11058,7 @@
 			"lineDurations": {
 				"O": 80
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KY-MKI": {
 			"trainsPerDay": 9,
@@ -10804,7 +11080,7 @@
 			"lineDurations": {
 				"O": 68
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KY-PTI": {
 			"trainsPerDay": 9,
@@ -10837,7 +11113,7 @@
 			"lineDurations": {
 				"O": 64
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"KY-VLH": {
 			"trainsPerDay": 4,
@@ -10848,7 +11124,7 @@
 			"lineDurations": {
 				"O": 73
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"LAA-HK": {
 			"trainsPerDay": 16,
@@ -10928,7 +11204,7 @@
 			"daytimeGap": 60
 		},
 		"LEN-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 2,
@@ -10950,7 +11226,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.52",
 			"lastDeparture": "01.22",
 			"medianDuration": 29,
@@ -10959,10 +11235,10 @@
 				"I": 34,
 				"P": 29
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"LEN-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 24,
@@ -10973,7 +11249,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 26,
@@ -10984,7 +11260,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 19,
@@ -11006,7 +11282,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 6,
@@ -11028,7 +11304,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 14,
@@ -11050,7 +11326,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 17,
@@ -11061,7 +11337,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 12,
@@ -11072,7 +11348,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 15,
@@ -11116,7 +11392,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 21,
@@ -11127,7 +11403,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.52",
 			"lastDeparture": "01.22",
 			"medianDuration": 24,
@@ -11136,7 +11412,7 @@
 				"I": 28,
 				"P": 24
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"LEN-TKL": {
 			"trainsPerDay": 111,
@@ -11161,7 +11437,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 9,
@@ -11172,7 +11448,7 @@
 			"daytimeGap": 10
 		},
 		"LEN-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.04",
 			"lastDeparture": "00.04",
 			"medianDuration": 10,
@@ -11241,10 +11517,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 63,
+			"medianDuration": 66,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 63
+				"O": 66
 			},
 			"daytimeGap": 372
 		},
@@ -11269,7 +11545,7 @@
 				"O": 28,
 				"Z": 27
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LH-KE": {
 			"trainsPerDay": 20,
@@ -11286,10 +11562,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 82,
+			"medianDuration": 85,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 82
+				"O": 85
 			},
 			"daytimeGap": 372
 		},
@@ -11303,16 +11579,16 @@
 				"O": 38,
 				"Z": 37
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LH-KTA": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 90,
+			"medianDuration": 93,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 90
+				"O": 93
 			},
 			"daytimeGap": 372
 		},
@@ -11320,10 +11596,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 92,
+			"medianDuration": 95,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 92
+				"O": 95
 			},
 			"daytimeGap": 372
 		},
@@ -11337,16 +11613,16 @@
 				"O": 43,
 				"Z": 43
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LH-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 78,
+			"medianDuration": 81,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 78
+				"O": 81
 			},
 			"daytimeGap": 372
 		},
@@ -11365,10 +11641,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 55,
+			"medianDuration": 58,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 55
+				"O": 58
 			},
 			"daytimeGap": 372
 		},
@@ -11404,7 +11680,7 @@
 				"O": 12,
 				"Z": 11
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LH-OI": {
 			"trainsPerDay": 16,
@@ -11432,10 +11708,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 86,
+			"medianDuration": 89,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 86
+				"O": 89
 			},
 			"daytimeGap": 372
 		},
@@ -11465,10 +11741,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.08",
 			"lastDeparture": "19.30",
-			"medianDuration": 74,
+			"medianDuration": 77,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 74
+				"O": 77
 			},
 			"daytimeGap": 372
 		},
@@ -11482,7 +11758,7 @@
 				"O": 16,
 				"Z": 15
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LH-VLH": {
 			"trainsPerDay": 8,
@@ -11494,10 +11770,10 @@
 				"O": 8,
 				"Z": 7
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"LNÄ-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 5,
@@ -11519,7 +11795,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.55",
 			"lastDeparture": "01.25",
 			"medianDuration": 26,
@@ -11531,7 +11807,7 @@
 			"daytimeGap": 5
 		},
 		"LNÄ-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 27,
@@ -11542,7 +11818,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 29,
@@ -11553,7 +11829,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 23,
@@ -11575,7 +11851,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 10,
@@ -11586,7 +11862,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 3,
@@ -11597,7 +11873,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 17,
@@ -11619,7 +11895,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 21,
@@ -11630,7 +11906,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 15,
@@ -11641,7 +11917,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 19,
@@ -11685,7 +11961,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 25,
@@ -11696,7 +11972,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.55",
 			"lastDeparture": "01.25",
 			"medianDuration": 21,
@@ -11730,7 +12006,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 12,
@@ -11741,7 +12017,7 @@
 			"daytimeGap": 10
 		},
 		"LNÄ-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.00",
 			"lastDeparture": "00.00",
 			"medianDuration": 14,
@@ -11774,7 +12050,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.36",
 			"lastDeparture": "01.06",
 			"medianDuration": 44,
@@ -11783,10 +12059,10 @@
 				"I": 20,
 				"P": 44
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"LOH-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 10,
@@ -11797,7 +12073,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 12,
@@ -11808,7 +12084,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 5,
@@ -11874,7 +12150,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 3,
@@ -11896,7 +12172,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 1,
@@ -11940,7 +12216,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.18",
 			"lastDeparture": "00.18",
 			"medianDuration": 7,
@@ -11951,7 +12227,7 @@
 			"daytimeGap": 10
 		},
 		"LOH-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.36",
 			"lastDeparture": "01.06",
 			"medianDuration": 39,
@@ -11960,7 +12236,7 @@
 				"I": 14,
 				"P": 39
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"LOH-TKL": {
 			"trainsPerDay": 111,
@@ -12095,7 +12371,7 @@
 			"daytimeGap": 120
 		},
 		"LPÄ-NOA": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.23",
 			"lastDeparture": "20.20",
 			"medianDuration": 35,
@@ -12173,7 +12449,7 @@
 			"daytimeGap": 120
 		},
 		"LPÄ-TL": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 12,
@@ -12185,7 +12461,7 @@
 			"daytimeGap": 60
 		},
 		"LPÄ-TPE": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.23",
 			"lastDeparture": "00.43",
 			"medianDuration": 12,
@@ -12194,10 +12470,10 @@
 				"M": 15,
 				"R": 12
 			},
-			"daytimeGap": 57
+			"daytimeGap": 67
 		},
 		"LPÄ-TSO": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.23",
 			"lastDeparture": "20.20",
 			"medianDuration": 29,
@@ -12220,7 +12496,7 @@
 			"daytimeGap": 120
 		},
 		"LPÄ-VIA": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 7,
@@ -13336,7 +13612,7 @@
 			"lineDurations": {
 				"O": 29
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"MKI-KLN": {
 			"trainsPerDay": 9,
@@ -13358,7 +13634,7 @@
 			"lineDurations": {
 				"O": 19
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"MKI-KTA": {
 			"trainsPerDay": 9,
@@ -13413,7 +13689,7 @@
 			"lineDurations": {
 				"O": 57
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"MKI-NSL": {
 			"trainsPerDay": 4,
@@ -13424,7 +13700,7 @@
 			"lineDurations": {
 				"O": 45
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"MKI-PTI": {
 			"trainsPerDay": 9,
@@ -13457,7 +13733,7 @@
 			"lineDurations": {
 				"O": 41
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"MKI-VLH": {
 			"trainsPerDay": 4,
@@ -13468,10 +13744,10 @@
 			"lineDurations": {
 				"O": 50
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"ML-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 16,
@@ -13482,7 +13758,7 @@
 			"daytimeGap": 10
 		},
 		"ML-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.49",
 			"lastDeparture": "02.05",
 			"medianDuration": 8,
@@ -13495,9 +13771,9 @@
 			"daytimeGap": 5
 		},
 		"ML-HKI": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.02",
-			"lastDeparture": "01.37",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.25",
+			"lastDeparture": "03.54",
 			"medianDuration": 14,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -13509,7 +13785,7 @@
 			"daytimeGap": 3
 		},
 		"ML-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 38,
@@ -13520,7 +13796,7 @@
 			"daytimeGap": 10
 		},
 		"ML-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 41,
@@ -13531,7 +13807,7 @@
 			"daytimeGap": 10
 		},
 		"ML-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 34,
@@ -13543,8 +13819,8 @@
 		},
 		"ML-KÄP": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.02",
-			"lastDeparture": "01.37",
+			"firstDeparture": "04.25",
+			"lastDeparture": "03.54",
 			"medianDuration": 6,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -13555,7 +13831,7 @@
 			"daytimeGap": 5
 		},
 		"ML-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.54",
 			"lastDeparture": "02.05",
 			"medianDuration": 21,
@@ -13567,7 +13843,7 @@
 			"daytimeGap": 10
 		},
 		"ML-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.54",
 			"lastDeparture": "02.05",
 			"medianDuration": 15,
@@ -13579,7 +13855,7 @@
 			"daytimeGap": 10
 		},
 		"ML-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 21,
@@ -13590,7 +13866,7 @@
 			"daytimeGap": 10
 		},
 		"ML-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.54",
 			"lastDeparture": "02.05",
 			"medianDuration": 11,
@@ -13602,7 +13878,7 @@
 			"daytimeGap": 10
 		},
 		"ML-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 14,
@@ -13613,7 +13889,7 @@
 			"daytimeGap": 10
 		},
 		"ML-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 11,
@@ -13624,7 +13900,7 @@
 			"daytimeGap": 10
 		},
 		"ML-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 28,
@@ -13635,7 +13911,7 @@
 			"daytimeGap": 10
 		},
 		"ML-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 32,
@@ -13646,7 +13922,7 @@
 			"daytimeGap": 10
 		},
 		"ML-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 27,
@@ -13657,7 +13933,7 @@
 			"daytimeGap": 10
 		},
 		"ML-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 30,
@@ -13669,8 +13945,8 @@
 		},
 		"ML-OLK": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.02",
-			"lastDeparture": "01.37",
+			"firstDeparture": "04.25",
+			"lastDeparture": "03.54",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -13695,8 +13971,8 @@
 		},
 		"ML-PMK": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.02",
-			"lastDeparture": "01.37",
+			"firstDeparture": "04.25",
+			"lastDeparture": "03.54",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -13707,7 +13983,7 @@
 			"daytimeGap": 5
 		},
 		"ML-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 36,
@@ -13718,9 +13994,9 @@
 			"daytimeGap": 10
 		},
 		"ML-PSL": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.02",
-			"lastDeparture": "01.37",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.25",
+			"lastDeparture": "03.54",
 			"medianDuration": 9,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -13732,7 +14008,7 @@
 			"daytimeGap": 3
 		},
 		"ML-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.54",
 			"lastDeparture": "02.05",
 			"medianDuration": 12,
@@ -13744,7 +14020,7 @@
 			"daytimeGap": 10
 		},
 		"ML-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.54",
 			"lastDeparture": "02.05",
 			"medianDuration": 17,
@@ -13782,7 +14058,7 @@
 			"daytimeGap": 5
 		},
 		"ML-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 23,
@@ -13793,7 +14069,7 @@
 			"daytimeGap": 10
 		},
 		"ML-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.49",
 			"lastDeparture": "23.49",
 			"medianDuration": 25,
@@ -13804,7 +14080,7 @@
 			"daytimeGap": 10
 		},
 		"MLÄ-HAA": {
-			"trainsPerDay": 20,
+			"trainsPerDay": 21,
 			"firstDeparture": "04.46",
 			"lastDeparture": "23.38",
 			"medianDuration": 10,
@@ -13837,7 +14113,7 @@
 			"daytimeGap": 60
 		},
 		"MLÄ-HNN": {
-			"trainsPerDay": 18,
+			"trainsPerDay": 19,
 			"firstDeparture": "07.10",
 			"lastDeparture": "00.50",
 			"medianDuration": 11,
@@ -13871,14 +14147,14 @@
 		},
 		"MLÄ-KA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"firstDeparture": "16.15",
 			"lastDeparture": "00.50",
 			"medianDuration": 59,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 59
 			},
-			"daytimeGap": 60
+			"daytimeGap": 63
 		},
 		"MLÄ-KE": {
 			"trainsPerDay": 20,
@@ -13893,25 +14169,25 @@
 		},
 		"MLÄ-KRA": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"firstDeparture": "16.15",
 			"lastDeparture": "00.50",
 			"medianDuration": 69,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 69
 			},
-			"daytimeGap": 60
+			"daytimeGap": 63
 		},
 		"MLÄ-KV": {
-			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"trainsPerDay": 4,
+			"firstDeparture": "09.57",
 			"lastDeparture": "00.50",
 			"medianDuration": 75,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 75
 			},
-			"daytimeGap": 60
+			"daytimeGap": 378
 		},
 		"MLA-LAA": {
 			"trainsPerDay": 18,
@@ -13948,14 +14224,14 @@
 		},
 		"MLÄ-NSL": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"firstDeparture": "16.15",
 			"lastDeparture": "00.50",
 			"medianDuration": 43,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 43
 			},
-			"daytimeGap": 60
+			"daytimeGap": 63
 		},
 		"MLA-OI": {
 			"trainsPerDay": 16,
@@ -14003,25 +14279,25 @@
 		},
 		"MLÄ-UKÄ": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"firstDeparture": "16.15",
 			"lastDeparture": "00.50",
 			"medianDuration": 47,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 47
 			},
-			"daytimeGap": 60
+			"daytimeGap": 63
 		},
 		"MLÄ-VLH": {
 			"trainsPerDay": 3,
-			"firstDeparture": "16.18",
+			"firstDeparture": "16.15",
 			"lastDeparture": "00.50",
 			"medianDuration": 39,
 			"lines": ["Z"],
 			"lineDurations": {
 				"Z": 39
 			},
-			"daytimeGap": 60
+			"daytimeGap": 63
 		},
 		"MLO-AVP": {
 			"trainsPerDay": 111,
@@ -14046,7 +14322,7 @@
 			"daytimeGap": 10
 		},
 		"MLO-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.33",
 			"lastDeparture": "01.03",
 			"medianDuration": 48,
@@ -14055,10 +14331,10 @@
 				"I": 16,
 				"P": 48
 			},
-			"daytimeGap": 9
+			"daytimeGap": 1
 		},
 		"MLO-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.22",
 			"lastDeparture": "00.22",
 			"medianDuration": 6,
@@ -14069,7 +14345,7 @@
 			"daytimeGap": 10
 		},
 		"MLO-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.22",
 			"lastDeparture": "00.22",
 			"medianDuration": 8,
@@ -14080,7 +14356,7 @@
 			"daytimeGap": 10
 		},
 		"MLO-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.22",
 			"lastDeparture": "00.22",
 			"medianDuration": 2,
@@ -14212,7 +14488,7 @@
 			"daytimeGap": 10
 		},
 		"MLO-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.22",
 			"lastDeparture": "00.22",
 			"medianDuration": 4,
@@ -14223,7 +14499,7 @@
 			"daytimeGap": 10
 		},
 		"MLO-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.33",
 			"lastDeparture": "01.03",
 			"medianDuration": 43,
@@ -14232,7 +14508,7 @@
 				"I": 11,
 				"P": 43
 			},
-			"daytimeGap": 9
+			"daytimeGap": 1
 		},
 		"MLO-TKL": {
 			"trainsPerDay": 111,
@@ -14301,7 +14577,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.38",
 			"lastDeparture": "01.08",
 			"medianDuration": 43,
@@ -14310,10 +14586,10 @@
 				"I": 21,
 				"P": 43
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"MRL-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 11,
@@ -14324,7 +14600,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 13,
@@ -14335,7 +14611,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 7,
@@ -14390,7 +14666,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 1,
@@ -14412,7 +14688,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 5,
@@ -14423,7 +14699,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 3,
@@ -14467,7 +14743,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.16",
 			"lastDeparture": "00.16",
 			"medianDuration": 9,
@@ -14478,7 +14754,7 @@
 			"daytimeGap": 10
 		},
 		"MRL-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.38",
 			"lastDeparture": "01.08",
 			"medianDuration": 38,
@@ -14487,7 +14763,7 @@
 				"I": 16,
 				"P": 38
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"MRL-TKL": {
 			"trainsPerDay": 111,
@@ -14556,7 +14832,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.35",
 			"lastDeparture": "01.05",
 			"medianDuration": 46,
@@ -14568,7 +14844,7 @@
 			"daytimeGap": 5
 		},
 		"MYR-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.20",
 			"lastDeparture": "00.20",
 			"medianDuration": 8,
@@ -14579,7 +14855,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.20",
 			"lastDeparture": "00.20",
 			"medianDuration": 10,
@@ -14590,7 +14866,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.20",
 			"lastDeparture": "00.20",
 			"medianDuration": 4,
@@ -14667,7 +14943,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.20",
 			"lastDeparture": "00.20",
 			"medianDuration": 2,
@@ -14722,7 +14998,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.20",
 			"lastDeparture": "00.20",
 			"medianDuration": 6,
@@ -14733,7 +15009,7 @@
 			"daytimeGap": 10
 		},
 		"MYR-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.35",
 			"lastDeparture": "01.05",
 			"medianDuration": 41,
@@ -14811,7 +15087,7 @@
 			"daytimeGap": 660
 		},
 		"NOA-LPÄ": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.05",
 			"lastDeparture": "21.05",
 			"medianDuration": 34,
@@ -14820,7 +15096,7 @@
 				"M": 34,
 				"R": 34
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"NOA-PRL": {
 			"trainsPerDay": 2,
@@ -14856,7 +15132,7 @@
 			"daytimeGap": 660
 		},
 		"NOA-TL": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.05",
 			"lastDeparture": "21.05",
 			"medianDuration": 48,
@@ -14865,10 +15141,10 @@
 				"M": 48,
 				"R": 48
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"NOA-TPE": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "05.53",
 			"lastDeparture": "22.05",
 			"medianDuration": 15,
@@ -14880,7 +15156,7 @@
 			"daytimeGap": 60
 		},
 		"NOA-TSO": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "05.53",
 			"lastDeparture": "22.05",
 			"medianDuration": 7,
@@ -14903,7 +15179,7 @@
 			"daytimeGap": 660
 		},
 		"NOA-VIA": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.05",
 			"lastDeparture": "21.05",
 			"medianDuration": 42,
@@ -14912,16 +15188,16 @@
 				"M": 42,
 				"R": 42
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"NSL-HAA": {
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 53,
+			"medianDuration": 54,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 53
+				"Z": 54
 			},
 			"daytimeGap": null
 		},
@@ -14940,10 +15216,10 @@
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 28,
+			"medianDuration": 29,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 28
+				"Z": 29
 			},
 			"daytimeGap": null
 		},
@@ -14951,10 +15227,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 50,
+			"medianDuration": 53,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 50
+				"O": 53
 			},
 			"daytimeGap": 372
 		},
@@ -14968,16 +15244,16 @@
 				"O": 15,
 				"Z": 15
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"NSL-KE": {
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 61,
+			"medianDuration": 62,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 61
+				"Z": 62
 			},
 			"daytimeGap": null
 		},
@@ -14985,10 +15261,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 69,
+			"medianDuration": 72,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 69
+				"O": 72
 			},
 			"daytimeGap": 372
 		},
@@ -15002,20 +15278,9 @@
 				"O": 25,
 				"Z": 25
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"NSL-KTA": {
-			"trainsPerDay": 4,
-			"firstDeparture": "07.20",
-			"lastDeparture": "19.42",
-			"medianDuration": 77,
-			"lines": ["O"],
-			"lineDurations": {
-				"O": 77
-			},
-			"daytimeGap": 372
-		},
-		"NSL-KTS": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
@@ -15023,6 +15288,17 @@
 			"lines": ["O"],
 			"lineDurations": {
 				"O": 80
+			},
+			"daytimeGap": 372
+		},
+		"NSL-KTS": {
+			"trainsPerDay": 4,
+			"firstDeparture": "07.20",
+			"lastDeparture": "19.42",
+			"medianDuration": 83,
+			"lines": ["O"],
+			"lineDurations": {
+				"O": 83
 			},
 			"daytimeGap": 372
 		},
@@ -15036,16 +15312,16 @@
 				"O": 31,
 				"Z": 32
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"NSL-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 65,
+			"medianDuration": 68,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 65
+				"O": 68
 			},
 			"daytimeGap": 372
 		},
@@ -15059,16 +15335,16 @@
 				"O": 12,
 				"Z": 12
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"NSL-MKI": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 42,
+			"medianDuration": 45,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 42
+				"O": 45
 			},
 			"daytimeGap": 372
 		},
@@ -15076,10 +15352,10 @@
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 41,
+			"medianDuration": 42,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 41
+				"Z": 42
 			},
 			"daytimeGap": null
 		},
@@ -15087,10 +15363,10 @@
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 79,
+			"medianDuration": 80,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 79
+				"Z": 80
 			},
 			"daytimeGap": null
 		},
@@ -15098,10 +15374,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 74,
+			"medianDuration": 77,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 74
+				"O": 77
 			},
 			"daytimeGap": 372
 		},
@@ -15109,10 +15385,10 @@
 			"trainsPerDay": 3,
 			"firstDeparture": "05.15",
 			"lastDeparture": "06.59",
-			"medianDuration": 70,
+			"medianDuration": 71,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 70
+				"Z": 71
 			},
 			"daytimeGap": null
 		},
@@ -15120,10 +15396,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.20",
 			"lastDeparture": "19.42",
-			"medianDuration": 61,
+			"medianDuration": 64,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 61
+				"O": 64
 			},
 			"daytimeGap": 372
 		},
@@ -15137,7 +15413,7 @@
 				"O": 3,
 				"Z": 3
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"NSL-VLH": {
 			"trainsPerDay": 8,
@@ -15149,7 +15425,7 @@
 				"O": 5,
 				"Z": 4
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"OI-HK": {
 			"trainsPerDay": 16,
@@ -15229,7 +15505,7 @@
 			"daytimeGap": 60
 		},
 		"OLK-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 21,
@@ -15240,7 +15516,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.45",
 			"lastDeparture": "02.00",
 			"medianDuration": 13,
@@ -15253,9 +15529,9 @@
 			"daytimeGap": 5
 		},
 		"OLK-HKI": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.06",
-			"lastDeparture": "01.41",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.29",
+			"lastDeparture": "03.58",
 			"medianDuration": 10,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -15267,7 +15543,7 @@
 			"daytimeGap": 4
 		},
 		"OLK-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 43,
@@ -15278,7 +15554,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 45,
@@ -15289,7 +15565,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 39,
@@ -15301,8 +15577,8 @@
 		},
 		"OLK-KÄP": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.06",
-			"lastDeparture": "01.41",
+			"firstDeparture": "04.29",
+			"lastDeparture": "03.58",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -15313,7 +15589,7 @@
 			"daytimeGap": 5
 		},
 		"OLK-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.50",
 			"lastDeparture": "02.00",
 			"medianDuration": 25,
@@ -15325,7 +15601,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.50",
 			"lastDeparture": "02.00",
 			"medianDuration": 19,
@@ -15337,7 +15613,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 26,
@@ -15348,7 +15624,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.50",
 			"lastDeparture": "02.00",
 			"medianDuration": 15,
@@ -15360,7 +15636,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 19,
@@ -15371,7 +15647,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 16,
@@ -15382,7 +15658,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 33,
@@ -15406,7 +15682,7 @@
 			"daytimeGap": 5
 		},
 		"OLK-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 37,
@@ -15417,7 +15693,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 31,
@@ -15428,7 +15704,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 35,
@@ -15465,7 +15741,7 @@
 			"daytimeGap": 5
 		},
 		"OLK-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 41,
@@ -15476,9 +15752,9 @@
 			"daytimeGap": 10
 		},
 		"OLK-PSL": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.06",
-			"lastDeparture": "01.41",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.29",
+			"lastDeparture": "03.58",
 			"medianDuration": 5,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -15490,7 +15766,7 @@
 			"daytimeGap": 4
 		},
 		"OLK-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.50",
 			"lastDeparture": "02.00",
 			"medianDuration": 17,
@@ -15502,7 +15778,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.50",
 			"lastDeparture": "02.00",
 			"medianDuration": 22,
@@ -15540,7 +15816,7 @@
 			"daytimeGap": 5
 		},
 		"OLK-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 28,
@@ -15551,7 +15827,7 @@
 			"daytimeGap": 10
 		},
 		"OLK-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.45",
 			"lastDeparture": "23.45",
 			"medianDuration": 30,
@@ -15767,7 +16043,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 12,
@@ -15778,7 +16054,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.53",
 			"lastDeparture": "02.09",
 			"medianDuration": 4,
@@ -15791,9 +16067,9 @@
 			"daytimeGap": 5
 		},
 		"PLA-HKI": {
-			"trainsPerDay": 330,
+			"trainsPerDay": 331,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 18,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -15805,7 +16081,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 34,
@@ -15816,7 +16092,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 37,
@@ -15827,7 +16103,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 30,
@@ -15840,7 +16116,7 @@
 		"PLA-KÄP": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 10,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -15851,7 +16127,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.58",
 			"lastDeparture": "02.09",
 			"medianDuration": 17,
@@ -15863,7 +16139,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.58",
 			"lastDeparture": "02.09",
 			"medianDuration": 11,
@@ -15875,7 +16151,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 17,
@@ -15886,7 +16162,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.58",
 			"lastDeparture": "02.09",
 			"medianDuration": 7,
@@ -15898,7 +16174,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 10,
@@ -15909,7 +16185,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 7,
@@ -15920,7 +16196,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 24,
@@ -15933,7 +16209,7 @@
 		"PLA-ML": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -15944,7 +16220,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 28,
@@ -15955,7 +16231,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 23,
@@ -15966,7 +16242,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 26,
@@ -15979,7 +16255,7 @@
 		"PLA-OLK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 8,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -15992,7 +16268,7 @@
 		"PLA-PMK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 6,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -16003,7 +16279,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 32,
@@ -16014,9 +16290,9 @@
 			"daytimeGap": 10
 		},
 		"PLA-PSL": {
-			"trainsPerDay": 330,
+			"trainsPerDay": 331,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 13,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -16028,7 +16304,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.58",
 			"lastDeparture": "02.09",
 			"medianDuration": 8,
@@ -16040,7 +16316,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.58",
 			"lastDeparture": "02.09",
 			"medianDuration": 13,
@@ -16067,7 +16343,7 @@
 		"PLA-TNA": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.21",
-			"lastDeparture": "03.57",
+			"lastDeparture": "03.49",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -16078,7 +16354,7 @@
 			"daytimeGap": 5
 		},
 		"PLA-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 19,
@@ -16089,7 +16365,7 @@
 			"daytimeGap": 10
 		},
 		"PLA-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.53",
 			"lastDeparture": "23.53",
 			"medianDuration": 21,
@@ -16100,7 +16376,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 18,
@@ -16111,7 +16387,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.47",
 			"lastDeparture": "02.03",
 			"medianDuration": 10,
@@ -16124,9 +16400,9 @@
 			"daytimeGap": 5
 		},
 		"PMK-HKI": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.04",
-			"lastDeparture": "01.39",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.27",
+			"lastDeparture": "03.56",
 			"medianDuration": 12,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -16138,7 +16414,7 @@
 			"daytimeGap": 3
 		},
 		"PMK-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 40,
@@ -16149,7 +16425,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 43,
@@ -16160,7 +16436,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 36,
@@ -16172,8 +16448,8 @@
 		},
 		"PMK-KÄP": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.04",
-			"lastDeparture": "01.39",
+			"firstDeparture": "04.27",
+			"lastDeparture": "03.56",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -16184,7 +16460,7 @@
 			"daytimeGap": 5
 		},
 		"PMK-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.52",
 			"lastDeparture": "02.03",
 			"medianDuration": 23,
@@ -16196,7 +16472,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.52",
 			"lastDeparture": "02.03",
 			"medianDuration": 17,
@@ -16208,7 +16484,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 23,
@@ -16219,7 +16495,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.52",
 			"lastDeparture": "02.03",
 			"medianDuration": 13,
@@ -16231,7 +16507,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 16,
@@ -16242,7 +16518,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 13,
@@ -16253,7 +16529,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 30,
@@ -16277,7 +16553,7 @@
 			"daytimeGap": 5
 		},
 		"PMK-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 34,
@@ -16288,7 +16564,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 29,
@@ -16299,7 +16575,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 32,
@@ -16311,8 +16587,8 @@
 		},
 		"PMK-OLK": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.04",
-			"lastDeparture": "01.39",
+			"firstDeparture": "04.27",
+			"lastDeparture": "03.56",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -16336,7 +16612,7 @@
 			"daytimeGap": 5
 		},
 		"PMK-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 38,
@@ -16347,9 +16623,9 @@
 			"daytimeGap": 10
 		},
 		"PMK-PSL": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.04",
-			"lastDeparture": "01.39",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.27",
+			"lastDeparture": "03.56",
 			"medianDuration": 7,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -16361,7 +16637,7 @@
 			"daytimeGap": 3
 		},
 		"PMK-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.52",
 			"lastDeparture": "02.03",
 			"medianDuration": 14,
@@ -16373,7 +16649,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.52",
 			"lastDeparture": "02.03",
 			"medianDuration": 19,
@@ -16411,7 +16687,7 @@
 			"daytimeGap": 5
 		},
 		"PMK-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 25,
@@ -16422,7 +16698,7 @@
 			"daytimeGap": 10
 		},
 		"PMK-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.47",
 			"lastDeparture": "23.47",
 			"medianDuration": 27,
@@ -16455,7 +16731,7 @@
 			"daytimeGap": 10
 		},
 		"POH-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.29",
 			"lastDeparture": "00.59",
 			"medianDuration": 52,
@@ -16464,10 +16740,10 @@
 				"I": 12,
 				"P": 52
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"POH-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.26",
 			"lastDeparture": "00.26",
 			"medianDuration": 2,
@@ -16478,7 +16754,7 @@
 			"daytimeGap": 10
 		},
 		"POH-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.26",
 			"lastDeparture": "00.26",
 			"medianDuration": 4,
@@ -16632,7 +16908,7 @@
 			"daytimeGap": 10
 		},
 		"POH-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.29",
 			"lastDeparture": "00.59",
 			"medianDuration": 47,
@@ -16641,7 +16917,7 @@
 				"I": 7,
 				"P": 47
 			},
-			"daytimeGap": 7
+			"daytimeGap": 3
 		},
 		"POH-TKL": {
 			"trainsPerDay": 111,
@@ -16920,7 +17196,7 @@
 			"daytimeGap": 30
 		},
 		"PSL-AVP": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 26,
@@ -16929,7 +17205,7 @@
 				"I": 26,
 				"P": 26
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-DRA": {
 			"trainsPerDay": 2,
@@ -16969,7 +17245,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-HKH": {
-			"trainsPerDay": 329,
+			"trainsPerDay": 330,
 			"firstDeparture": "04.22",
 			"lastDeparture": "01.55",
 			"medianDuration": 18,
@@ -16983,8 +17259,8 @@
 			"daytimeGap": 3
 		},
 		"PSL-HKI": {
-			"trainsPerDay": 781,
-			"firstDeparture": "04.12",
+			"trainsPerDay": 783,
+			"firstDeparture": "04.04",
 			"lastDeparture": "01.46",
 			"medianDuration": 5,
 			"lines": [
@@ -17065,7 +17341,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-HPL": {
-			"trainsPerDay": 388,
+			"trainsPerDay": 389,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 4,
@@ -17083,14 +17359,15 @@
 			"daytimeGap": 3
 		},
 		"PSL-HY": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.25",
-			"lastDeparture": "23.45",
+			"lastDeparture": "01.55",
 			"medianDuration": 41,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 36,
-				"R": 41
+				"R": 41,
+				"T": 59
 			},
 			"daytimeGap": 30
 		},
@@ -17106,7 +17383,7 @@
 			"daytimeGap": 436
 		},
 		"PSL-ILA": {
-			"trainsPerDay": 311,
+			"trainsPerDay": 312,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 2,
@@ -17131,13 +17408,14 @@
 			"daytimeGap": 120
 		},
 		"PSL-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.25",
-			"lastDeparture": "23.45",
+			"lastDeparture": "01.55",
 			"medianDuration": 34,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 34
+				"R": 34,
+				"T": 51
 			},
 			"daytimeGap": 30
 		},
@@ -17178,7 +17456,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-KAN": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 8,
@@ -17187,7 +17465,7 @@
 				"I": 44,
 				"P": 8
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-KÄP": {
 			"trainsPerDay": 330,
@@ -17204,7 +17482,7 @@
 			"daytimeGap": 3
 		},
 		"PSL-KE": {
-			"trainsPerDay": 171,
+			"trainsPerDay": 170,
 			"firstDeparture": "04.25",
 			"lastDeparture": "01.55",
 			"medianDuration": 30,
@@ -17309,7 +17587,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.45",
 			"lastDeparture": "01.55",
 			"medianDuration": 24,
@@ -17321,7 +17599,7 @@
 			"daytimeGap": 10
 		},
 		"PSL-KTÖ": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 21,
@@ -17330,7 +17608,7 @@
 				"I": 31,
 				"P": 21
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-KV": {
 			"trainsPerDay": 3,
@@ -17357,7 +17635,7 @@
 			"daytimeGap": 15
 		},
 		"PSL-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.45",
 			"lastDeparture": "01.55",
 			"medianDuration": 20,
@@ -17369,7 +17647,7 @@
 			"daytimeGap": 10
 		},
 		"PSL-LEN": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 29,
@@ -17378,7 +17656,7 @@
 				"I": 24,
 				"P": 29
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-LH": {
 			"trainsPerDay": 18,
@@ -17392,7 +17670,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-LNÄ": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 33,
@@ -17401,10 +17679,10 @@
 				"I": 20,
 				"P": 33
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-LOH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 14,
@@ -17413,7 +17691,7 @@
 				"I": 38,
 				"P": 14
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-LPÄ": {
 			"trainsPerDay": 10,
@@ -17505,7 +17783,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-MLO": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 10,
@@ -17514,10 +17792,10 @@
 				"I": 42,
 				"P": 10
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-MRL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 15,
@@ -17526,10 +17804,10 @@
 				"I": 36,
 				"P": 15
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-MYR": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 12,
@@ -17538,7 +17816,7 @@
 				"I": 40,
 				"P": 12
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-NSL": {
 			"trainsPerDay": 3,
@@ -17606,7 +17884,7 @@
 			"daytimeGap": 3
 		},
 		"PSL-POH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 6,
@@ -17615,7 +17893,7 @@
 				"I": 46,
 				"P": 6
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-PRL": {
 			"trainsPerDay": 10,
@@ -17629,19 +17907,20 @@
 			"daytimeGap": 120
 		},
 		"PSL-RI": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.25",
-			"lastDeparture": "23.45",
+			"lastDeparture": "01.55",
 			"medianDuration": 50,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 45,
-				"R": 50
+				"R": 50,
+				"T": 70
 			},
 			"daytimeGap": 30
 		},
 		"PSL-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.45",
 			"lastDeparture": "01.55",
 			"medianDuration": 22,
@@ -17665,18 +17944,19 @@
 			"daytimeGap": 120
 		},
 		"PSL-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.25",
-			"lastDeparture": "23.45",
+			"lastDeparture": "01.55",
 			"medianDuration": 28,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 28
+				"R": 28,
+				"T": 44
 			},
 			"daytimeGap": 30
 		},
 		"PSL-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.45",
 			"lastDeparture": "01.55",
 			"medianDuration": 27,
@@ -17835,7 +18115,7 @@
 			"daytimeGap": 60
 		},
 		"PSL-VEH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 19,
@@ -17844,7 +18124,7 @@
 				"I": 33,
 				"P": 19
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-VIA": {
 			"trainsPerDay": 10,
@@ -17858,7 +18138,7 @@
 			"daytimeGap": 120
 		},
 		"PSL-VKS": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.22",
 			"lastDeparture": "00.52",
 			"medianDuration": 17,
@@ -17867,7 +18147,7 @@
 				"I": 35,
 				"P": 17
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"PSL-VLH": {
 			"trainsPerDay": 3,
@@ -17912,7 +18192,7 @@
 			"lineDurations": {
 				"O": 59
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"PTI-KLN": {
 			"trainsPerDay": 9,
@@ -17934,7 +18214,7 @@
 			"lineDurations": {
 				"O": 49
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"PTI-KTA": {
 			"trainsPerDay": 9,
@@ -17989,7 +18269,7 @@
 			"lineDurations": {
 				"O": 88
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"PTI-MKI": {
 			"trainsPerDay": 9,
@@ -18011,7 +18291,7 @@
 			"lineDurations": {
 				"O": 75
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"PTI-TSL": {
 			"trainsPerDay": 9,
@@ -18033,7 +18313,7 @@
 			"lineDurations": {
 				"O": 72
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"PTI-VLH": {
 			"trainsPerDay": 4,
@@ -18044,10 +18324,10 @@
 			"lineDurations": {
 				"O": 80
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"RI-AIN": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 26,
@@ -18069,8 +18349,19 @@
 			},
 			"daytimeGap": 60
 		},
+		"RI-HKH": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 50,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 50
+			},
+			"daytimeGap": null
+		},
 		"RI-HKI": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 54,
@@ -18130,20 +18421,19 @@
 			"daytimeGap": 120
 		},
 		"RI-JK": {
-			"trainsPerDay": 43,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 14,
-			"lines": ["R", "T", "V"],
+			"lines": ["R", "T"],
 			"lineDurations": {
 				"R": 14,
-				"T": 17,
-				"V": 11
+				"T": 17
 			},
 			"daytimeGap": 30
 		},
 		"RI-JP": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 23,
@@ -18166,8 +18456,20 @@
 			},
 			"daytimeGap": 60
 		},
+		"RI-KÄP": {
+			"trainsPerDay": 3,
+			"firstDeparture": "10.30",
+			"lastDeparture": "03.55",
+			"medianDuration": 66,
+			"lines": ["T", "V"],
+			"lineDurations": {
+				"T": 66,
+				"V": 44
+			},
+			"daytimeGap": null
+		},
 		"RI-KE": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 31,
@@ -18178,6 +18480,28 @@
 				"T": 36
 			},
 			"daytimeGap": 30
+		},
+		"RI-KRS": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 43,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 43
+			},
+			"daytimeGap": null
+		},
+		"RI-KVY": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 47,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 47
+			},
+			"daytimeGap": null
 		},
 		"RI-LAA": {
 			"trainsPerDay": 18,
@@ -18212,6 +18536,17 @@
 			},
 			"daytimeGap": 120
 		},
+		"RI-ML": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 59,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 59
+			},
+			"daytimeGap": null
+		},
 		"RI-MLA": {
 			"trainsPerDay": 18,
 			"firstDeparture": "04.39",
@@ -18245,6 +18580,39 @@
 			},
 			"daytimeGap": 60
 		},
+		"RI-OLK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 63,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 63
+			},
+			"daytimeGap": null
+		},
+		"RI-PLA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 54,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 54
+			},
+			"daytimeGap": null
+		},
+		"RI-PMK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 61,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 61
+			},
+			"daytimeGap": null
+		},
 		"RI-PRL": {
 			"trainsPerDay": 12,
 			"firstDeparture": "05.20",
@@ -18257,7 +18625,7 @@
 			"daytimeGap": 120
 		},
 		"RI-PSL": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 49,
@@ -18268,6 +18636,17 @@
 				"T": 69
 			},
 			"daytimeGap": 30
+		},
+		"RI-RKL": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 45,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 45
+			},
+			"daytimeGap": null
 		},
 		"RI-RY": {
 			"trainsPerDay": 14,
@@ -18282,7 +18661,7 @@
 			"daytimeGap": 120
 		},
 		"RI-SAU": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 20,
@@ -18293,8 +18672,19 @@
 			},
 			"daytimeGap": 30
 		},
+		"RI-SAV": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 40,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 40
+			},
+			"daytimeGap": null
+		},
 		"RI-TKL": {
-			"trainsPerDay": 42,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.55",
 			"lastDeparture": "03.55",
 			"medianDuration": 40,
@@ -18316,6 +18706,17 @@
 				"R": 46
 			},
 			"daytimeGap": 120
+		},
+		"RI-TNA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "02.55",
+			"lastDeparture": "03.55",
+			"medianDuration": 57,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 57
+			},
+			"daytimeGap": null
 		},
 		"RI-TPE": {
 			"trainsPerDay": 12,
@@ -18363,9 +18764,9 @@
 			"daytimeGap": 120
 		},
 		"RKL-HKH": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 4,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18375,9 +18776,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-HKI": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 26,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18387,9 +18788,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-KÄP": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 19,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18399,7 +18800,7 @@
 			"daytimeGap": 10
 		},
 		"RKL-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.07",
 			"lastDeparture": "02.19",
 			"medianDuration": 8,
@@ -18411,7 +18812,7 @@
 			"daytimeGap": 10
 		},
 		"RKL-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.07",
 			"lastDeparture": "02.19",
 			"medianDuration": 2,
@@ -18423,9 +18824,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-KVY": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 1,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18435,9 +18836,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-ML": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 12,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18447,9 +18848,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-OLK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 17,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18459,9 +18860,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-PLA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 8,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18471,9 +18872,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-PMK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 14,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18483,9 +18884,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-PSL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 22,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18495,7 +18896,7 @@
 			"daytimeGap": 10
 		},
 		"RKL-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.07",
 			"lastDeparture": "02.19",
 			"medianDuration": 5,
@@ -18507,9 +18908,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-TKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 6,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18519,9 +18920,9 @@
 			"daytimeGap": 10
 		},
 		"RKL-TNA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.12",
-			"lastDeparture": "03.48",
+			"lastDeparture": "03.40",
 			"medianDuration": 10,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18760,9 +19161,9 @@
 			"daytimeGap": 120
 		},
 		"SAU-AIN": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
 			"medianDuration": 6,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18771,10 +19172,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"SAU-HKI": {
-			"trainsPerDay": 41,
+		"SAU-HKH": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
+			"medianDuration": 25,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 25
+			},
+			"daytimeGap": null
+		},
+		"SAU-HKI": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
 			"medianDuration": 34,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18795,13 +19207,14 @@
 			"daytimeGap": 120
 		},
 		"SAU-HY": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.53",
-			"lastDeparture": "00.13",
+			"lastDeparture": "02.40",
 			"medianDuration": 13,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 13
+				"R": 13,
+				"T": 15
 			},
 			"daytimeGap": 30
 		},
@@ -18817,20 +19230,21 @@
 			"daytimeGap": 120
 		},
 		"SAU-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.53",
-			"lastDeparture": "00.13",
+			"lastDeparture": "02.40",
 			"medianDuration": 6,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 6
+				"R": 6,
+				"T": 7
 			},
 			"daytimeGap": 30
 		},
 		"SAU-JP": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
 			"medianDuration": 3,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18839,10 +19253,21 @@
 			},
 			"daytimeGap": 30
 		},
-		"SAU-KE": {
-			"trainsPerDay": 41,
+		"SAU-KÄP": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
+			"medianDuration": 41,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 41
+			},
+			"daytimeGap": null
+		},
+		"SAU-KE": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
 			"medianDuration": 11,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18850,6 +19275,28 @@
 				"T": 11
 			},
 			"daytimeGap": 30
+		},
+		"SAU-KRS": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 18,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 18
+			},
+			"daytimeGap": null
+		},
+		"SAU-KVY": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 22,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 22
+			},
+			"daytimeGap": null
 		},
 		"SAU-LPÄ": {
 			"trainsPerDay": 10,
@@ -18861,6 +19308,50 @@
 				"R": 90
 			},
 			"daytimeGap": 120
+		},
+		"SAU-ML": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 34,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 34
+			},
+			"daytimeGap": null
+		},
+		"SAU-OLK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 38,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 38
+			},
+			"daytimeGap": null
+		},
+		"SAU-PLA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 29,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 29
+			},
+			"daytimeGap": null
+		},
+		"SAU-PMK": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 36,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 36
+			},
+			"daytimeGap": null
 		},
 		"SAU-PRL": {
 			"trainsPerDay": 10,
@@ -18874,9 +19365,9 @@
 			"daytimeGap": 120
 		},
 		"SAU-PSL": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
 			"medianDuration": 29,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18886,15 +19377,27 @@
 			"daytimeGap": 30
 		},
 		"SAU-RI": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.53",
-			"lastDeparture": "00.13",
+			"lastDeparture": "02.40",
 			"medianDuration": 22,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 22
+				"R": 22,
+				"T": 25
 			},
 			"daytimeGap": 30
+		},
+		"SAU-RKL": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 20,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 20
+			},
+			"daytimeGap": null
 		},
 		"SAU-RY": {
 			"trainsPerDay": 10,
@@ -18907,10 +19410,21 @@
 			},
 			"daytimeGap": 120
 		},
-		"SAU-TKL": {
-			"trainsPerDay": 41,
+		"SAU-SAV": {
+			"trainsPerDay": 2,
 			"firstDeparture": "04.20",
-			"lastDeparture": "00.15",
+			"lastDeparture": "03.20",
+			"medianDuration": 15,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 15
+			},
+			"daytimeGap": null
+		},
+		"SAU-TKL": {
+			"trainsPerDay": 42,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
 			"medianDuration": 20,
 			"lines": ["R", "T"],
 			"lineDurations": {
@@ -18929,6 +19443,17 @@
 				"R": 78
 			},
 			"daytimeGap": 120
+		},
+		"SAU-TNA": {
+			"trainsPerDay": 2,
+			"firstDeparture": "04.20",
+			"lastDeparture": "03.20",
+			"medianDuration": 32,
+			"lines": ["T"],
+			"lineDurations": {
+				"T": 32
+			},
+			"daytimeGap": null
 		},
 		"SAU-TPE": {
 			"trainsPerDay": 10,
@@ -18964,9 +19489,9 @@
 			"daytimeGap": 120
 		},
 		"SAV-HKH": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 9,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18976,9 +19501,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-HKI": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 31,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -18988,9 +19513,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-KÄP": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 24,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19000,7 +19525,7 @@
 			"daytimeGap": 10
 		},
 		"SAV-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.12",
 			"lastDeparture": "02.25",
 			"medianDuration": 3,
@@ -19012,9 +19537,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-KRS": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 2,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19024,9 +19549,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-KVY": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 6,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19036,9 +19561,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-ML": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 17,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19048,9 +19573,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-OLK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 22,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19060,9 +19585,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-PLA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 13,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19072,9 +19597,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-PMK": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 19,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19084,9 +19609,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-PSL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 27,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19096,9 +19621,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-RKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 5,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19108,9 +19633,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-TKL": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 11,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19120,9 +19645,9 @@
 			"daytimeGap": 10
 		},
 		"SAV-TNA": {
-			"trainsPerDay": 112,
+			"trainsPerDay": 111,
 			"firstDeparture": "04.07",
-			"lastDeparture": "03.43",
+			"lastDeparture": "03.35",
 			"medianDuration": 15,
 			"lines": ["K", "T"],
 			"lineDurations": {
@@ -19713,7 +20238,7 @@
 			"daytimeGap": 30
 		},
 		"TKL-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 10,
@@ -19735,7 +20260,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.12",
 			"medianDuration": 2,
@@ -19750,9 +20275,9 @@
 		"TKL-HKI": {
 			"trainsPerDay": 392,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 20,
-			"lines": ["D", "I", "K", "P", "R", "T", "V", "Z"],
+			"lines": ["D", "I", "K", "P", "R", "T", "Z"],
 			"lineDurations": {
 				"D": 14,
 				"I": 42,
@@ -19760,7 +20285,6 @@
 				"P": 20,
 				"R": 14,
 				"T": 22,
-				"V": 17,
 				"Z": 14
 			},
 			"daytimeGap": 4
@@ -19789,7 +20313,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 32,
@@ -19800,19 +20324,20 @@
 			"daytimeGap": 10
 		},
 		"TKL-HY": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.34",
-			"lastDeparture": "23.54",
+			"lastDeparture": "02.12",
 			"medianDuration": 32,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 27,
-				"R": 32
+				"R": 32,
+				"T": 43
 			},
 			"daytimeGap": 30
 		},
 		"TKL-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 34,
@@ -19834,13 +20359,14 @@
 			"daytimeGap": 120
 		},
 		"TKL-JK": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.34",
-			"lastDeparture": "23.54",
+			"lastDeparture": "02.12",
 			"medianDuration": 25,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 25
+				"R": 25,
+				"T": 35
 			},
 			"daytimeGap": 30
 		},
@@ -19869,7 +20395,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 28,
@@ -19882,7 +20408,7 @@
 		"TKL-KÄP": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 12,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -19893,7 +20419,7 @@
 			"daytimeGap": 5
 		},
 		"TKL-KE": {
-			"trainsPerDay": 171,
+			"trainsPerDay": 170,
 			"firstDeparture": "04.34",
 			"lastDeparture": "02.12",
 			"medianDuration": 14,
@@ -19919,7 +20445,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.01",
 			"lastDeparture": "02.12",
 			"medianDuration": 8,
@@ -19931,7 +20457,7 @@
 			"daytimeGap": 10
 		},
 		"TKL-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 15,
@@ -19953,7 +20479,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.01",
 			"lastDeparture": "02.12",
 			"medianDuration": 4,
@@ -19965,7 +20491,7 @@
 			"daytimeGap": 10
 		},
 		"TKL-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 8,
@@ -19987,7 +20513,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 5,
@@ -19998,7 +20524,7 @@
 			"daytimeGap": 10
 		},
 		"TKL-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 22,
@@ -20022,7 +20548,7 @@
 		"TKL-ML": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 6,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20044,7 +20570,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 26,
@@ -20055,7 +20581,7 @@
 			"daytimeGap": 10
 		},
 		"TKL-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 20,
@@ -20066,7 +20592,7 @@
 			"daytimeGap": 10
 		},
 		"TKL-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 24,
@@ -20090,7 +20616,7 @@
 		"TKL-OLK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 10,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20103,7 +20629,7 @@
 		"TKL-PLA": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20116,7 +20642,7 @@
 		"TKL-PMK": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 8,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20127,7 +20653,7 @@
 			"daytimeGap": 5
 		},
 		"TKL-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 30,
@@ -20149,9 +20675,9 @@
 			"daytimeGap": 120
 		},
 		"TKL-PSL": {
-			"trainsPerDay": 391,
+			"trainsPerDay": 392,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 15,
 			"lines": ["D", "I", "K", "P", "R", "T", "Z"],
 			"lineDurations": {
@@ -20166,19 +20692,20 @@
 			"daytimeGap": 4
 		},
 		"TKL-RI": {
-			"trainsPerDay": 41,
+			"trainsPerDay": 43,
 			"firstDeparture": "04.34",
-			"lastDeparture": "23.54",
+			"lastDeparture": "02.12",
 			"medianDuration": 41,
-			"lines": ["D", "R"],
+			"lines": ["D", "R", "T"],
 			"lineDurations": {
 				"D": 36,
-				"R": 41
+				"R": 41,
+				"T": 53
 			},
 			"daytimeGap": 30
 		},
 		"TKL-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.01",
 			"lastDeparture": "02.12",
 			"medianDuration": 6,
@@ -20202,18 +20729,19 @@
 			"daytimeGap": 120
 		},
 		"TKL-SAU": {
-			"trainsPerDay": 40,
+			"trainsPerDay": 42,
 			"firstDeparture": "04.34",
-			"lastDeparture": "23.54",
+			"lastDeparture": "02.12",
 			"medianDuration": 19,
-			"lines": ["R"],
+			"lines": ["R", "T"],
 			"lineDurations": {
-				"R": 19
+				"R": 19,
+				"T": 28
 			},
 			"daytimeGap": 30
 		},
 		"TKL-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "05.01",
 			"lastDeparture": "02.12",
 			"medianDuration": 11,
@@ -20238,7 +20766,7 @@
 		"TKL-TNA": {
 			"trainsPerDay": 223,
 			"firstDeparture": "04.19",
-			"lastDeparture": "03.55",
+			"lastDeparture": "03.47",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20283,7 +20811,7 @@
 			"daytimeGap": 60
 		},
 		"TKL-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 17,
@@ -20305,7 +20833,7 @@
 			"daytimeGap": 120
 		},
 		"TKL-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.56",
 			"lastDeparture": "23.56",
 			"medianDuration": 19,
@@ -20415,7 +20943,7 @@
 			"daytimeGap": 120
 		},
 		"TL-LPÄ": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.10",
 			"lastDeparture": "00.31",
 			"medianDuration": 12,
@@ -20424,10 +20952,10 @@
 				"M": 14,
 				"R": 12
 			},
-			"daytimeGap": 55
+			"daytimeGap": 65
 		},
 		"TL-NOA": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.10",
 			"lastDeparture": "20.06",
 			"medianDuration": 49,
@@ -20461,13 +20989,14 @@
 			"daytimeGap": 120
 		},
 		"TL-RI": {
-			"trainsPerDay": 12,
+			"trainsPerDay": 13,
 			"firstDeparture": "06.59",
 			"lastDeparture": "23.59",
 			"medianDuration": 46,
-			"lines": ["R"],
+			"lines": ["R", "V"],
 			"lineDurations": {
-				"R": 46
+				"R": 46,
+				"V": 57
 			},
 			"daytimeGap": 120
 		},
@@ -20505,7 +21034,7 @@
 			"daytimeGap": 120
 		},
 		"TL-TPE": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.10",
 			"lastDeparture": "00.31",
 			"medianDuration": 24,
@@ -20514,10 +21043,10 @@
 				"M": 29,
 				"R": 24
 			},
-			"daytimeGap": 55
+			"daytimeGap": 65
 		},
 		"TL-TSO": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.10",
 			"lastDeparture": "20.06",
 			"medianDuration": 43,
@@ -20540,7 +21069,7 @@
 			"daytimeGap": 120
 		},
 		"TL-VIA": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.10",
 			"lastDeparture": "00.31",
 			"medianDuration": 5,
@@ -20549,7 +21078,7 @@
 				"M": 6,
 				"R": 5
 			},
-			"daytimeGap": 55
+			"daytimeGap": 65
 		},
 		"TMS-DRA": {
 			"trainsPerDay": 8,
@@ -20739,7 +21268,7 @@
 			"daytimeGap": null
 		},
 		"TNA-AVP": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 14,
@@ -20750,7 +21279,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-HKH": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.51",
 			"lastDeparture": "02.07",
 			"medianDuration": 6,
@@ -20763,9 +21292,9 @@
 			"daytimeGap": 5
 		},
 		"TNA-HKI": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 16,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -20777,7 +21306,7 @@
 			"daytimeGap": 4
 		},
 		"TNA-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 36,
@@ -20788,7 +21317,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 39,
@@ -20799,7 +21328,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 32,
@@ -20811,8 +21340,8 @@
 		},
 		"TNA-KÄP": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 8,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20823,7 +21352,7 @@
 			"daytimeGap": 5
 		},
 		"TNA-KE": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.07",
 			"medianDuration": 19,
@@ -20835,7 +21364,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-KRS": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.07",
 			"medianDuration": 13,
@@ -20847,7 +21376,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-KTÖ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 19,
@@ -20858,7 +21387,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-KVY": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.07",
 			"medianDuration": 9,
@@ -20870,7 +21399,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-LEN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 12,
@@ -20881,7 +21410,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-LNÄ": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 9,
@@ -20892,7 +21421,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 26,
@@ -20904,8 +21433,8 @@
 		},
 		"TNA-ML": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 2,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20916,7 +21445,7 @@
 			"daytimeGap": 5
 		},
 		"TNA-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 30,
@@ -20927,7 +21456,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 25,
@@ -20938,7 +21467,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 28,
@@ -20950,8 +21479,8 @@
 		},
 		"TNA-OLK": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 6,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20976,8 +21505,8 @@
 		},
 		"TNA-PMK": {
 			"trainsPerDay": 223,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 4,
 			"lines": ["K", "P", "T"],
 			"lineDurations": {
@@ -20988,7 +21517,7 @@
 			"daytimeGap": 5
 		},
 		"TNA-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 34,
@@ -20999,9 +21528,9 @@
 			"daytimeGap": 10
 		},
 		"TNA-PSL": {
-			"trainsPerDay": 330,
-			"firstDeparture": "04.00",
-			"lastDeparture": "01.35",
+			"trainsPerDay": 331,
+			"firstDeparture": "04.23",
+			"lastDeparture": "03.52",
 			"medianDuration": 11,
 			"lines": ["I", "K", "P", "T"],
 			"lineDurations": {
@@ -21013,7 +21542,7 @@
 			"daytimeGap": 4
 		},
 		"TNA-RKL": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.07",
 			"medianDuration": 10,
@@ -21025,7 +21554,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-SAV": {
-			"trainsPerDay": 111,
+			"trainsPerDay": 110,
 			"firstDeparture": "04.56",
 			"lastDeparture": "02.07",
 			"medianDuration": 15,
@@ -21050,7 +21579,7 @@
 			"daytimeGap": 5
 		},
 		"TNA-VEH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 21,
@@ -21061,7 +21590,7 @@
 			"daytimeGap": 10
 		},
 		"TNA-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "04.51",
 			"lastDeparture": "23.51",
 			"medianDuration": 23,
@@ -21372,7 +21901,7 @@
 			"daytimeGap": 120
 		},
 		"TPE-LPÄ": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.35",
 			"lastDeparture": "23.35",
 			"medianDuration": 12,
@@ -21384,7 +21913,7 @@
 			"daytimeGap": 60
 		},
 		"TPE-NOA": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "05.30",
 			"lastDeparture": "21.40",
 			"medianDuration": 15,
@@ -21462,7 +21991,7 @@
 			"daytimeGap": 120
 		},
 		"TPE-TL": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.35",
 			"lastDeparture": "23.35",
 			"medianDuration": 24,
@@ -21474,7 +22003,7 @@
 			"daytimeGap": 60
 		},
 		"TPE-TSO": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "05.30",
 			"lastDeparture": "21.40",
 			"medianDuration": 9,
@@ -21497,7 +22026,7 @@
 			"daytimeGap": 120
 		},
 		"TPE-VIA": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.35",
 			"lastDeparture": "23.35",
 			"medianDuration": 19,
@@ -21750,7 +22279,7 @@
 			"lineDurations": {
 				"O": 48
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSL-KLN": {
 			"trainsPerDay": 9,
@@ -21772,7 +22301,7 @@
 			"lineDurations": {
 				"O": 38
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSL-KTA": {
 			"trainsPerDay": 9,
@@ -21827,7 +22356,7 @@
 			"lineDurations": {
 				"O": 76
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSL-MKI": {
 			"trainsPerDay": 9,
@@ -21849,7 +22378,7 @@
 			"lineDurations": {
 				"O": 64
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSL-PTI": {
 			"trainsPerDay": 9,
@@ -21871,7 +22400,7 @@
 			"lineDurations": {
 				"O": 60
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSL-VLH": {
 			"trainsPerDay": 4,
@@ -21882,7 +22411,7 @@
 			"lineDurations": {
 				"O": 69
 			},
-			"daytimeGap": 149
+			"daytimeGap": 141
 		},
 		"TSO-HL": {
 			"trainsPerDay": 2,
@@ -21907,7 +22436,7 @@
 			"daytimeGap": 660
 		},
 		"TSO-LPÄ": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.12",
 			"lastDeparture": "21.12",
 			"medianDuration": 27,
@@ -21916,10 +22445,10 @@
 				"M": 27,
 				"R": 27
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"TSO-NOA": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "05.39",
 			"lastDeparture": "21.49",
 			"medianDuration": 6,
@@ -21964,7 +22493,7 @@
 			"daytimeGap": 660
 		},
 		"TSO-TL": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.12",
 			"lastDeparture": "21.12",
 			"medianDuration": 41,
@@ -21973,10 +22502,10 @@
 				"M": 41,
 				"R": 41
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"TSO-TPE": {
-			"trainsPerDay": 17,
+			"trainsPerDay": 15,
 			"firstDeparture": "06.00",
 			"lastDeparture": "22.12",
 			"medianDuration": 8,
@@ -21999,7 +22528,7 @@
 			"daytimeGap": 660
 		},
 		"TSO-VIA": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "07.12",
 			"lastDeparture": "21.12",
 			"medianDuration": 35,
@@ -22008,7 +22537,7 @@
 				"M": 35,
 				"R": 35
 			},
-			"daytimeGap": 120
+			"daytimeGap": 180
 		},
 		"TU-AIN": {
 			"trainsPerDay": 10,
@@ -22254,10 +22783,10 @@
 			"trainsPerDay": 3,
 			"firstDeparture": "05.12",
 			"lastDeparture": "06.55",
-			"medianDuration": 88,
+			"medianDuration": 89,
 			"lines": ["Z"],
 			"lineDurations": {
-				"Z": 88
+				"Z": 89
 			},
 			"daytimeGap": null
 		},
@@ -22276,10 +22805,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 47,
+			"medianDuration": 50,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 47
+				"O": 50
 			},
 			"daytimeGap": 372
 		},
@@ -22293,7 +22822,7 @@
 				"O": 12,
 				"Z": 12
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"UKÄ-KE": {
 			"trainsPerDay": 3,
@@ -22310,10 +22839,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 66,
+			"medianDuration": 69,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 66
+				"O": 69
 			},
 			"daytimeGap": 372
 		},
@@ -22327,16 +22856,16 @@
 				"O": 22,
 				"Z": 22
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"UKÄ-KTA": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 74,
+			"medianDuration": 77,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 74
+				"O": 77
 			},
 			"daytimeGap": 372
 		},
@@ -22344,10 +22873,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 76,
+			"medianDuration": 79,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 76
+				"O": 79
 			},
 			"daytimeGap": 372
 		},
@@ -22361,16 +22890,16 @@
 				"O": 27,
 				"Z": 28
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"UKÄ-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 62,
+			"medianDuration": 65,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 62
+				"O": 65
 			},
 			"daytimeGap": 372
 		},
@@ -22384,16 +22913,16 @@
 				"O": 16,
 				"Z": 15
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"UKÄ-MKI": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 39,
+			"medianDuration": 42,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 39
+				"O": 42
 			},
 			"daytimeGap": 372
 		},
@@ -22418,7 +22947,7 @@
 				"O": 3,
 				"Z": 3
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"UKÄ-PSL": {
 			"trainsPerDay": 3,
@@ -22435,10 +22964,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 70,
+			"medianDuration": 73,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 70
+				"O": 73
 			},
 			"daytimeGap": 372
 		},
@@ -22457,10 +22986,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.24",
 			"lastDeparture": "19.46",
-			"medianDuration": 58,
+			"medianDuration": 61,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 58
+				"O": 61
 			},
 			"daytimeGap": 372
 		},
@@ -22474,7 +23003,7 @@
 				"O": 8,
 				"Z": 8
 			},
-			"daytimeGap": 174
+			"daytimeGap": 165
 		},
 		"VEH-AVP": {
 			"trainsPerDay": 111,
@@ -22499,7 +23028,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.11",
 			"medianDuration": 39,
@@ -22508,10 +23037,10 @@
 				"I": 25,
 				"P": 39
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"VEH-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 15,
@@ -22522,7 +23051,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 17,
@@ -22533,7 +23062,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 10,
@@ -22588,7 +23117,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 5,
@@ -22610,7 +23139,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 8,
@@ -22621,7 +23150,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 3,
@@ -22632,7 +23161,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 6,
@@ -22676,7 +23205,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 12,
@@ -22687,7 +23216,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.41",
 			"lastDeparture": "01.11",
 			"medianDuration": 35,
@@ -22696,7 +23225,7 @@
 				"I": 19,
 				"P": 35
 			},
-			"daytimeGap": 8
+			"daytimeGap": 2
 		},
 		"VEH-TKL": {
 			"trainsPerDay": 111,
@@ -22721,7 +23250,7 @@
 			"daytimeGap": 10
 		},
 		"VEH-VKS": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.13",
 			"lastDeparture": "00.13",
 			"medianDuration": 1,
@@ -22820,7 +23349,7 @@
 			"daytimeGap": 120
 		},
 		"VIA-LPÄ": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.15",
 			"lastDeparture": "00.36",
 			"medianDuration": 7,
@@ -22829,10 +23358,10 @@
 				"M": 7,
 				"R": 7
 			},
-			"daytimeGap": 56
+			"daytimeGap": 66
 		},
 		"VIA-NOA": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.15",
 			"lastDeparture": "20.12",
 			"medianDuration": 43,
@@ -22910,7 +23439,7 @@
 			"daytimeGap": 120
 		},
 		"VIA-TL": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 18,
 			"firstDeparture": "06.54",
 			"lastDeparture": "23.54",
 			"medianDuration": 5,
@@ -22922,7 +23451,7 @@
 			"daytimeGap": 60
 		},
 		"VIA-TPE": {
-			"trainsPerDay": 19,
+			"trainsPerDay": 17,
 			"firstDeparture": "06.15",
 			"lastDeparture": "00.36",
 			"medianDuration": 19,
@@ -22931,10 +23460,10 @@
 				"M": 23,
 				"R": 19
 			},
-			"daytimeGap": 56
+			"daytimeGap": 66
 		},
 		"VIA-TSO": {
-			"trainsPerDay": 8,
+			"trainsPerDay": 6,
 			"firstDeparture": "06.15",
 			"lastDeparture": "20.12",
 			"medianDuration": 36,
@@ -22979,7 +23508,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-HKI": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.40",
 			"lastDeparture": "01.10",
 			"medianDuration": 41,
@@ -22991,7 +23520,7 @@
 			"daytimeGap": 5
 		},
 		"VKS-HPL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 13,
@@ -23002,7 +23531,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-ILA": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 15,
@@ -23013,7 +23542,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-KAN": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 9,
@@ -23068,7 +23597,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-LOH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 3,
@@ -23090,7 +23619,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-MLO": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 7,
@@ -23101,7 +23630,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-MRL": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 1,
@@ -23112,7 +23641,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-MYR": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 5,
@@ -23156,7 +23685,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-POH": {
-			"trainsPerDay": 107,
+			"trainsPerDay": 108,
 			"firstDeparture": "05.15",
 			"lastDeparture": "00.15",
 			"medianDuration": 11,
@@ -23167,7 +23696,7 @@
 			"daytimeGap": 10
 		},
 		"VKS-PSL": {
-			"trainsPerDay": 218,
+			"trainsPerDay": 219,
 			"firstDeparture": "04.40",
 			"lastDeparture": "01.10",
 			"medianDuration": 36,
@@ -23248,10 +23777,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 55,
+			"medianDuration": 58,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 55
+				"O": 58
 			},
 			"daytimeGap": 372
 		},
@@ -23265,7 +23794,7 @@
 				"O": 20,
 				"Z": 20
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"VLH-KE": {
 			"trainsPerDay": 3,
@@ -23282,10 +23811,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 74,
+			"medianDuration": 77,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 74
+				"O": 77
 			},
 			"daytimeGap": 372
 		},
@@ -23299,16 +23828,16 @@
 				"O": 30,
 				"Z": 30
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"VLH-KTA": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 82,
+			"medianDuration": 85,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 82
+				"O": 85
 			},
 			"daytimeGap": 372
 		},
@@ -23316,10 +23845,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 84,
+			"medianDuration": 87,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 84
+				"O": 87
 			},
 			"daytimeGap": 372
 		},
@@ -23333,16 +23862,16 @@
 				"O": 35,
 				"Z": 36
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"VLH-KY": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 70,
+			"medianDuration": 73,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 70
+				"O": 73
 			},
 			"daytimeGap": 372
 		},
@@ -23356,16 +23885,16 @@
 				"O": 7,
 				"Z": 7
 			},
-			"daytimeGap": 149
+			"daytimeGap": 153
 		},
 		"VLH-MKI": {
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 47,
+			"medianDuration": 50,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 47
+				"O": 50
 			},
 			"daytimeGap": 372
 		},
@@ -23390,7 +23919,7 @@
 				"O": 4,
 				"Z": 4
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"VLH-PSL": {
 			"trainsPerDay": 3,
@@ -23407,10 +23936,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 78,
+			"medianDuration": 81,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 78
+				"O": 81
 			},
 			"daytimeGap": 372
 		},
@@ -23429,10 +23958,10 @@
 			"trainsPerDay": 4,
 			"firstDeparture": "07.16",
 			"lastDeparture": "19.38",
-			"medianDuration": 66,
+			"medianDuration": 69,
 			"lines": ["O"],
 			"lineDurations": {
-				"O": 66
+				"O": 69
 			},
 			"daytimeGap": 372
 		},
@@ -23446,7 +23975,7 @@
 				"O": 8,
 				"Z": 8
 			},
-			"daytimeGap": 130
+			"daytimeGap": 115
 		},
 		"VMO-EPO": {
 			"trainsPerDay": 7,
@@ -23832,7 +24361,7 @@
 			"returnStops": []
 		},
 		"M": {
-			"trainsPerDay": 32,
+			"trainsPerDay": 29,
 			"firstDeparture": "05.30",
 			"lastDeparture": "22.06",
 			"endpoints": ["TPE", "NOA"],
@@ -23900,9 +24429,9 @@
 			"returnStops": ["PSL", "HKI"]
 		},
 		"R": {
-			"trainsPerDay": 88,
+			"trainsPerDay": 87,
 			"firstDeparture": "04.20",
-			"lastDeparture": "01.41",
+			"lastDeparture": "00.40",
 			"endpoints": ["HKI", "RI"],
 			"via": null,
 			"stations": [
@@ -23931,7 +24460,7 @@
 			"returnStops": []
 		},
 		"T": {
-			"trainsPerDay": 5,
+			"trainsPerDay": 3,
 			"firstDeparture": "01.51",
 			"lastDeparture": "03.55",
 			"endpoints": ["HKI", "RI"],
@@ -24984,56 +25513,41 @@
 		"KÄP-AIN",
 		"KÄP-AVP",
 		"KÄP-HAA",
-		"KÄP-HK",
 		"KÄP-HKH",
 		"KÄP-HKI",
-		"KÄP-HL",
 		"KÄP-HNN",
 		"KÄP-HPL",
-		"KÄP-HR",
 		"KÄP-HY",
 		"KÄP-ILA",
-		"KÄP-ITA",
 		"KÄP-JK",
 		"KÄP-JP",
-		"KÄP-JR",
 		"KÄP-KAN",
 		"KÄP-KE",
 		"KÄP-KRS",
 		"KÄP-KTÖ",
 		"KÄP-KV",
 		"KÄP-KVY",
-		"KÄP-LAA",
 		"KÄP-LEN",
 		"KÄP-LH",
 		"KÄP-LNÄ",
 		"KÄP-LOH",
-		"KÄP-LPÄ",
 		"KÄP-ML",
-		"KÄP-MLA",
 		"KÄP-MLO",
 		"KÄP-MLÄ",
 		"KÄP-MRL",
 		"KÄP-MYR",
-		"KÄP-OI",
 		"KÄP-OLK",
 		"KÄP-PLA",
 		"KÄP-PMK",
 		"KÄP-POH",
-		"KÄP-PRL",
 		"KÄP-PSL",
 		"KÄP-RI",
 		"KÄP-RKL",
-		"KÄP-RY",
 		"KÄP-SAU",
 		"KÄP-SAV",
 		"KÄP-TKL",
-		"KÄP-TL",
 		"KÄP-TNA",
-		"KÄP-TPE",
-		"KÄP-TU",
 		"KÄP-VEH",
-		"KÄP-VIA",
 		"KÄP-VKS",
 		"LAA-HK",
 		"LAA-HR",

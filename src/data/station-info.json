@@ -1,54 +1,54 @@
 {
-	"feedVersion": "2026-12-01",
+	"feedVersion": "2027-01-01",
 	"fares": [
 		{
 			"id": "AB",
-			"price": 3.3,
+			"price": 3.35,
 			"zones": ["A", "B"]
 		},
 		{
 			"id": "ABC",
-			"price": 4.5,
+			"price": 4.6,
 			"zones": ["A", "B", "C"]
 		},
 		{
 			"id": "ABCD",
-			"price": 5,
+			"price": 5.1,
 			"zones": ["A", "B", "C", "D"]
 		},
 		{
 			"id": "ABCDE",
-			"price": 6.1,
+			"price": 6.2,
 			"zones": ["A", "B", "C", "D", "E"]
 		},
 		{
 			"id": "BC",
-			"price": 3.3,
+			"price": 3.35,
 			"zones": ["B", "C"]
 		},
 		{
 			"id": "BCD",
-			"price": 4.5,
+			"price": 4.6,
 			"zones": ["B", "C", "D"]
 		},
 		{
 			"id": "BCDE",
-			"price": 5,
+			"price": 5.1,
 			"zones": ["B", "C", "D", "E"]
 		},
 		{
 			"id": "CD",
-			"price": 3.3,
+			"price": 3.35,
 			"zones": ["C", "D"]
 		},
 		{
 			"id": "CDE",
-			"price": 4.5,
+			"price": 4.6,
 			"zones": ["C", "D", "E"]
 		},
 		{
 			"id": "DE",
-			"price": 3.3,
+			"price": 3.35,
 			"zones": ["D", "E"]
 		}
 	],
